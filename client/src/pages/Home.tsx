@@ -7,7 +7,8 @@ export default function Home() {
   const [mindValue] = useState(75);
   const [bodyValue] = useState(60);
   const [soulValue] = useState(85);
-  const [rahuKetuBalance] = useState(65); // 0-100, 50 is neutral
+  const [rahuKetuBalance] = useState(65);
+  const [energyValue] = useState(80);
 
   const sceneUrls: Record<string, Record<string, string>> = {
     Caves: {
@@ -36,14 +37,23 @@ export default function Home() {
     },
   };
 
-  const uiUrls = {
-    rahuSymbol: '/manus-storage/MOOD_SYMBOL_RAHU_63de9431.png',
-    ketuSymbol: '/manus-storage/MOOD_SYMBOL_KETU_90748d16.png',
-    arrowLeft: '/manus-storage/NAV_ARROW_LEFT_9b665107.png',
-    arrowRight: '/manus-storage/NAV_ARROW_RIGHT_83a1278d.png',
+  // Energy bar component
+  const EnergyBar = ({ value }: { value: number }) => {
+    return (
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-serif text-star-gold">Energy</span>
+        <div className="w-24 h-2 bg-star-dark/50 rounded-full border border-star-gold/40 overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-star-gold to-star-gold/60 transition-all duration-300"
+            style={{ width: `${value}%` }}
+          />
+        </div>
+        <span className="text-xs font-serif text-star-gold">{value}</span>
+      </div>
+    );
   };
 
-  // Simple donut stat component
+  // Simple donut stat component with outline icons
   const StatDonut = ({ value, icon }: { value: number; icon: string }) => {
     const circumference = 2 * Math.PI * 40;
     const offset = circumference - (value / 100) * circumference;
@@ -138,9 +148,9 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Main Scene with Panorama Viewport */}
+      {/* Main Scene */}
       <main className="flex-1 relative overflow-hidden bg-star-dark">
-        {/* Panorama viewport: 1920×1080 showing one room at a time */}
+        {/* Panorama viewport */}
         <div className="relative w-full h-full overflow-hidden">
           <img
             src={sceneUrl}
@@ -155,7 +165,7 @@ export default function Home() {
           />
         </div>
 
-        {/* Pixel-locked action button overlays */}
+        {/* Action buttons */}
         <div className="absolute inset-0 pointer-events-none">
           {actionButtons
             .filter((btn) => btn.room === currentRoom)
@@ -175,6 +185,11 @@ export default function Home() {
                 </div>
               </button>
             ))}
+        </div>
+
+        {/* Energy Bar - Top Left */}
+        <div className="absolute top-6 left-6 z-30 pointer-events-none">
+          <EnergyBar value={energyValue} />
         </div>
 
         {/* Stat Donuts - Top Right */}
@@ -200,20 +215,20 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Room Navigation Arrows */}
+        {/* Navigation Arrows */}
         <button
           onClick={() => handleRoomNav('left')}
           disabled={currentRoomIndex === 0}
           className="absolute left-6 top-1/2 -translate-y-1/2 z-40 transition-all hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed pointer-events-auto"
         >
-          <img src={uiUrls.arrowLeft} alt="Previous Room" className="h-12 w-12 drop-shadow-lg" />
+          <span className="text-5xl font-bold text-star-gold drop-shadow-lg">‹</span>
         </button>
         <button
           onClick={() => handleRoomNav('right')}
           disabled={currentRoomIndex === roomOrder.length - 1}
           className="absolute right-6 top-1/2 -translate-y-1/2 z-40 transition-all hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed pointer-events-auto"
         >
-          <img src={uiUrls.arrowRight} alt="Next Room" className="h-12 w-12 drop-shadow-lg" />
+          <span className="text-5xl font-bold text-star-gold drop-shadow-lg">›</span>
         </button>
       </main>
 
