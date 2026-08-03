@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function Home() {
   const [environment, setEnvironment] = useState<'Caves' | 'Markets' | 'Kitchens' | 'Mountains' | 'Valleys' | 'Shores'>('Caves');
@@ -8,7 +8,33 @@ export default function Home() {
   const [bodyValue] = useState(60);
   const [soulValue] = useState(85);
   const [rahuKetuBalance] = useState(65);
-  const [energyValue] = useState(80);
+  
+  const MAX_ENERGY = 11;
+  const RECHARGE_TIME = 300;
+  const [currentEnergy, setCurrentEnergy] = useState(8);
+  const [secondsUntilRecharge, setSecondsUntilRecharge] = useState(120);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setSecondsUntilRecharge((prev) => {
+        if (prev <= 1) {
+          if (currentEnergy < MAX_ENERGY) {
+            setCurrentEnergy((e) => Math.min(e + 1, MAX_ENERGY));
+            return RECHARGE_TIME;
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [currentEnergy]);
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
 
   const sceneUrls: Record<string, Record<string, string>> = {
     Caves: {
@@ -35,52 +61,6 @@ export default function Home() {
       day: '/manus-storage/SCENE_SHORES_DAY_PIXELLOCK_3df969e2.png',
       night: '/manus-storage/SCENE_SHORES_NIGHT_PIXELLOCK_c4fa71e7.png',
     },
-  };
-
-  // Energy bar component
-  const EnergyBar = ({ value }: { value: number }) => {
-    return (
-      <div className="flex items-center gap-2">
-        <span className="text-xs font-serif text-star-gold">Energy</span>
-        <div className="w-24 h-2 bg-star-dark/50 rounded-full border border-star-gold/40 overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-star-gold to-star-gold/60 transition-all duration-300"
-            style={{ width: `${value}%` }}
-          />
-        </div>
-        <span className="text-xs font-serif text-star-gold">{value}</span>
-      </div>
-    );
-  };
-
-  // Simple donut stat component with outline icons
-  const StatDonut = ({ value, icon }: { value: number; icon: string }) => {
-    const circumference = 2 * Math.PI * 40;
-    const offset = circumference - (value / 100) * circumference;
-
-    return (
-      <div className="relative w-20 h-20 flex items-center justify-center">
-        <svg className="absolute w-full h-full" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(212, 175, 55, 0.15)" strokeWidth="6" />
-          <circle
-            cx="50"
-            cy="50"
-            r="40"
-            fill="none"
-            stroke="#d4af37"
-            strokeWidth="6"
-            strokeDasharray={circumference}
-            strokeDashoffset={offset}
-            strokeLinecap="round"
-            transform="rotate(-90 50 50)"
-          />
-        </svg>
-        <div className="absolute flex flex-col items-center justify-center gap-0.5">
-          <span className="text-lg">{icon}</span>
-          <span className="text-xs font-bold text-star-gold">{value}</span>
-        </div>
-      </div>
-    );
   };
 
   const actionButtons = [
@@ -117,40 +97,46 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-star-dark flex flex-col overflow-hidden">
-      {/* Header */}
-      <header className="bg-gradient-to-b from-star-dark/80 to-star-dark/40 backdrop-blur-sm border-b border-star-gold/20 px-6 py-4 z-50">
-        <div className="flex items-center justify-between">
-          <h1 className="font-display text-2xl prose-gold">Star Life — Visual Prototype</h1>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <label className="text-sm font-serif text-foreground/80">Environment:</label>
-              <select
-                value={environment}
-                onChange={(e) => setEnvironment(e.target.value as any)}
-                className="px-3 py-2 rounded bg-star-gold/10 border border-star-gold/30 text-foreground font-serif text-sm hover:bg-star-gold/20 transition-colors"
-              >
-                <option value="Caves">Caves — Intimate Cocoon</option>
-                <option value="Markets">Markets — Dynamic Exchange</option>
-                <option value="Kitchens">Kitchens — Creative Alchemy</option>
-                <option value="Mountains">Mountains — Elevated Clarity</option>
-                <option value="Valleys">Valleys — Grounded Connection</option>
-                <option value="Shores">Shores — Sophisticated Transition</option>
-              </select>
-            </div>
-            <button
-              onClick={() => setIsNight(!isNight)}
-              className="px-3 py-2 rounded text-sm font-serif bg-star-gold/10 border border-star-gold/30 hover:bg-star-gold/20 transition-colors"
-            >
-              {isNight ? '🌙 Night' : '☀️ Day'}
-            </button>
+    <div className="min-h-screen bg-gray-900 flex flex-col overflow-hidden">
+      {/* Top Bar - Kim K Game Style */}
+      <header className="bg-gradient-to-r from-cyan-500 via-teal-500 to-cyan-600 h-12 px-4 flex items-center justify-between z-50 shadow-lg">
+        {/* Left: Energy Bar */}
+        <div className="flex items-center gap-2">
+          <span className="text-xl">⚡</span>
+          <div className="w-32 h-4 bg-black/30 rounded-full border border-white/40 overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-cyan-300 to-cyan-200 transition-all duration-300"
+              style={{ width: `${(currentEnergy / MAX_ENERGY) * 100}%` }}
+            />
           </div>
+          <span className="text-white font-bold text-sm">{currentEnergy}/{MAX_ENERGY}</span>
         </div>
+
+        {/* Center: Environment Selector */}
+        <select
+          value={environment}
+          onChange={(e) => setEnvironment(e.target.value as any)}
+          className="px-2 py-1 rounded text-xs font-bold bg-black/30 border border-white/40 text-white hover:bg-black/50 transition-colors"
+        >
+          <option value="Caves">Caves</option>
+          <option value="Markets">Markets</option>
+          <option value="Kitchens">Kitchens</option>
+          <option value="Mountains">Mountains</option>
+          <option value="Valleys">Valleys</option>
+          <option value="Shores">Shores</option>
+        </select>
+
+        {/* Right: Day/Night Toggle */}
+        <button
+          onClick={() => setIsNight(!isNight)}
+          className="px-2 py-1 rounded text-xs font-bold bg-black/30 border border-white/40 text-white hover:bg-black/50 transition-colors"
+        >
+          {isNight ? '🌙' : '☀️'}
+        </button>
       </header>
 
       {/* Main Scene */}
-      <main className="flex-1 relative overflow-hidden bg-star-dark">
-        {/* Panorama viewport */}
+      <main className="flex-1 relative overflow-hidden bg-gray-900">
         <div className="relative w-full h-full overflow-hidden">
           <img
             src={sceneUrl}
@@ -165,14 +151,14 @@ export default function Home() {
           />
         </div>
 
-        {/* Action buttons */}
+        {/* Action Buttons */}
         <div className="absolute inset-0 pointer-events-none">
           {actionButtons
             .filter((btn) => btn.room === currentRoom)
             .map((btn, idx) => (
               <button
                 key={idx}
-                className="absolute px-2 py-1 rounded text-xs font-serif bg-star-gold/20 border border-star-gold/40 text-foreground hover:bg-star-gold/40 transition-all pointer-events-auto group"
+                className="absolute px-2 py-1 rounded text-xs font-bold bg-cyan-500/60 border border-cyan-300 text-white hover:bg-cyan-500/80 transition-all pointer-events-auto group shadow-lg"
                 style={{
                   left: btn.x,
                   top: btn.y,
@@ -180,38 +166,42 @@ export default function Home() {
                 }}
               >
                 {btn.label}
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 rounded bg-star-gold/30 border border-star-gold/50 text-xs font-serif text-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-auto">
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 rounded bg-black/70 border border-cyan-300 text-xs font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-auto">
                   Why: Your chart
                 </div>
               </button>
             ))}
         </div>
 
-        {/* Energy Bar - Top Left */}
-        <div className="absolute top-6 left-6 z-30 pointer-events-none">
-          <EnergyBar value={energyValue} />
+        {/* Stats - Top Right */}
+        <div className="absolute top-16 right-4 flex gap-2 z-30 pointer-events-none">
+          <div className="flex flex-col items-center gap-1 bg-black/40 px-2 py-1 rounded border border-cyan-300/50">
+            <span className="text-lg">🧠</span>
+            <span className="text-xs font-bold text-cyan-300">{mindValue}</span>
+          </div>
+          <div className="flex flex-col items-center gap-1 bg-black/40 px-2 py-1 rounded border border-cyan-300/50">
+            <span className="text-lg">💪</span>
+            <span className="text-xs font-bold text-cyan-300">{bodyValue}</span>
+          </div>
+          <div className="flex flex-col items-center gap-1 bg-black/40 px-2 py-1 rounded border border-cyan-300/50">
+            <span className="text-lg">❤️</span>
+            <span className="text-xs font-bold text-cyan-300">{soulValue}</span>
+          </div>
         </div>
 
-        {/* Stat Donuts - Top Right */}
-        <div className="absolute top-6 right-6 flex gap-3 z-30 pointer-events-none">
-          <StatDonut value={mindValue} icon="🧠" />
-          <StatDonut value={bodyValue} icon="💪" />
-          <StatDonut value={soulValue} icon="❤️" />
-        </div>
-
-        {/* Rahu/Ketu Balance Bar - Bottom Center */}
+        {/* Rahu/Ketu Bar - Bottom Center */}
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
-          <div className="flex items-center gap-3 bg-star-dark/70 backdrop-blur-sm px-6 py-3 rounded-lg border border-star-gold/30">
-            <span className="text-2xl font-bold text-star-gold drop-shadow-lg">☋</span>
-            <div className="w-48 h-3 bg-star-dark/50 rounded-full border border-star-gold/40 overflow-hidden">
+          <div className="flex items-center gap-2 bg-black/50 px-4 py-2 rounded-lg border border-cyan-300/50">
+            <span className="text-lg font-bold text-cyan-300">☋</span>
+            <div className="w-40 h-3 bg-black/50 rounded-full border border-cyan-300/40 overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-star-gold via-star-gold/60 to-transparent transition-all duration-300"
+                className="h-full bg-gradient-to-r from-cyan-400 to-cyan-300 transition-all duration-300"
                 style={{
                   width: `${rahuKetuBalance}%`,
                 }}
               />
             </div>
-            <span className="text-2xl font-bold text-star-gold drop-shadow-lg">☊</span>
+            <span className="text-lg font-bold text-cyan-300">☊</span>
           </div>
         </div>
 
@@ -219,23 +209,18 @@ export default function Home() {
         <button
           onClick={() => handleRoomNav('left')}
           disabled={currentRoomIndex === 0}
-          className="absolute left-6 top-1/2 -translate-y-1/2 z-40 transition-all hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed pointer-events-auto"
+          className="absolute left-4 top-1/2 -translate-y-1/2 z-40 transition-all hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed pointer-events-auto text-4xl font-bold text-cyan-300 drop-shadow-lg"
         >
-          <span className="text-5xl font-bold text-star-gold drop-shadow-lg">‹</span>
+          ‹
         </button>
         <button
           onClick={() => handleRoomNav('right')}
           disabled={currentRoomIndex === roomOrder.length - 1}
-          className="absolute right-6 top-1/2 -translate-y-1/2 z-40 transition-all hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed pointer-events-auto"
+          className="absolute right-4 top-1/2 -translate-y-1/2 z-40 transition-all hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed pointer-events-auto text-4xl font-bold text-cyan-300 drop-shadow-lg"
         >
-          <span className="text-5xl font-bold text-star-gold drop-shadow-lg">›</span>
+          ›
         </button>
       </main>
-
-      {/* Footer */}
-      <footer className="bg-gradient-to-t from-star-dark/80 to-star-dark/40 border-t border-star-gold/20 px-6 py-2 text-center text-xs text-foreground/60 font-serif">
-        <p>Click arrows to navigate rooms • Select environment to change vibe • Toggle day/night</p>
-      </footer>
     </div>
   );
 }
