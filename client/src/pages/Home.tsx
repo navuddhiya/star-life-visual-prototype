@@ -33,51 +33,50 @@ export default function Home() {
 
   const sceneUrls: Record<string, Record<string, string>> = {
     Caves: {
-      day: '/manus-storage/SCENE_CAVES_DAY_PIXELLOCK_5e435504.png',
-      night: '/manus-storage/SCENE_CAVES_NIGHT_PIXELLOCK_f68c07f7.png',
+      day: '/manus-storage/SCENE_CAVES_DAY_FINAL_39a90a75.png',
+      night: '/manus-storage/SCENE_CAVES_NIGHT_FINAL_0fe6c3b2.png',
     },
     Markets: {
-      day: '/manus-storage/SCENE_MARKETS_DAY_PIXELLOCK_d17a12d0.png',
-      night: '/manus-storage/SCENE_MARKETS_NIGHT_PIXELLOCK_cc644681.png',
+      day: '/manus-storage/SCENE_MARKETS_DAY_FINAL_6dff336e.png',
+      night: '/manus-storage/SCENE_MARKETS_NIGHT_FINAL_50edaf19.png',
     },
     Kitchens: {
-      day: '/manus-storage/SCENE_KITCHENS_DAY_PIXELLOCK_ae0692dd.png',
-      night: '/manus-storage/SCENE_KITCHENS_NIGHT_PIXELLOCK_0b4ef75a.png',
+      day: '/manus-storage/SCENE_KITCHENS_DAY_FINAL_bd9d9a3d.png',
+      night: '/manus-storage/SCENE_KITCHENS_NIGHT_FINAL_89fb2def.png',
     },
     Mountains: {
-      day: '/manus-storage/SCENE_MOUNTAINS_DAY_PIXELLOCK_06077c99.png',
-      night: '/manus-storage/SCENE_MOUNTAINS_NIGHT_PIXELLOCK_1329c2dc.png',
+      day: '/manus-storage/SCENE_MOUNTAINS_DAY_FINAL_66390371.png',
+      night: '/manus-storage/SCENE_MOUNTAINS_NIGHT_FINAL_e13832e8.png',
     },
     Valleys: {
-      day: '/manus-storage/SCENE_VALLEYS_DAY_PIXELLOCK_797f17f5.png',
-      night: '/manus-storage/SCENE_VALLEYS_NIGHT_PIXELLOCK_d6dd5fa0.png',
+      day: '/manus-storage/SCENE_VALLEYS_DAY_FINAL_d84518bd.png',
+      night: '/manus-storage/SCENE_VALLEYS_NIGHT_FINAL_658726c6.png',
     },
     Shores: {
-      day: '/manus-storage/SCENE_SHORES_DAY_PIXELLOCK_3df969e2.png',
-      night: '/manus-storage/SCENE_SHORES_NIGHT_PIXELLOCK_c4fa71e7.png',
+      day: '/manus-storage/SCENE_SHORES_DAY_FINAL_44b3451e.png',
+      night: '/manus-storage/SCENE_SHORES_NIGHT_FINAL_1773d1a2.png',
     },
   };
 
-  // Hotspot buttons positioned on scene elements
   const hotspots = [
-    { label: 'Meditate', x: '20%', y: '65%', room: 'hobby', icon: '🧘' },
-    { label: 'Journal', x: '35%', y: '70%', room: 'hobby', icon: '📝' },
-    { label: 'Read', x: '50%', y: '65%', room: 'hobby', icon: '📖' },
-    { label: 'Reflect', x: '65%', y: '70%', room: 'hobby', icon: '💭' },
-    { label: 'Listen Music', x: '30%', y: '80%', room: 'hobby', icon: '🎵' },
-    { label: 'Arrange Space', x: '60%', y: '80%', room: 'hobby', icon: '🏠' },
-    { label: 'Grab Snack', x: '50%', y: '65%', room: 'kitchen', icon: '🍪' },
-    { label: 'Cook', x: '55%', y: '72%', room: 'kitchen', icon: '👨‍🍳' },
-    { label: 'Make Tea', x: '65%', y: '65%', room: 'kitchen', icon: '🫖' },
-    { label: 'Eat', x: '75%', y: '72%', room: 'kitchen', icon: '🍽️' },
-    { label: 'Prep Meal', x: '52%', y: '80%', room: 'kitchen', icon: '🥗' },
-    { label: 'Clean Up', x: '68%', y: '80%', room: 'kitchen', icon: '🧹' },
-    { label: 'Sleep', x: '65%', y: '68%', room: 'bedroom', icon: '😴' },
-    { label: 'Rest', x: '75%', y: '72%', room: 'bedroom', icon: '🛋️' },
-    { label: 'Dress', x: '80%', y: '65%', room: 'bedroom', icon: '👗' },
-    { label: 'Relax', x: '85%', y: '72%', room: 'bedroom', icon: '🧖' },
-    { label: 'Dream', x: '70%', y: '80%', room: 'bedroom', icon: '✨' },
-    { label: 'Refresh', x: '82%', y: '80%', room: 'bedroom', icon: '🚿' },
+    { label: 'Meditate', x: '20%', y: '65%', room: 'hobby' },
+    { label: 'Journal', x: '35%', y: '70%', room: 'hobby' },
+    { label: 'Read', x: '50%', y: '65%', room: 'hobby' },
+    { label: 'Reflect', x: '65%', y: '70%', room: 'hobby' },
+    { label: 'Listen Music', x: '30%', y: '80%', room: 'hobby' },
+    { label: 'Arrange Space', x: '60%', y: '80%', room: 'hobby' },
+    { label: 'Grab Snack', x: '50%', y: '65%', room: 'kitchen' },
+    { label: 'Cook', x: '55%', y: '72%', room: 'kitchen' },
+    { label: 'Make Tea', x: '65%', y: '65%', room: 'kitchen' },
+    { label: 'Eat', x: '75%', y: '72%', room: 'kitchen' },
+    { label: 'Prep Meal', x: '52%', y: '80%', room: 'kitchen' },
+    { label: 'Clean Up', x: '68%', y: '80%', room: 'kitchen' },
+    { label: 'Sleep', x: '65%', y: '68%', room: 'bedroom' },
+    { label: 'Rest', x: '75%', y: '72%', room: 'bedroom' },
+    { label: 'Dress', x: '80%', y: '65%', room: 'bedroom' },
+    { label: 'Relax', x: '85%', y: '72%', room: 'bedroom' },
+    { label: 'Dream', x: '70%', y: '80%', room: 'bedroom' },
+    { label: 'Refresh', x: '82%', y: '80%', room: 'bedroom' },
   ];
 
   const roomOrder = ['hobby', 'kitchen', 'bedroom'];
@@ -97,7 +96,12 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 flex flex-col overflow-hidden">
+    <div className="min-h-screen bg-gray-900 flex flex-col overflow-hidden font-sans">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+        body { font-family: 'Fredoka', sans-serif; }
+      `}</style>
+
       {/* Top Bar - Kim K Game Style */}
       <header className="bg-gradient-to-r from-cyan-500 via-teal-500 to-cyan-600 h-12 px-4 flex items-center justify-between z-50 shadow-lg">
         {/* Left: Energy Bar */}
@@ -109,7 +113,7 @@ export default function Home() {
               style={{ width: `${(currentEnergy / MAX_ENERGY) * 100}%` }}
             />
           </div>
-          <span className="text-white font-bold text-sm">{currentEnergy}/{MAX_ENERGY}</span>
+          <span className="text-white font-bold text-sm" style={{ fontFamily: "'Fredoka', sans-serif" }}>{currentEnergy}/{MAX_ENERGY}</span>
         </div>
 
         {/* Center: Environment Selector */}
@@ -117,6 +121,7 @@ export default function Home() {
           value={environment}
           onChange={(e) => setEnvironment(e.target.value as any)}
           className="px-2 py-1 rounded text-xs font-bold bg-black/30 border border-white/40 text-white hover:bg-black/50 transition-colors"
+          style={{ fontFamily: "'Fredoka', sans-serif" }}
         >
           <option value="Caves">Caves</option>
           <option value="Markets">Markets</option>
@@ -130,6 +135,7 @@ export default function Home() {
         <button
           onClick={() => setIsNight(!isNight)}
           className="px-2 py-1 rounded text-xs font-bold bg-black/30 border border-white/40 text-white hover:bg-black/50 transition-colors"
+          style={{ fontFamily: "'Fredoka', sans-serif" }}
         >
           {isNight ? '🌙' : '☀️'}
         </button>
@@ -151,7 +157,7 @@ export default function Home() {
           />
         </div>
 
-        {/* Circular Hotspot Buttons */}
+        {/* Circular Hotspot Buttons with Arrow */}
         <div className="absolute inset-0 pointer-events-none">
           {hotspots
             .filter((h) => h.room === currentRoom)
@@ -159,17 +165,19 @@ export default function Home() {
               <button
                 key={idx}
                 onClick={() => handleHotspotClick(hotspot.label)}
-                className="absolute w-12 h-12 rounded-full bg-cyan-500/60 border-2 border-cyan-300 hover:bg-cyan-500/80 transition-all pointer-events-auto group shadow-lg flex items-center justify-center text-lg"
+                className="absolute w-14 h-14 rounded-full bg-cyan-500/70 border-2 border-cyan-300 hover:bg-cyan-500/90 transition-all pointer-events-auto group shadow-lg flex items-center justify-center text-lg font-bold"
                 style={{
                   left: hotspot.x,
                   top: hotspot.y,
                   transform: 'translate(-50%, -50%)',
+                  fontFamily: "'Fredoka', sans-serif",
                 }}
                 title={hotspot.label}
               >
-                {hotspot.icon}
+                →
                 {/* Tooltip */}
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 rounded bg-black/80 border border-cyan-300 text-xs font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-auto">
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1 rounded bg-black/90 border border-cyan-300 text-xs font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-auto"
+                  style={{ fontFamily: "'Fredoka', sans-serif" }}>
                   {hotspot.label}
                 </div>
               </button>
@@ -198,16 +206,13 @@ export default function Home() {
         {/* Left: Stats Display */}
         <div className="flex gap-3">
           <div className="flex items-center gap-1 bg-black/40 px-2 py-1 rounded border border-cyan-300/50">
-            <span>🧠</span>
-            <span className="text-xs font-bold text-cyan-300">{mindValue}</span>
+            <span className="text-sm font-bold text-cyan-300" style={{ fontFamily: "'Fredoka', sans-serif" }}>🧠 {mindValue}</span>
           </div>
           <div className="flex items-center gap-1 bg-black/40 px-2 py-1 rounded border border-cyan-300/50">
-            <span>💪</span>
-            <span className="text-xs font-bold text-cyan-300">{bodyValue}</span>
+            <span className="text-sm font-bold text-cyan-300" style={{ fontFamily: "'Fredoka', sans-serif" }}>💪 {bodyValue}</span>
           </div>
           <div className="flex items-center gap-1 bg-black/40 px-2 py-1 rounded border border-cyan-300/50">
-            <span>❤️</span>
-            <span className="text-xs font-bold text-cyan-300">{soulValue}</span>
+            <span className="text-sm font-bold text-cyan-300" style={{ fontFamily: "'Fredoka', sans-serif" }}>❤️ {soulValue}</span>
           </div>
         </div>
 
@@ -228,12 +233,12 @@ export default function Home() {
         {/* Right: Action Info */}
         <div className="text-right">
           {selectedAction ? (
-            <div className="text-xs font-bold text-white">
-              <div>Selected: {selectedAction}</div>
-              <div className="text-cyan-300">Energy cost: 1</div>
+            <div className="text-xs font-bold text-white" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+              <div>{selectedAction}</div>
+              <div className="text-cyan-300">-1 Energy</div>
             </div>
           ) : (
-            <div className="text-xs text-cyan-300">Click a hotspot to perform an action</div>
+            <div className="text-xs text-cyan-300" style={{ fontFamily: "'Fredoka', sans-serif" }}>Tap a hotspot</div>
           )}
         </div>
       </footer>
