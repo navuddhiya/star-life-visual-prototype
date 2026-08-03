@@ -4,6 +4,10 @@ export default function Home() {
   const [environment, setEnvironment] = useState<'Caves' | 'Markets' | 'Kitchens' | 'Mountains' | 'Valleys' | 'Shores'>('Caves');
   const [isNight, setIsNight] = useState(false);
   const [currentRoom, setCurrentRoom] = useState<'hobby' | 'kitchen' | 'bedroom'>('hobby');
+  const [mindValue] = useState(75);
+  const [bodyValue] = useState(60);
+  const [soulValue] = useState(85);
+  const [rahuKetuBalance] = useState(65); // 0-100, 50 is neutral
 
   const sceneUrls: Record<string, Record<string, string>> = {
     Caves: {
@@ -33,16 +37,42 @@ export default function Home() {
   };
 
   const uiUrls = {
-    statMind: '/manus-storage/STAT_RING_MIND_e1f4b8c2.png',
-    statBody: '/manus-storage/STAT_RING_BODY_2b5cee43.png',
-    statSoul: '/manus-storage/STAT_RING_SOUL_7cf7aba0.png',
     rahuSymbol: '/manus-storage/MOOD_SYMBOL_RAHU_63de9431.png',
     ketuSymbol: '/manus-storage/MOOD_SYMBOL_KETU_90748d16.png',
     arrowLeft: '/manus-storage/NAV_ARROW_LEFT_9b665107.png',
     arrowRight: '/manus-storage/NAV_ARROW_RIGHT_83a1278d.png',
   };
 
-  // Pixel-locked action button positions (same across all 12 images)
+  // Simple donut stat component
+  const StatDonut = ({ value, icon }: { value: number; icon: string }) => {
+    const circumference = 2 * Math.PI * 40;
+    const offset = circumference - (value / 100) * circumference;
+
+    return (
+      <div className="relative w-20 h-20 flex items-center justify-center">
+        <svg className="absolute w-full h-full" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(212, 175, 55, 0.15)" strokeWidth="6" />
+          <circle
+            cx="50"
+            cy="50"
+            r="40"
+            fill="none"
+            stroke="#d4af37"
+            strokeWidth="6"
+            strokeDasharray={circumference}
+            strokeDashoffset={offset}
+            strokeLinecap="round"
+            transform="rotate(-90 50 50)"
+          />
+        </svg>
+        <div className="absolute flex flex-col items-center justify-center gap-0.5">
+          <span className="text-lg">{icon}</span>
+          <span className="text-xs font-bold text-star-gold">{value}</span>
+        </div>
+      </div>
+    );
+  };
+
   const actionButtons = [
     { label: 'Meditate', x: '20%', y: '65%', room: 'hobby' },
     { label: 'Journal', x: '35%', y: '70%', room: 'hobby' },
@@ -147,30 +177,26 @@ export default function Home() {
             ))}
         </div>
 
-        {/* HUD */}
+        {/* Stat Donuts - Top Right */}
         <div className="absolute top-6 right-6 flex gap-3 z-30 pointer-events-none">
-          <div className="relative">
-            <img src={uiUrls.statMind} alt="Mind" className="h-14 w-14 drop-shadow-lg" />
-            <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-foreground/80">M</span>
-          </div>
-          <div className="relative">
-            <img src={uiUrls.statBody} alt="Body" className="h-14 w-14 drop-shadow-lg" />
-            <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-foreground/80">B</span>
-          </div>
-          <div className="relative">
-            <img src={uiUrls.statSoul} alt="Soul" className="h-14 w-14 drop-shadow-lg" />
-            <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-foreground/80">S</span>
-          </div>
+          <StatDonut value={mindValue} icon="🧠" />
+          <StatDonut value={bodyValue} icon="💪" />
+          <StatDonut value={soulValue} icon="❤️" />
         </div>
 
-        {/* Mood Bar */}
+        {/* Rahu/Ketu Balance Bar - Bottom Center */}
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
-          <div className="flex items-center gap-2 bg-star-dark/60 backdrop-blur-sm px-4 py-2 rounded-full border border-star-gold/30">
-            <img src={uiUrls.rahuSymbol} alt="Rahu" className="h-6 w-6" />
-            <div className="w-40 h-2 bg-star-dark/40 rounded-full border border-star-gold/20 overflow-hidden">
-              <div className="h-full w-2/3 bg-gradient-to-r from-star-gold to-transparent" />
+          <div className="flex items-center gap-3 bg-star-dark/70 backdrop-blur-sm px-6 py-3 rounded-lg border border-star-gold/30">
+            <img src={uiUrls.rahuSymbol} alt="Rahu" className="h-7 w-7 drop-shadow-lg" />
+            <div className="w-48 h-3 bg-star-dark/50 rounded-full border border-star-gold/40 overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-star-gold via-star-gold/60 to-transparent transition-all duration-300"
+                style={{
+                  width: `${rahuKetuBalance}%`,
+                }}
+              />
             </div>
-            <img src={uiUrls.ketuSymbol} alt="Ketu" className="h-6 w-6" />
+            <img src={uiUrls.ketuSymbol} alt="Ketu" className="h-7 w-7 drop-shadow-lg" />
           </div>
         </div>
 
