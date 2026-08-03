@@ -12,7 +12,6 @@ export default function Home() {
   const MAX_ENERGY = 11;
   const RECHARGE_TIME = 300;
   const [currentEnergy, setCurrentEnergy] = useState(8);
-  const [secondsUntilRecharge, setSecondsUntilRecharge] = useState(120);
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
 
   useEffect(() => {
@@ -31,30 +30,32 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [currentEnergy]);
 
+  const [secondsUntilRecharge, setSecondsUntilRecharge] = useState(120);
+
   const sceneUrls: Record<string, Record<string, string>> = {
     Caves: {
-      day: '/manus-storage/SCENE_CAVES_DAY_FINAL_39a90a75.png',
-      night: '/manus-storage/SCENE_CAVES_NIGHT_FINAL_0fe6c3b2.png',
+      day: '/manus-storage/SCENE_CAVES_DAY_REGEN_83ee3fbf.png',
+      night: '/manus-storage/SCENE_CAVES_NIGHT_REGEN_23f554ba.png',
     },
     Markets: {
-      day: '/manus-storage/SCENE_MARKETS_DAY_FINAL_6dff336e.png',
-      night: '/manus-storage/SCENE_MARKETS_NIGHT_FINAL_50edaf19.png',
+      day: '/manus-storage/SCENE_MARKETS_DAY_REGEN_ee245298.png',
+      night: '/manus-storage/SCENE_MARKETS_NIGHT_REGEN_2197c0a3.png',
     },
     Kitchens: {
-      day: '/manus-storage/SCENE_KITCHENS_DAY_FINAL_bd9d9a3d.png',
-      night: '/manus-storage/SCENE_KITCHENS_NIGHT_FINAL_89fb2def.png',
+      day: '/manus-storage/SCENE_KITCHENS_DAY_REGEN_84b08e93.png',
+      night: '/manus-storage/SCENE_KITCHENS_NIGHT_REGEN_8dbab674.png',
     },
     Mountains: {
-      day: '/manus-storage/SCENE_MOUNTAINS_DAY_FINAL_66390371.png',
-      night: '/manus-storage/SCENE_MOUNTAINS_NIGHT_FINAL_e13832e8.png',
+      day: '/manus-storage/SCENE_MOUNTAINS_DAY_REGEN_8d28157f.png',
+      night: '/manus-storage/SCENE_MOUNTAINS_NIGHT_REGEN_bcb4112e.png',
     },
     Valleys: {
-      day: '/manus-storage/SCENE_VALLEYS_DAY_FINAL_d84518bd.png',
-      night: '/manus-storage/SCENE_VALLEYS_NIGHT_FINAL_658726c6.png',
+      day: '/manus-storage/SCENE_VALLEYS_DAY_REGEN_8bdb134a.png',
+      night: '/manus-storage/SCENE_VALLEYS_NIGHT_REGEN_e61544df.png',
     },
     Shores: {
-      day: '/manus-storage/SCENE_SHORES_DAY_FINAL_44b3451e.png',
-      night: '/manus-storage/SCENE_SHORES_NIGHT_FINAL_1773d1a2.png',
+      day: '/manus-storage/SCENE_SHORES_DAY_REGEN_5f812220.png',
+      night: '/manus-storage/SCENE_SHORES_NIGHT_REGEN_a372bfea.png',
     },
   };
 
@@ -96,32 +97,30 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 flex flex-col overflow-hidden font-sans">
+    <div className="min-h-screen bg-slate-900 flex flex-col overflow-hidden" style={{ fontFamily: "'Fredoka', sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
-        body { font-family: 'Fredoka', sans-serif; }
       `}</style>
 
-      {/* Top Bar - Kim K Game Style */}
-      <header className="bg-gradient-to-r from-cyan-500 via-teal-500 to-cyan-600 h-12 px-4 flex items-center justify-between z-50 shadow-lg">
+      {/* Top Bar - Solid Colors */}
+      <header className="bg-slate-800 h-12 px-4 flex items-center justify-between z-50 border-b border-slate-700">
         {/* Left: Energy Bar */}
         <div className="flex items-center gap-2">
-          <span className="text-xl">⚡</span>
-          <div className="w-32 h-4 bg-black/30 rounded-full border border-white/40 overflow-hidden">
+          <span className="text-lg">⚡</span>
+          <div className="w-32 h-4 bg-slate-700 rounded-full border border-slate-600 overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-cyan-300 to-cyan-200 transition-all duration-300"
+              className="h-full bg-teal-500 transition-all duration-300"
               style={{ width: `${(currentEnergy / MAX_ENERGY) * 100}%` }}
             />
           </div>
-          <span className="text-white font-bold text-sm" style={{ fontFamily: "'Fredoka', sans-serif" }}>{currentEnergy}/{MAX_ENERGY}</span>
+          <span className="text-slate-200 font-bold text-sm">{currentEnergy}/{MAX_ENERGY}</span>
         </div>
 
         {/* Center: Environment Selector */}
         <select
           value={environment}
           onChange={(e) => setEnvironment(e.target.value as any)}
-          className="px-2 py-1 rounded text-xs font-bold bg-black/30 border border-white/40 text-white hover:bg-black/50 transition-colors"
-          style={{ fontFamily: "'Fredoka', sans-serif" }}
+          className="px-2 py-1 rounded text-xs font-bold bg-slate-700 border border-slate-600 text-slate-100 hover:bg-slate-600 transition-colors"
         >
           <option value="Caves">Caves</option>
           <option value="Markets">Markets</option>
@@ -134,15 +133,14 @@ export default function Home() {
         {/* Right: Day/Night Toggle */}
         <button
           onClick={() => setIsNight(!isNight)}
-          className="px-2 py-1 rounded text-xs font-bold bg-black/30 border border-white/40 text-white hover:bg-black/50 transition-colors"
-          style={{ fontFamily: "'Fredoka', sans-serif" }}
+          className="px-2 py-1 rounded text-xs font-bold bg-slate-700 border border-slate-600 text-slate-100 hover:bg-slate-600 transition-colors"
         >
           {isNight ? '🌙' : '☀️'}
         </button>
       </header>
 
       {/* Main Scene */}
-      <main className="flex-1 relative overflow-hidden bg-gray-900">
+      <main className="flex-1 relative overflow-hidden bg-slate-900">
         <div className="relative w-full h-full overflow-hidden">
           <img
             src={sceneUrl}
@@ -157,7 +155,7 @@ export default function Home() {
           />
         </div>
 
-        {/* Circular Hotspot Buttons with Arrow */}
+        {/* Sophisticated Circular Hotspot Buttons */}
         <div className="absolute inset-0 pointer-events-none">
           {hotspots
             .filter((h) => h.room === currentRoom)
@@ -165,19 +163,19 @@ export default function Home() {
               <button
                 key={idx}
                 onClick={() => handleHotspotClick(hotspot.label)}
-                className="absolute w-14 h-14 rounded-full bg-cyan-500/70 border-2 border-cyan-300 hover:bg-cyan-500/90 transition-all pointer-events-auto group shadow-lg flex items-center justify-center text-lg font-bold"
+                className="absolute w-16 h-16 rounded-full pointer-events-auto group transition-all hover:scale-110 active:scale-95"
                 style={{
                   left: hotspot.x,
                   top: hotspot.y,
                   transform: 'translate(-50%, -50%)',
-                  fontFamily: "'Fredoka', sans-serif",
+                  background: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.2), transparent), radial-gradient(circle, #0d9488 0%, #0d9488 100%)',
+                  border: '2px solid rgba(255,255,255,0.3)',
+                  boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.2), 0 8px 16px rgba(0,0,0,0.3)',
                 }}
                 title={hotspot.label}
               >
-                →
                 {/* Tooltip */}
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1 rounded bg-black/90 border border-cyan-300 text-xs font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-auto"
-                  style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1 rounded bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-auto">
                   {hotspot.label}
                 </div>
               </button>
@@ -188,57 +186,57 @@ export default function Home() {
         <button
           onClick={() => handleRoomNav('left')}
           disabled={currentRoomIndex === 0}
-          className="absolute left-4 top-1/2 -translate-y-1/2 z-40 transition-all hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed pointer-events-auto text-4xl font-bold text-cyan-300 drop-shadow-lg"
+          className="absolute left-4 top-1/2 -translate-y-1/2 z-40 transition-all hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed pointer-events-auto text-4xl font-bold text-teal-500 drop-shadow-lg"
         >
           ‹
         </button>
         <button
           onClick={() => handleRoomNav('right')}
           disabled={currentRoomIndex === roomOrder.length - 1}
-          className="absolute right-4 top-1/2 -translate-y-1/2 z-40 transition-all hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed pointer-events-auto text-4xl font-bold text-cyan-300 drop-shadow-lg"
+          className="absolute right-4 top-1/2 -translate-y-1/2 z-40 transition-all hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed pointer-events-auto text-4xl font-bold text-teal-500 drop-shadow-lg"
         >
           ›
         </button>
       </main>
 
-      {/* Bottom Action Bar */}
-      <footer className="bg-gradient-to-r from-cyan-600 via-teal-600 to-cyan-700 h-16 px-4 flex items-center justify-between z-50 shadow-lg border-t border-cyan-400/30">
+      {/* Bottom Action Bar - Solid Colors */}
+      <footer className="bg-slate-800 h-16 px-4 flex items-center justify-between z-50 border-t border-slate-700">
         {/* Left: Stats Display */}
         <div className="flex gap-3">
-          <div className="flex items-center gap-1 bg-black/40 px-2 py-1 rounded border border-cyan-300/50">
-            <span className="text-sm font-bold text-cyan-300" style={{ fontFamily: "'Fredoka', sans-serif" }}>🧠 {mindValue}</span>
+          <div className="flex items-center gap-1 bg-slate-700 px-2 py-1 rounded border border-slate-600">
+            <span className="text-sm font-bold text-teal-400">🧠 {mindValue}</span>
           </div>
-          <div className="flex items-center gap-1 bg-black/40 px-2 py-1 rounded border border-cyan-300/50">
-            <span className="text-sm font-bold text-cyan-300" style={{ fontFamily: "'Fredoka', sans-serif" }}>💪 {bodyValue}</span>
+          <div className="flex items-center gap-1 bg-slate-700 px-2 py-1 rounded border border-slate-600">
+            <span className="text-sm font-bold text-teal-400">💪 {bodyValue}</span>
           </div>
-          <div className="flex items-center gap-1 bg-black/40 px-2 py-1 rounded border border-cyan-300/50">
-            <span className="text-sm font-bold text-cyan-300" style={{ fontFamily: "'Fredoka', sans-serif" }}>❤️ {soulValue}</span>
+          <div className="flex items-center gap-1 bg-slate-700 px-2 py-1 rounded border border-slate-600">
+            <span className="text-sm font-bold text-teal-400">❤️ {soulValue}</span>
           </div>
         </div>
 
         {/* Center: Rahu/Ketu Balance */}
-        <div className="flex items-center gap-2 bg-black/40 px-3 py-1 rounded border border-cyan-300/50">
-          <span className="text-sm font-bold text-cyan-300">☋</span>
-          <div className="w-32 h-2 bg-black/50 rounded-full border border-cyan-300/40 overflow-hidden">
+        <div className="flex items-center gap-2 bg-slate-700 px-3 py-1 rounded border border-slate-600">
+          <span className="text-sm font-bold text-teal-400">☋</span>
+          <div className="w-32 h-2 bg-slate-600 rounded-full border border-slate-500 overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-cyan-400 to-cyan-300 transition-all duration-300"
+              className="h-full bg-teal-500 transition-all duration-300"
               style={{
                 width: `${rahuKetuBalance}%`,
               }}
             />
           </div>
-          <span className="text-sm font-bold text-cyan-300">☊</span>
+          <span className="text-sm font-bold text-teal-400">☊</span>
         </div>
 
         {/* Right: Action Info */}
         <div className="text-right">
           {selectedAction ? (
-            <div className="text-xs font-bold text-white" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+            <div className="text-xs font-bold text-slate-200">
               <div>{selectedAction}</div>
-              <div className="text-cyan-300">-1 Energy</div>
+              <div className="text-teal-400">-1 Energy</div>
             </div>
           ) : (
-            <div className="text-xs text-cyan-300" style={{ fontFamily: "'Fredoka', sans-serif" }}>Tap a hotspot</div>
+            <div className="text-xs text-slate-400">Tap a hotspot</div>
           )}
         </div>
       </footer>
