@@ -3,31 +3,32 @@ import { useState } from 'react';
 export default function Home() {
   const [environment, setEnvironment] = useState<'Caves' | 'Markets' | 'Kitchens' | 'Mountains' | 'Valleys' | 'Shores'>('Caves');
   const [isNight, setIsNight] = useState(false);
+  const [currentRoom, setCurrentRoom] = useState<'hobby' | 'kitchen' | 'bedroom'>('hobby');
 
   const sceneUrls: Record<string, Record<string, string>> = {
     Caves: {
-      day: '/manus-storage/SCENE_CAVES_DAY_2a4e38c9.png',
-      night: '/manus-storage/SCENE_CAVES_NIGHT_efb6a5a7.png',
+      day: '/manus-storage/SCENE_CAVES_DAY_PIXELLOCK_5e435504.png',
+      night: '/manus-storage/SCENE_CAVES_NIGHT_PIXELLOCK_f68c07f7.png',
     },
     Markets: {
-      day: '/manus-storage/SCENE_MARKETS_DAY_be00d01d.png',
-      night: '/manus-storage/SCENE_MARKETS_NIGHT_8a96f68e.png',
+      day: '/manus-storage/SCENE_MARKETS_DAY_PIXELLOCK_d17a12d0.png',
+      night: '/manus-storage/SCENE_MARKETS_NIGHT_PIXELLOCK_cc644681.png',
     },
     Kitchens: {
-      day: '/manus-storage/SCENE_KITCHENS_DAY_471a532f.png',
-      night: '/manus-storage/SCENE_KITCHENS_NIGHT_c779b708.png',
+      day: '/manus-storage/SCENE_KITCHENS_DAY_PIXELLOCK_ae0692dd.png',
+      night: '/manus-storage/SCENE_KITCHENS_NIGHT_PIXELLOCK_0b4ef75a.png',
     },
     Mountains: {
-      day: '/manus-storage/SCENE_MOUNTAINS_DAY_41767b5e.png',
-      night: '/manus-storage/SCENE_MOUNTAINS_NIGHT_fc3ae108.png',
+      day: '/manus-storage/SCENE_MOUNTAINS_DAY_PIXELLOCK_06077c99.png',
+      night: '/manus-storage/SCENE_MOUNTAINS_NIGHT_PIXELLOCK_1329c2dc.png',
     },
     Valleys: {
-      day: '/manus-storage/SCENE_VALLEYS_DAY_6c6217b1.png',
-      night: '/manus-storage/SCENE_VALLEYS_NIGHT_fcaa9ff5.png',
+      day: '/manus-storage/SCENE_VALLEYS_DAY_PIXELLOCK_797f17f5.png',
+      night: '/manus-storage/SCENE_VALLEYS_NIGHT_PIXELLOCK_d6dd5fa0.png',
     },
     Shores: {
-      day: '/manus-storage/SCENE_SHORES_DAY_1b0edcd9.png',
-      night: '/manus-storage/SCENE_SHORES_NIGHT_b04b1a92.png',
+      day: '/manus-storage/SCENE_SHORES_DAY_PIXELLOCK_3df969e2.png',
+      night: '/manus-storage/SCENE_SHORES_NIGHT_PIXELLOCK_c4fa71e7.png',
     },
   };
 
@@ -37,30 +38,43 @@ export default function Home() {
     statSoul: '/manus-storage/STAT_RING_SOUL_7cf7aba0.png',
     rahuSymbol: '/manus-storage/MOOD_SYMBOL_RAHU_63de9431.png',
     ketuSymbol: '/manus-storage/MOOD_SYMBOL_KETU_90748d16.png',
+    arrowLeft: '/manus-storage/NAV_ARROW_LEFT_9b665107.png',
+    arrowRight: '/manus-storage/NAV_ARROW_RIGHT_83a1278d.png',
   };
 
+  // Pixel-locked action button positions (same across all 12 images)
   const actionButtons = [
-    { label: 'Meditate', x: '15%', y: '70%' },
-    { label: 'Journal', x: '35%', y: '75%' },
-    { label: 'Read', x: '55%', y: '70%' },
-    { label: 'Reflect', x: '75%', y: '75%' },
-    { label: 'Listen Music', x: '25%', y: '80%' },
-    { label: 'Arrange Space', x: '65%', y: '80%' },
-    { label: 'Grab Snack', x: '45%', y: '70%' },
-    { label: 'Cook', x: '55%', y: '75%' },
-    { label: 'Make Tea', x: '65%', y: '70%' },
-    { label: 'Eat', x: '75%', y: '75%' },
-    { label: 'Prep Meal', x: '50%', y: '80%' },
-    { label: 'Clean Up', x: '70%', y: '80%' },
-    { label: 'Sleep', x: '70%', y: '70%' },
-    { label: 'Rest', x: '80%', y: '75%' },
-    { label: 'Dress', x: '85%', y: '70%' },
-    { label: 'Relax', x: '90%', y: '75%' },
-    { label: 'Dream', x: '75%', y: '80%' },
-    { label: 'Refresh', x: '88%', y: '80%' },
+    { label: 'Meditate', x: '20%', y: '65%', room: 'hobby' },
+    { label: 'Journal', x: '35%', y: '70%', room: 'hobby' },
+    { label: 'Read', x: '50%', y: '65%', room: 'hobby' },
+    { label: 'Reflect', x: '65%', y: '70%', room: 'hobby' },
+    { label: 'Listen Music', x: '30%', y: '80%', room: 'hobby' },
+    { label: 'Arrange Space', x: '60%', y: '80%', room: 'hobby' },
+    { label: 'Grab Snack', x: '50%', y: '65%', room: 'kitchen' },
+    { label: 'Cook', x: '55%', y: '72%', room: 'kitchen' },
+    { label: 'Make Tea', x: '65%', y: '65%', room: 'kitchen' },
+    { label: 'Eat', x: '75%', y: '72%', room: 'kitchen' },
+    { label: 'Prep Meal', x: '52%', y: '80%', room: 'kitchen' },
+    { label: 'Clean Up', x: '68%', y: '80%', room: 'kitchen' },
+    { label: 'Sleep', x: '65%', y: '68%', room: 'bedroom' },
+    { label: 'Rest', x: '75%', y: '72%', room: 'bedroom' },
+    { label: 'Dress', x: '80%', y: '65%', room: 'bedroom' },
+    { label: 'Relax', x: '85%', y: '72%', room: 'bedroom' },
+    { label: 'Dream', x: '70%', y: '80%', room: 'bedroom' },
+    { label: 'Refresh', x: '82%', y: '80%', room: 'bedroom' },
   ];
 
+  const roomOrder = ['hobby', 'kitchen', 'bedroom'];
+  const currentRoomIndex = roomOrder.indexOf(currentRoom);
   const sceneUrl = sceneUrls[environment][isNight ? 'night' : 'day'];
+
+  const handleRoomNav = (direction: 'left' | 'right') => {
+    if (direction === 'left' && currentRoomIndex > 0) {
+      setCurrentRoom(roomOrder[currentRoomIndex - 1] as any);
+    } else if (direction === 'right' && currentRoomIndex < roomOrder.length - 1) {
+      setCurrentRoom(roomOrder[currentRoomIndex + 1] as any);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-star-dark flex flex-col overflow-hidden">
@@ -94,33 +108,42 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Main Scene */}
-      <main className="flex-1 relative overflow-hidden bg-star-dark flex items-center justify-center">
-        {/* Static Scene Image */}
-        <img
-          src={sceneUrl}
-          alt={`${environment} ${isNight ? 'night' : 'day'}`}
-          className="h-full w-auto object-contain"
-        />
+      {/* Main Scene with Panorama Viewport */}
+      <main className="flex-1 relative overflow-hidden bg-star-dark">
+        {/* Panorama viewport showing 1920px of 5760px image */}
+        <div className="absolute inset-0 overflow-hidden flex items-center justify-center">
+          <img
+            src={sceneUrl}
+            alt={`${environment} ${isNight ? 'night' : 'day'}`}
+            className="h-full w-auto"
+            style={{
+              width: '5760px',
+              transform: `translateX(calc(-${currentRoomIndex * 1920}px))`,
+              transition: 'transform 0.6s cubic-bezier(0.23, 1, 0.32, 1)',
+            }}
+          />
+        </div>
 
-        {/* Action Button Overlays */}
+        {/* Pixel-locked action button overlays */}
         <div className="absolute inset-0 pointer-events-none">
-          {actionButtons.map((btn, idx) => (
-            <button
-              key={idx}
-              className="absolute px-2 py-1 rounded text-xs font-serif bg-star-gold/20 border border-star-gold/40 text-foreground hover:bg-star-gold/40 transition-all pointer-events-auto group"
-              style={{
-                left: btn.x,
-                top: btn.y,
-                transform: 'translate(-50%, -50%)',
-              }}
-            >
-              {btn.label}
-              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 rounded bg-star-gold/30 border border-star-gold/50 text-xs font-serif text-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-auto">
-                Why: Your chart
-              </div>
-            </button>
-          ))}
+          {actionButtons
+            .filter((btn) => btn.room === currentRoom)
+            .map((btn, idx) => (
+              <button
+                key={idx}
+                className="absolute px-2 py-1 rounded text-xs font-serif bg-star-gold/20 border border-star-gold/40 text-foreground hover:bg-star-gold/40 transition-all pointer-events-auto group"
+                style={{
+                  left: btn.x,
+                  top: btn.y,
+                  transform: 'translate(-50%, -50%)',
+                }}
+              >
+                {btn.label}
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 rounded bg-star-gold/30 border border-star-gold/50 text-xs font-serif text-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-auto">
+                  Why: Your chart
+                </div>
+              </button>
+            ))}
         </div>
 
         {/* HUD */}
@@ -149,11 +172,27 @@ export default function Home() {
             <img src={uiUrls.ketuSymbol} alt="Ketu" className="h-6 w-6" />
           </div>
         </div>
+
+        {/* Room Navigation Arrows */}
+        <button
+          onClick={() => handleRoomNav('left')}
+          disabled={currentRoomIndex === 0}
+          className="absolute left-6 top-1/2 -translate-y-1/2 z-40 transition-all hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed pointer-events-auto"
+        >
+          <img src={uiUrls.arrowLeft} alt="Previous Room" className="h-12 w-12 drop-shadow-lg" />
+        </button>
+        <button
+          onClick={() => handleRoomNav('right')}
+          disabled={currentRoomIndex === roomOrder.length - 1}
+          className="absolute right-6 top-1/2 -translate-y-1/2 z-40 transition-all hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed pointer-events-auto"
+        >
+          <img src={uiUrls.arrowRight} alt="Next Room" className="h-12 w-12 drop-shadow-lg" />
+        </button>
       </main>
 
       {/* Footer */}
       <footer className="bg-gradient-to-t from-star-dark/80 to-star-dark/40 border-t border-star-gold/20 px-6 py-2 text-center text-xs text-foreground/60 font-serif">
-        <p>Select environment to change vibe • Toggle day/night • Hover over action buttons to see why</p>
+        <p>Click arrows to navigate rooms • Select environment to change vibe • Toggle day/night</p>
       </footer>
     </div>
   );
