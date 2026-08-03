@@ -13,6 +13,7 @@ export default function Home() {
   const RECHARGE_TIME = 300;
   const [currentEnergy, setCurrentEnergy] = useState(8);
   const [secondsUntilRecharge, setSecondsUntilRecharge] = useState(120);
+  const [selectedAction, setSelectedAction] = useState<string | null>(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -29,12 +30,6 @@ export default function Home() {
     }, 1000);
     return () => clearInterval(interval);
   }, [currentEnergy]);
-
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
 
   const sceneUrls: Record<string, Record<string, string>> = {
     Caves: {
@@ -63,25 +58,26 @@ export default function Home() {
     },
   };
 
-  const actionButtons = [
-    { label: 'Meditate', x: '20%', y: '65%', room: 'hobby' },
-    { label: 'Journal', x: '35%', y: '70%', room: 'hobby' },
-    { label: 'Read', x: '50%', y: '65%', room: 'hobby' },
-    { label: 'Reflect', x: '65%', y: '70%', room: 'hobby' },
-    { label: 'Listen Music', x: '30%', y: '80%', room: 'hobby' },
-    { label: 'Arrange Space', x: '60%', y: '80%', room: 'hobby' },
-    { label: 'Grab Snack', x: '50%', y: '65%', room: 'kitchen' },
-    { label: 'Cook', x: '55%', y: '72%', room: 'kitchen' },
-    { label: 'Make Tea', x: '65%', y: '65%', room: 'kitchen' },
-    { label: 'Eat', x: '75%', y: '72%', room: 'kitchen' },
-    { label: 'Prep Meal', x: '52%', y: '80%', room: 'kitchen' },
-    { label: 'Clean Up', x: '68%', y: '80%', room: 'kitchen' },
-    { label: 'Sleep', x: '65%', y: '68%', room: 'bedroom' },
-    { label: 'Rest', x: '75%', y: '72%', room: 'bedroom' },
-    { label: 'Dress', x: '80%', y: '65%', room: 'bedroom' },
-    { label: 'Relax', x: '85%', y: '72%', room: 'bedroom' },
-    { label: 'Dream', x: '70%', y: '80%', room: 'bedroom' },
-    { label: 'Refresh', x: '82%', y: '80%', room: 'bedroom' },
+  // Hotspot buttons positioned on scene elements
+  const hotspots = [
+    { label: 'Meditate', x: '20%', y: '65%', room: 'hobby', icon: '🧘' },
+    { label: 'Journal', x: '35%', y: '70%', room: 'hobby', icon: '📝' },
+    { label: 'Read', x: '50%', y: '65%', room: 'hobby', icon: '📖' },
+    { label: 'Reflect', x: '65%', y: '70%', room: 'hobby', icon: '💭' },
+    { label: 'Listen Music', x: '30%', y: '80%', room: 'hobby', icon: '🎵' },
+    { label: 'Arrange Space', x: '60%', y: '80%', room: 'hobby', icon: '🏠' },
+    { label: 'Grab Snack', x: '50%', y: '65%', room: 'kitchen', icon: '🍪' },
+    { label: 'Cook', x: '55%', y: '72%', room: 'kitchen', icon: '👨‍🍳' },
+    { label: 'Make Tea', x: '65%', y: '65%', room: 'kitchen', icon: '🫖' },
+    { label: 'Eat', x: '75%', y: '72%', room: 'kitchen', icon: '🍽️' },
+    { label: 'Prep Meal', x: '52%', y: '80%', room: 'kitchen', icon: '🥗' },
+    { label: 'Clean Up', x: '68%', y: '80%', room: 'kitchen', icon: '🧹' },
+    { label: 'Sleep', x: '65%', y: '68%', room: 'bedroom', icon: '😴' },
+    { label: 'Rest', x: '75%', y: '72%', room: 'bedroom', icon: '🛋️' },
+    { label: 'Dress', x: '80%', y: '65%', room: 'bedroom', icon: '👗' },
+    { label: 'Relax', x: '85%', y: '72%', room: 'bedroom', icon: '🧖' },
+    { label: 'Dream', x: '70%', y: '80%', room: 'bedroom', icon: '✨' },
+    { label: 'Refresh', x: '82%', y: '80%', room: 'bedroom', icon: '🚿' },
   ];
 
   const roomOrder = ['hobby', 'kitchen', 'bedroom'];
@@ -94,6 +90,10 @@ export default function Home() {
     } else if (direction === 'right' && currentRoomIndex < roomOrder.length - 1) {
       setCurrentRoom(roomOrder[currentRoomIndex + 1] as any);
     }
+  };
+
+  const handleHotspotClick = (action: string) => {
+    setSelectedAction(action);
   };
 
   return (
@@ -151,58 +151,29 @@ export default function Home() {
           />
         </div>
 
-        {/* Action Buttons */}
+        {/* Circular Hotspot Buttons */}
         <div className="absolute inset-0 pointer-events-none">
-          {actionButtons
-            .filter((btn) => btn.room === currentRoom)
-            .map((btn, idx) => (
+          {hotspots
+            .filter((h) => h.room === currentRoom)
+            .map((hotspot, idx) => (
               <button
                 key={idx}
-                className="absolute px-2 py-1 rounded text-xs font-bold bg-cyan-500/60 border border-cyan-300 text-white hover:bg-cyan-500/80 transition-all pointer-events-auto group shadow-lg"
+                onClick={() => handleHotspotClick(hotspot.label)}
+                className="absolute w-12 h-12 rounded-full bg-cyan-500/60 border-2 border-cyan-300 hover:bg-cyan-500/80 transition-all pointer-events-auto group shadow-lg flex items-center justify-center text-lg"
                 style={{
-                  left: btn.x,
-                  top: btn.y,
+                  left: hotspot.x,
+                  top: hotspot.y,
                   transform: 'translate(-50%, -50%)',
                 }}
+                title={hotspot.label}
               >
-                {btn.label}
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 rounded bg-black/70 border border-cyan-300 text-xs font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-auto">
-                  Why: Your chart
+                {hotspot.icon}
+                {/* Tooltip */}
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 rounded bg-black/80 border border-cyan-300 text-xs font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-auto">
+                  {hotspot.label}
                 </div>
               </button>
             ))}
-        </div>
-
-        {/* Stats - Top Right */}
-        <div className="absolute top-16 right-4 flex gap-2 z-30 pointer-events-none">
-          <div className="flex flex-col items-center gap-1 bg-black/40 px-2 py-1 rounded border border-cyan-300/50">
-            <span className="text-lg">🧠</span>
-            <span className="text-xs font-bold text-cyan-300">{mindValue}</span>
-          </div>
-          <div className="flex flex-col items-center gap-1 bg-black/40 px-2 py-1 rounded border border-cyan-300/50">
-            <span className="text-lg">💪</span>
-            <span className="text-xs font-bold text-cyan-300">{bodyValue}</span>
-          </div>
-          <div className="flex flex-col items-center gap-1 bg-black/40 px-2 py-1 rounded border border-cyan-300/50">
-            <span className="text-lg">❤️</span>
-            <span className="text-xs font-bold text-cyan-300">{soulValue}</span>
-          </div>
-        </div>
-
-        {/* Rahu/Ketu Bar - Bottom Center */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
-          <div className="flex items-center gap-2 bg-black/50 px-4 py-2 rounded-lg border border-cyan-300/50">
-            <span className="text-lg font-bold text-cyan-300">☋</span>
-            <div className="w-40 h-3 bg-black/50 rounded-full border border-cyan-300/40 overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-cyan-400 to-cyan-300 transition-all duration-300"
-                style={{
-                  width: `${rahuKetuBalance}%`,
-                }}
-              />
-            </div>
-            <span className="text-lg font-bold text-cyan-300">☊</span>
-          </div>
         </div>
 
         {/* Navigation Arrows */}
@@ -221,6 +192,51 @@ export default function Home() {
           ›
         </button>
       </main>
+
+      {/* Bottom Action Bar */}
+      <footer className="bg-gradient-to-r from-cyan-600 via-teal-600 to-cyan-700 h-16 px-4 flex items-center justify-between z-50 shadow-lg border-t border-cyan-400/30">
+        {/* Left: Stats Display */}
+        <div className="flex gap-3">
+          <div className="flex items-center gap-1 bg-black/40 px-2 py-1 rounded border border-cyan-300/50">
+            <span>🧠</span>
+            <span className="text-xs font-bold text-cyan-300">{mindValue}</span>
+          </div>
+          <div className="flex items-center gap-1 bg-black/40 px-2 py-1 rounded border border-cyan-300/50">
+            <span>💪</span>
+            <span className="text-xs font-bold text-cyan-300">{bodyValue}</span>
+          </div>
+          <div className="flex items-center gap-1 bg-black/40 px-2 py-1 rounded border border-cyan-300/50">
+            <span>❤️</span>
+            <span className="text-xs font-bold text-cyan-300">{soulValue}</span>
+          </div>
+        </div>
+
+        {/* Center: Rahu/Ketu Balance */}
+        <div className="flex items-center gap-2 bg-black/40 px-3 py-1 rounded border border-cyan-300/50">
+          <span className="text-sm font-bold text-cyan-300">☋</span>
+          <div className="w-32 h-2 bg-black/50 rounded-full border border-cyan-300/40 overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-cyan-400 to-cyan-300 transition-all duration-300"
+              style={{
+                width: `${rahuKetuBalance}%`,
+              }}
+            />
+          </div>
+          <span className="text-sm font-bold text-cyan-300">☊</span>
+        </div>
+
+        {/* Right: Action Info */}
+        <div className="text-right">
+          {selectedAction ? (
+            <div className="text-xs font-bold text-white">
+              <div>Selected: {selectedAction}</div>
+              <div className="text-cyan-300">Energy cost: 1</div>
+            </div>
+          ) : (
+            <div className="text-xs text-cyan-300">Click a hotspot to perform an action</div>
+          )}
+        </div>
+      </footer>
     </div>
   );
 }
