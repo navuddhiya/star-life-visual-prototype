@@ -187,7 +187,7 @@ export default function Home() {
         {/* Rahu/Ketu Balance Bar - Bottom Center */}
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
           <div className="flex items-center gap-3 bg-star-dark/70 backdrop-blur-sm px-6 py-3 rounded-lg border border-star-gold/30">
-            <img src={uiUrls.rahuSymbol} alt="Rahu" className="h-7 w-7 drop-shadow-lg" />
+            <span className="text-2xl font-bold text-star-gold drop-shadow-lg">☋</span>
             <div className="w-48 h-3 bg-star-dark/50 rounded-full border border-star-gold/40 overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-star-gold via-star-gold/60 to-transparent transition-all duration-300"
@@ -196,7 +196,7 @@ export default function Home() {
                 }}
               />
             </div>
-            <img src={uiUrls.ketuSymbol} alt="Ketu" className="h-7 w-7 drop-shadow-lg" />
+            <span className="text-2xl font-bold text-star-gold drop-shadow-lg">☊</span>
           </div>
         </div>
 
