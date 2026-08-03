@@ -110,14 +110,15 @@ export default function Home() {
 
       {/* Main Scene with Panorama Viewport */}
       <main className="flex-1 relative overflow-hidden bg-star-dark">
-        {/* Panorama viewport showing 1920px of 5760px image */}
-        <div className="absolute inset-0 overflow-hidden flex items-center justify-center">
+        {/* Panorama viewport: 1920×1080 showing one room at a time */}
+        <div className="relative w-full h-full overflow-hidden">
           <img
             src={sceneUrl}
             alt={`${environment} ${isNight ? 'night' : 'day'}`}
-            className="h-full w-auto"
+            className="absolute top-0 left-0 h-full"
             style={{
               width: '5760px',
+              height: '100%',
               transform: `translateX(calc(-${currentRoomIndex * 1920}px))`,
               transition: 'transform 0.6s cubic-bezier(0.23, 1, 0.32, 1)',
             }}
