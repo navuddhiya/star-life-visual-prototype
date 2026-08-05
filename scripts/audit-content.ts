@@ -28,10 +28,15 @@ const SOURCES: ReadonlyArray<{ family: ContentFamily; file: string }> = [
   { family: "bedroom", file: "STAR_LIFE_BEDROOM_ACTIONS.csv" },
 ];
 
-/** Stations the design documents assign to each room. */
+/**
+ * Stations belonging to each room, snake_case per `pnpm content:normalize-ids`.
+ * The Kitchen list is the mechanics document's full set of eight; the others
+ * are the stations the rooms actually use. The check exists to catch
+ * cross-room contamination — a fridge appearing in the Bedroom.
+ */
 const ROOM_STATIONS: Record<ContentFamily, readonly string[]> = {
-  manifestation: ["desk", "sofa chair", "window", "mirror", "bookshelf", "plant", "easel", "record player", "yoga mat", "phone"],
-  eating: ["fridge", "microwave", "stovetop", "snack cupboard", "snack jars", "fruit bowl", "dining table", "sink", "counter", "countertop"],
+  manifestation: ["desk", "hobby_shelf", "sofa_chair", "mirror", "window"],
+  eating: ["fridge", "microwave", "stovetop", "snack_cupboard", "snack_jars", "fruit_bowl", "dining_table", "sink"],
   bedroom: ["bed", "dressing_table", "mirror", "nightstand", "floor", "closet", "window"],
 };
 

@@ -13,6 +13,7 @@
     "content:import": "tsx scripts/import-content.ts",
     "content:audit": "tsx scripts/audit-content.ts",
     "content:rebalance": "tsx scripts/rebalance-stats.ts",
+    "content:normalize-ids": "tsx scripts/normalize-ids.ts",
     "format": "prettier --write ."
   },
   "dependencies": {

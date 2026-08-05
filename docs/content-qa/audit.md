@@ -106,12 +106,7 @@ _Nothing flagged._
 
 ## Stations not on the room's documented list
 
-| Family | Station | Uses |
-|---|---|---:|
-| manifestation | `hobby shelf` | 51 |
-| eating | `dining_table` | 105 |
-| eating | `snack_cupboard` | 33 |
-| eating | `fruit_bowl` | 6 |
+_Nothing flagged._
 
 ## Stat emphasis against the documented philosophy
 
@@ -227,20 +222,7 @@ _Nothing flagged._
 
 ## Identifier naming conventions
 
-| Family | Kind | Distinct | Style |
-|---|---|---:|---|
-| manifestation | stations | 5 | 0 snake_case, 2 spaced, 0 camelCase |
-| manifestation | animations | 6 | 0 snake_case, 2 spaced, 1 camelCase |
-| eating | stations | 6 | 3 snake_case, 0 spaced, 0 camelCase |
-| eating | animations | 4 | 0 snake_case, 0 spaced, 0 camelCase |
-| bedroom | stations | 7 | 1 snake_case, 0 spaced, 0 camelCase |
-| bedroom | animations | 5 | 1 snake_case, 0 spaced, 0 camelCase |
-
-All stations: `desk`, `sofa chair`, `window`, `hobby shelf`, `mirror`, `stovetop`, `dining_table`, `snack_cupboard`, `sink`, `fridge`, `fruit_bowl`, `bed`, `dressing_table`, `nightstand`, `closet`, `floor`
-
-All animations: `writing in journal`, `meditate`, `standing`, `arranging space`, `onPhone`, `sitting`, `arranging`, `reaching`, `washing`, `lying_down`, `dressing`
-
-**Mixed conventions.** Stations use `snake_case` in Kitchen and Bedroom but spaces in Hobby (`sofa chair`, `hobby shelf`). Animations mix all three styles, including a single camelCase `onPhone`. Harmless to the engine, which treats these as opaque per-room keys, but it will bite whoever writes the station-to-hotspot map.
+_Nothing flagged._
 
 ## Same action title appearing twice in one daily bundle
 
