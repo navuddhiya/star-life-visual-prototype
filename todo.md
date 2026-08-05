@@ -9,7 +9,7 @@
 
 ## Git handoff
 
-- [ ] Verify the repository status, branch, remote, and GitHub destination.
-- [ ] Add a continuation guide for external coding agents.
-- [ ] Update the project entry point with the SDLC-document reading order.
-- [ ] Commit and push the continuation-ready project state to GitHub.
+- [x] Verify the repository status, branch, remote, and GitHub destination.
+- [x] Add a continuation guide for external coding agents.
+- [x] Update the project entry point with the SDLC-document reading order.
+- [x] Commit and push the continuation-ready project state to GitHub.
