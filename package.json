@@ -14,7 +14,9 @@
     "content:audit": "tsx scripts/audit-content.ts",
     "content:rebalance": "tsx scripts/rebalance-stats.ts",
     "content:normalize-ids": "tsx scripts/normalize-ids.ts",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "content:rewrite-titles": "tsx scripts/rewrite-titles.ts",
+    "content:vary-stations": "tsx scripts/vary-stations.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

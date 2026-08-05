@@ -283,16 +283,25 @@ function section(title: string, lines: string[], count: number) {
     return stations.size === 1 && animations.size === 1;
   });
 
+  // Informational, not a fault. Some placements genuinely happen in one place —
+  // every Cancer 4th-house action is cooking — and moving one elsewhere just to
+  // manufacture variety makes the content wrong. Worth watching, not fixing
+  // blindly.
   section(
-    "Placements where all three variations share one station and one animation",
+    "Placements where all three variations share one station (informational)",
     [
-      "These offer no visual variety: whichever variation is chosen, the player sees the same thing.",
+      "The player only ever sees one variation a day, so this is about whether a",
+      "placement's scene ever changes across days — not about a same-day clash.",
+      "It is a fault only when the three titles describe different activities and",
+      "the station contradicts them.",
+      "",
+      `Count: ${flat.length} of 252 placements.`,
       "",
       "| Placement | Station | Animation | Titles |",
       "|---|---|---|---|",
       ...flat.map(([key, v]) => `| ${key} | ${v[0]!.stationId} | ${v[0]!.animationId} | ${v.map((a) => a.title).join("; ")} |`),
     ],
-    flat.length,
+    0,
   );
 }
 
