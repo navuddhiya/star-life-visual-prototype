@@ -21,16 +21,22 @@ import { columnIndex, readCsv, writeCsv } from "./lib/csv-rw";
 
 const SOURCE_DIR = path.join(path.resolve(import.meta.dirname, ".."), "docs", "source");
 
-/** One animation per Kitchen station: the gesture that station implies. */
+/**
+ * One animation per Kitchen station: the gesture that station implies.
+ *
+ * Only stations that exist in `STAR_LIFE_COMPLETE-LayoutGrid.csv` are allowed.
+ * The mechanics document also lists a microwave, snack jars and a fruit bowl,
+ * but the locked layout has no furniture for them, so a hotspot could not be
+ * placed on one — `GAME_SHELL_UX_SPEC.md` requires hotspots to sit on the
+ * station's canonical bounding box, never merely near it. Those three are
+ * folded into the nearest real furniture instead.
+ */
 const KITCHEN_ANIMATION: Record<string, string> = {
-  stovetop: "arranging",
-  dining_table: "sitting",
-  snack_cupboard: "reaching",
-  snack_jars: "reaching",
-  fruit_bowl: "reaching",
-  fridge: "reaching",
-  microwave: "reaching",
-  sink: "washing",
+  stovetop: "arranging", // grid: Stove + Oven
+  dining_table: "sitting", // grid: Dining Table
+  snack_cupboard: "reaching", // grid: Cupboard
+  fridge: "reaching", // grid: Fridge
+  sink: "washing", // grid: Sink
 };
 
 /**
@@ -39,19 +45,19 @@ const KITCHEN_ANIMATION: Record<string, string> = {
  */
 const CUES: Array<{ station: string; words: string[] }> = [
   { station: "sink", words: ["wash", "rinse", "cleanse", "purify"] },
-  { station: "microwave", words: ["microwave", "zap", "blitz", "toggle"] },
-  { station: "fruit_bowl", words: ["fruit", "berry", "berries", "pluck", "produce", "bounty"] },
-  { station: "fridge", words: ["chill", "cold", "milk", "cheese", "cocoa", "leftover"] },
-  { station: "snack_jars", words: ["nibble", "morsel", "jar"] },
-  { station: "snack_cupboard", words: ["snack", "grab", "cupboard", "treat", "munch", "reach", "powerbar", "crunch", "bite"] },
+  // Fresh produce lives in a bowl on the dining table; jars and packets live in
+  // the cupboard; anything reheated happens at the stove.
+  { station: "fridge", words: ["chill", "cold", "milk", "cheese", "cocoa", "leftover", "berry", "berries", "produce"] },
+  { station: "snack_cupboard", words: ["snack", "grab", "cupboard", "treat", "munch", "reach", "powerbar", "crunch", "bite", "nibble", "morsel", "jar", "ration", "stock"] },
   {
     station: "stovetop",
-    words: ["simmer", "brew", "cook", "stew", "warm", "bake", "stir", "sizzle", "prepare", "prep", "infuse", "melt", "whip", "conjure", "blend", "synthesize", "concoction", "ignite", "boil", "roast", "broth", "soup"],
+    words: ["simmer", "brew", "cook", "stew", "warm", "bake", "stir", "sizzle", "prepare", "prep", "infuse", "melt", "whip", "conjure", "blend", "synthesize", "concoction", "ignite", "boil", "roast", "broth", "soup", "zap", "blitz"],
   },
+  { station: "dining_table", words: ["fruit", "pluck", "bounty", "feast", "plate", "dine", "host", "share"] },
 ];
 
 /** Fallback order when the cue-matched station is already taken in this row. */
-const FALLBACK = ["dining_table", "snack_cupboard", "stovetop", "fruit_bowl", "fridge", "sink", "microwave", "snack_jars"];
+const FALLBACK = ["dining_table", "snack_cupboard", "stovetop", "fridge", "sink"];
 
 /** Stations the title's own words point at, best first. May be empty. */
 function cued(title: string): string[] {
@@ -97,6 +103,26 @@ for (const row of csv.rows) {
 }
 
 writeCsv(csv);
+
+// --- Bedroom: stations that do not exist in that room ------------------------
+// The Bedroom data used `mirror` eleven times, but the layout grid puts the
+// mirror in the Hobby room. The Bedroom has a Dressing Table, which is where a
+// bedroom mirror actually lives, so those actions move there.
+{
+  const bedroom = readCsv(path.join(SOURCE_DIR, "STAR_LIFE_BEDROOM_ACTIONS.csv"));
+  let moved = 0;
+  for (const row of bedroom.rows) {
+    for (let v = 1; v <= 3; v += 1) {
+      const cell = row[columnIndex(bedroom, `Station_${v}`)]!;
+      if (cell.value === "mirror") {
+        cell.value = "dressing_table";
+        moved += 1;
+      }
+    }
+  }
+  writeCsv(bedroom);
+  console.log(`BEDROOM: moved ${moved} actions from mirror to dressing_table\n`);
+}
 
 console.log(`KITCHEN STATION VARIETY — ${changes.length} reassignments`);
 console.log("=".repeat(72));
