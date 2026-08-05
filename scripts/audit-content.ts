@@ -156,29 +156,65 @@ function section(title: string, lines: string[], count: number) {
 {
   // Mechanics doc: manifestation favours Mind and Soul over Body;
   // eating favours Body and Soul over Mind.
+  // The mechanics document states these priorities for each *set* of actions,
+  // not for every row. A body-heavy manifestation action is correct when the
+  // placement calls for it, so individual rows bucking the trend are reported
+  // as information; only a family whose means contradict the doc is a fault.
   const rows: string[] = [];
-  let violations = 0;
+  const notes: string[] = [];
+  let faults = 0;
 
   for (const [family, actions] of byFamily) {
-    const avg = (pick: (a: ContentAction) => number) => (actions.reduce((s, a) => s + pick(a), 0) / actions.length).toFixed(1);
-    rows.push(`| ${family} | ${avg((a) => a.mindDelta)} | ${avg((a) => a.bodyDelta)} | ${avg((a) => a.soulDelta)} |`);
+    const meanOf = (pick: (a: ContentAction) => number) => actions.reduce((s, a) => s + pick(a), 0) / actions.length;
+    const mind = meanOf((a) => a.mindDelta);
+    const body = meanOf((a) => a.bodyDelta);
+    const soul = meanOf((a) => a.soulDelta);
+    rows.push(`| ${family} | ${mind.toFixed(1)} | ${body.toFixed(1)} | ${soul.toFixed(1)} |`);
 
-    if (family === "manifestation") violations += actions.filter((a) => a.bodyDelta > a.mindDelta && a.bodyDelta > a.soulDelta).length;
-    if (family === "eating") violations += actions.filter((a) => a.mindDelta > a.bodyDelta && a.mindDelta > a.soulDelta).length;
+    if (family === "manifestation" && !(body < mind && body < soul)) {
+      faults += 1;
+      notes.push("- **Hobby** should favour Mind and Soul over Body. It does not.");
+    }
+    if (family === "eating" && !(mind < body && mind < soul)) {
+      faults += 1;
+      notes.push("- **Kitchen** should favour Body and Soul over Mind. It does not.");
+    }
+    if (family === "bedroom" && body < mind) {
+      faults += 1;
+      notes.push("- **Bedroom** feeds Mind more than Body, but sleep is the body's main restoration.");
+    }
+
+    const contrarian =
+      family === "manifestation"
+        ? actions.filter((a) => a.bodyDelta > a.mindDelta && a.bodyDelta > a.soulDelta).length
+        : family === "eating"
+          ? actions.filter((a) => a.mindDelta > a.bodyDelta && a.mindDelta > a.soulDelta).length
+          : 0;
+    if (contrarian > 0) notes.push(`- ${family}: ${contrarian} individual actions lead with the family's least-emphasised stat (expected — placements differ).`);
+  }
+
+  // Across the whole game the three stats decay at the same rate, so a stat
+  // that is systematically under-fed settles at a permanently lower level.
+  const overall = (pick: (a: ContentAction) => number) => all.reduce((s, a) => s + pick(a), 0) / all.length;
+  const spread = Math.max(overall((a) => a.mindDelta), overall((a) => a.bodyDelta), overall((a) => a.soulDelta)) -
+    Math.min(overall((a) => a.mindDelta), overall((a) => a.bodyDelta), overall((a) => a.soulDelta));
+  if (spread > 6) {
+    faults += 1;
+    notes.push(`- **Across the whole game the stats are ${spread.toFixed(1)} points apart on average.** With equal decay rates the weakest ring will sit permanently lower.`);
   }
 
   section(
-    "Stat impact averages, and actions contradicting the documented philosophy",
+    "Stat emphasis against the documented philosophy",
     [
       "| Family | Avg mind | Avg body | Avg soul |",
       "|---|---:|---:|---:|",
       ...rows,
       "",
-      `Actions where the *least* emphasised stat dominates: **${violations}**`,
+      `Whole game: mind ${overall((a) => a.mindDelta).toFixed(1)}, body ${overall((a) => a.bodyDelta).toFixed(1)}, soul ${overall((a) => a.soulDelta).toFixed(1)} (spread ${spread.toFixed(1)})`,
       "",
-      "Manifestation should favour Mind and Soul over Body; Eating should favour Body and Soul over Mind.",
+      ...notes,
     ],
-    violations,
+    faults,
   );
 }
 

@@ -113,27 +113,13 @@ _Nothing flagged._
 | eating | `snack_cupboard` | 33 |
 | eating | `fruit_bowl` | 6 |
 
-## Stat impact averages, and actions contradicting the documented philosophy
+## Stat emphasis against the documented philosophy
 
-| Family | Avg mind | Avg body | Avg soul |
-|---|---:|---:|---:|
-| manifestation | 15.8 | 9.6 | 17.8 |
-| eating | 15.0 | 11.8 | 15.9 |
-| bedroom | 14.1 | 8.1 | 15.4 |
-
-Actions where the *least* emphasised stat dominates: **45**
-
-Manifestation should favour Mind and Soul over Body; Eating should favour Body and Soul over Mind.
+_Nothing flagged._
 
 ## Energy cost versus average stat return
 
-| Energy | Actions | Avg total stat gain |
-|---|---:|---:|
-| 4 | 189 | 39.8 |
-| 6 | 423 | 39.0 |
-| 8 | 144 | 44.8 |
-
-**1 inversion(s):** a costlier tier returns less on average than a cheaper one, so the expensive actions are strictly worse.
+_Nothing flagged._
 
 ## Kitchen placements without a custom element
 

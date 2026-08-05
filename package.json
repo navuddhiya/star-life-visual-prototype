@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "content:import": "tsx scripts/import-content.ts",
     "content:audit": "tsx scripts/audit-content.ts",
+    "content:rebalance": "tsx scripts/rebalance-stats.ts",
     "format": "prettier --write ."
   },
   "dependencies": {
