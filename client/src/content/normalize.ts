@@ -66,7 +66,7 @@ const BEDROOM_CATEGORIES = labelled([
   ["6th House Ruler", "sixth_house_ruler"],
   ["Mercury Sign", "mercury_sign"],
   ["Saturn Placement", "saturn_placement"],
-  ["Virgo Placement", "virgo_placement"],
+  ["Mars Placement", "mars_placement"],
   ["8th House Ruler", "eighth_house_ruler"],
   ["Neptune Placement", "neptune_placement"],
 ]);
@@ -108,7 +108,7 @@ export const EXPECTED_CATEGORIES: Record<ContentFamily, readonly string[]> = {
     "sixth_house_ruler",
     "mercury_sign",
     "saturn_placement",
-    "virgo_placement",
+    "mars_placement",
     "eighth_house_ruler",
     "neptune_placement",
   ],

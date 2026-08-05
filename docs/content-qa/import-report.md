@@ -77,7 +77,7 @@ _None._
 | Warnings | 0 |
 | Categories found | 10 |
 
-**Categories present:** `eighth_house_ruler`, `mercury_sign`, `moon_sign`, `neptune_placement`, `rising_sign`, `saturn_placement`, `sixth_house_ruler`, `twelfth_house_ruler`, `venus_sign`, `virgo_placement`
+**Categories present:** `eighth_house_ruler`, `mars_placement`, `mercury_sign`, `moon_sign`, `neptune_placement`, `rising_sign`, `saturn_placement`, `sixth_house_ruler`, `twelfth_house_ruler`, `venus_sign`
 
 **All spec-required categories present.**
 

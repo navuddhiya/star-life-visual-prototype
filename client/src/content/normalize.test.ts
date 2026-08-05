@@ -85,12 +85,22 @@ describe("parsePlacement", () => {
     });
   });
 
-  it("resolves a category label that itself contains a sign name", () => {
-    // "Virgo Placement Virgo" must not be read as category "Virgo".
-    expect(parsePlacement("bedroom", "Virgo Placement Virgo")).toEqual({
-      category: "virgo_placement",
+  it("takes the trailing sign as the value, not an earlier token", () => {
+    // The dataset's tenth bedroom category was mislabelled "Virgo Placement"
+    // and rewritten as "Mars Placement" on 2026-08-05.
+    expect(parsePlacement("bedroom", "Mars Placement Aries")).toEqual({
+      category: "mars_placement",
+      value: "Aries",
+    });
+    // A three-word label still yields the trailing sign, not "House".
+    expect(parsePlacement("bedroom", "12th House Ruler Virgo")).toEqual({
+      category: "twelfth_house_ruler",
       value: "Virgo",
     });
+  });
+
+  it("no longer recognises the retired Virgo Placement label", () => {
+    expect(parsePlacement("bedroom", "Virgo Placement Aries")).toBeNull();
   });
 
   it("returns null for an unknown placement", () => {
