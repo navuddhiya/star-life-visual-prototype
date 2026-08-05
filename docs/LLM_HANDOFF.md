@@ -1,6 +1,11 @@
 # Star Life — LLM Continuation Handoff
 
-**Repository state:** SDLC planning is complete. The project is ready to enter **M0 — Web foundation** after the product owner approves the web Phase 1 plan. No production backend, database schema, or gameplay engine has been built yet.
+**Repository state:** Planning is complete and approved. The **content catalog and the domain engine are built and tested** (94 unit tests). The prototype scene code and the Manus build scaffolding have been removed. There is no persistence layer, onboarding flow, or game shell yet.
+
+**Two amendments were approved on 2026-08-05 and override the plan as originally written:**
+
+1. **Phase 1 is local-first.** No server, no auth, no database — see [`adr/0001-local-first-phase-1.md`](./adr/0001-local-first-phase-1.md). Sections of `WEB_MVP_ARCHITECTURE.md` describing tRPC procedures, Drizzle schemas, and server-side validation are deferred to Phase 2. The domain engine is written as pure functions over an injected clock so a server can adopt it unchanged.
+2. **Engine before infrastructure.** M0 as originally written (auth, database, protected route) was deferred in favour of building the content pipeline and the state engine first, because that was where the unretired risk actually sat.
 
 ## What Star Life is
 
@@ -72,15 +77,35 @@ For in-app overlays, normalize station locations using each room’s own six-col
 
 Day/night is an indoor state: day uses natural window light; night darkens the exterior view and shifts emphasis to environment-specific interior lighting. Rahu/Ketu is a separate mood overlay layer.
 
+## What exists now
+
+| Module | Responsibility |
+|---|---|
+| `client/src/content/csv.ts` | RFC 4180 reader for the authoring CSVs. |
+| `client/src/content/normalize.ts` | CSV rows to canonical actions, with rejection of invalid content. |
+| `client/src/content/generated/catalog.json` | 756 validated actions. Generated — do not edit by hand. |
+| `client/src/domain/state.ts` | Energy regeneration, stat decay, mood. Idempotent in `now`. |
+| `client/src/domain/bundle.ts` | Chart-derived daily bundles with seeded variation choice. |
+| `client/src/domain/execute.ts` | Action execution and the Bedroom sleep/wake transition. |
+| `client/src/domain/neatness.ts` | Bedroom neatness band from the player's chart. |
+| `scripts/import-content.ts` | `pnpm content:import` — regenerates the catalog and the QA reports. |
+
+Nothing in `client/src/domain/` reads the clock or touches storage. Every
+time-dependent function takes `now: number`. Keep it that way — it is what makes
+the rules testable and portable.
+
 ## Recommended next action
 
-Start **M0 — Web foundation**, not another visual prototype:
+Start **M2 — Persistence and onboarding**:
 
-1. Upgrade the project from static frontend to full-stack web capability.
-2. Add the first database schema/migration, starting with users, player profile, game state, and a minimal fixture-player path.
-3. Create an authenticated empty game route and tRPC bootstrap contract.
-4. Add the test runner and one test proving the new game-state module can be imported.
-5. Do not implement final visuals, full datasets, or image assets in M0.
+1. Define a `PlayerRepository` interface, then implement it over IndexedDB.
+2. Encrypt the birth profile at rest with WebCrypto (FR-01).
+3. Build onboarding: birth data capture and validation, environment selection.
+4. Resolve the chart profile — either derive placements from birth data, or let the player enter them directly. This is still an open design question; the engine only needs a `ChartProfile` map, so either route satisfies it.
+5. Add profile export/import, which ADR-0001 lists as a required mitigation before beta.
+
+Do not build the game shell before persistence exists, and do not generate
+background art.
 
 ## Non-negotiable coding rules
 
@@ -93,9 +118,20 @@ Start **M0 — Web foundation**, not another visual prototype:
 - Preserve accessible touch targets, keyboard navigation, screen-reader labels, contrast, and reduced-motion support.
 - When a decision is unclear, ask the product owner; do not invent a new visual/system direction.
 
-## Known decisions to revisit later
+## Open items blocking content sign-off
 
-The full formula specification and environment art assets should be reviewed with the product owner before final content calibration. The action-content import QA report must resolve all mapping differences between the two manifestation CSVs before the production catalog is considered complete.
+Both are recorded in `todo.md` and await a product-owner decision. Neither blocks M2.
+
+1. **The manifestation dataset is missing a whole category.** FR-04 requires six
+   manifestation categories; `STAR_LIFE_MANIFESTATION_ACTIONS.csv` supplies five
+   — Rising, Jupiter sign, Jupiter house, Venus sign, Venus house. There are no
+   `2nd House Ruler` rows. Hobby therefore builds a five-action bundle, not six.
+   Either 12 placements need authoring, or FR-04 needs amending to five.
+2. **D-04 is unresolved.** The two manifestation CSVs differ in 106 fields across
+   the same 60 placements — different action text, animations, and stations. See
+   `content-qa/D-04-manifestation-diff.md` for the row-level comparison.
+
+Environment art and the full formula calibration remain for later review.
 
 ## Handoff verification
 
@@ -104,9 +140,15 @@ Before starting, run:
 ```bash
 pnpm install
 pnpm check
+pnpm test
 pnpm build
 ```
 
-**Verification completed for this handoff:** `pnpm check` and `pnpm build` both passed before the Git handoff was prepared. The current prototype build emits two non-blocking warnings: a CSS `@import` ordering warning in the existing prototype stylesheet and a JavaScript bundle-size advisory. Neither blocks M0, but the new implementation should correct the stylesheet import order and introduce route/component code splitting before beta.
+**Verification completed for this handoff:** all four pass. 94 tests green.
+The CSS `@import` ordering warning has been fixed. The bundle-size advisory
+remains — route and component code splitting is still wanted before beta.
+
+`pnpm content:import` regenerates `catalog.json` and both QA reports; it exits
+non-zero if any row fails validation, so it can serve as a CI content gate.
 
 If the commands pass in your environment, begin M0. Update `todo.md`, this handoff, and the relevant architecture/requirements document after every materially completed milestone.

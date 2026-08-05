@@ -1,0 +1,116 @@
+/**
+ * Elapsed-time rules: energy regeneration, stat decay, and mood.
+ *
+ * All three are pure functions of (state, now). `applyElapsedTime` is
+ * idempotent — calling it twice with the same `now` changes nothing the second
+ * time — which is what FR-11 means by "no double decay on reload".
+ */
+
+import {
+  DECAY_RATE_PER_24H,
+  ENERGY_CAP,
+  ENERGY_REGEN_INTERVAL_MS,
+  HOUR_MS,
+  MOOD_MAX,
+  MOOD_MIN,
+  MOOD_PENALTY_PER_24H,
+  STAT_MAX,
+  STAT_MIN,
+  type GameState,
+  type MoodBand,
+} from "./types";
+
+export function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+const clampStat = (value: number) => clamp(value, STAT_MIN, STAT_MAX);
+
+/** The player's local calendar date, which is what a "day" means for bundles. */
+export function localDate(now: number, timeZone: string): string {
+  // en-CA formats as YYYY-MM-DD, which sorts and compares correctly as a string.
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(now));
+}
+
+export function createInitialState(now: number): GameState {
+  return {
+    mind: 50,
+    body: 50,
+    soul: 50,
+    energy: ENERGY_CAP,
+    mood: 50,
+    sleepState: "awake",
+    lastDecayAt: now,
+    lastEnergyAt: now,
+    lastInteractionAt: now,
+  };
+}
+
+/** Mood from current stats and time since the player last did anything. */
+export function deriveMood(state: GameState, now: number): number {
+  const average = (state.mind + state.body + state.soul) / 3;
+  const hoursIdle = Math.max(0, now - state.lastInteractionAt) / HOUR_MS;
+  const penalty = (hoursIdle / 24) * MOOD_PENALTY_PER_24H;
+  return clamp(average - penalty, MOOD_MIN, MOOD_MAX);
+}
+
+export function moodBand(mood: number): MoodBand {
+  if (mood >= 50) return "rahu";
+  if (mood >= 25) return "rahu_aligned";
+  if (mood >= -25) return "balanced";
+  if (mood >= -50) return "ketu_aligned";
+  return "ketu";
+}
+
+/** Whole regeneration intervals earned, and the timestamp they consume. */
+function regenerateEnergy(state: GameState, now: number): Pick<GameState, "energy" | "lastEnergyAt"> {
+  if (state.energy >= ENERGY_CAP) {
+    // Already full: banking further time would grant a burst on the next spend.
+    return { energy: ENERGY_CAP, lastEnergyAt: now };
+  }
+
+  // A backwards clock yields zero intervals rather than draining the timestamp.
+  const intervals = Math.floor(Math.max(0, now - state.lastEnergyAt) / ENERGY_REGEN_INTERVAL_MS);
+  if (intervals === 0) return { energy: state.energy, lastEnergyAt: state.lastEnergyAt };
+
+  const energy = Math.min(ENERGY_CAP, state.energy + intervals);
+  return {
+    energy,
+    // Keep the sub-interval remainder unless the cap absorbed the surplus.
+    lastEnergyAt:
+      energy >= ENERGY_CAP ? now : state.lastEnergyAt + intervals * ENERGY_REGEN_INTERVAL_MS,
+  };
+}
+
+/** Proportional decay of the three wellbeing stats. */
+function decayStats(state: GameState, now: number): Pick<GameState, "mind" | "body" | "soul" | "lastDecayAt"> {
+  const elapsedHours = Math.max(0, now - state.lastDecayAt) / HOUR_MS;
+  // Beyond 96 hours the linear model would go negative; the floor is zero.
+  const factor = clamp(1 - (DECAY_RATE_PER_24H * elapsedHours) / 24, 0, 1);
+
+  return {
+    mind: clampStat(state.mind * factor),
+    body: clampStat(state.body * factor),
+    soul: clampStat(state.soul * factor),
+    lastDecayAt: Math.max(state.lastDecayAt, now),
+  };
+}
+
+/**
+ * Bring a persisted state up to date. Call this once on load, before reading
+ * anything from the state, and never call it speculatively — it advances
+ * timestamps.
+ */
+export function applyElapsedTime(state: GameState, now: number): GameState {
+  const next: GameState = {
+    ...state,
+    ...regenerateEnergy(state, now),
+    ...decayStats(state, now),
+  };
+  return { ...next, mood: deriveMood(next, now) };
+}
