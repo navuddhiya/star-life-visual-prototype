@@ -1,0 +1,218 @@
+/**
+ * HUD pieces: the resource rail, the wellbeing donuts, the Ketu/Rahu rail,
+ * room navigation, and the action card.
+ *
+ * Colour never carries meaning alone here. The three donuts share one hue and
+ * are told apart by icon and label; the mood rail's two poles carry their own
+ * glyphs. That is deliberate — the donuts are not three competing series, they
+ * are three readings of the same thing.
+ */
+
+import { Brain, ChevronLeft, ChevronRight, Dumbbell, Heart } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+
+import type { BundleItem } from "../domain/types";
+import { ENERGY_CAP, ENERGY_REGEN_INTERVAL_MS, type GameState } from "../domain/types";
+import { ROOMS, ROOM_LABEL, type Room } from "./useGame";
+
+/** A thin ring with the icon as a faint watermark and the value centred. */
+function WellbeingDonut({ label, value, icon }: { label: string; value: number; icon: ReactNode }) {
+  const size = 34;
+  const radius = 14;
+  const circumference = 2 * Math.PI * radius;
+  const filled = (Math.max(0, Math.min(100, value)) / 100) * circumference;
+
+  return (
+    <div className="sl-donut">
+      <svg width={size} height={size} viewBox="0 0 34 34" role="img" aria-label={`${label} ${Math.round(value)} of 100`}>
+        <circle cx="17" cy="17" r={radius} fill="none" stroke="var(--wellbeing-track)" strokeWidth="3" />
+        <circle
+          cx="17"
+          cy="17"
+          r={radius}
+          fill="none"
+          stroke="var(--wellbeing)"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeDasharray={`${filled} ${circumference}`}
+          transform="rotate(-90 17 17)"
+        />
+        <g opacity="0.22" transform="translate(11 11)" color="var(--ink)">
+          {icon}
+        </g>
+        <text
+          x="17"
+          y="17"
+          textAnchor="middle"
+          dominantBaseline="central"
+          fill="var(--ink)"
+          fontFamily="var(--font-display)"
+          fontSize="12"
+        >
+          {Math.round(value)}
+        </text>
+      </svg>
+      <span className="sl-donut-label">{label}</span>
+    </div>
+  );
+}
+
+function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+export function ResourceRail({ state }: { state: GameState }) {
+  const [now, setNow] = useState(() => Date.now());
+
+  // The countdown is the only thing in the shell that needs a tick.
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const full = state.energy >= ENERGY_CAP;
+  const untilNext = state.lastEnergyAt + ENERGY_REGEN_INTERVAL_MS - now;
+
+  return (
+    <header className="sl-rail">
+      <span className="sl-mark" aria-label="Star Life">
+        ✦ Star Life
+      </span>
+
+      <div className="sl-energy">
+        <span className="sl-value" aria-label={`Energy ${state.energy} of ${ENERGY_CAP}`}>
+          {state.energy}/{ENERGY_CAP}
+        </span>
+        <div className="sl-energy-track">
+          <div className="sl-energy-fill" style={{ width: `${(state.energy / ENERGY_CAP) * 100}%` }} />
+        </div>
+        <span className="sl-countdown">
+          {full ? "full" : `+1 in ${formatCountdown(untilNext)}`}
+        </span>
+      </div>
+
+      <div className="sl-donuts">
+        <WellbeingDonut label="Mind" value={state.mind} icon={<Brain size={12} />} />
+        <WellbeingDonut label="Body" value={state.body} icon={<Dumbbell size={12} />} />
+        <WellbeingDonut label="Soul" value={state.soul} icon={<Heart size={12} />} />
+      </div>
+    </header>
+  );
+}
+
+/**
+ * Ketu to Rahu. A bipolar scale, so it fills outward from a marked centre
+ * rather than left-to-right — a meter would imply Ketu is simply "less".
+ */
+export function MoodRail({ mood }: { mood: number }) {
+  const magnitude = Math.min(50, (Math.abs(mood) / 100) * 50);
+  const positive = mood >= 0;
+
+  return (
+    <div className="sl-mood" role="img" aria-label={`${Math.round(mood)} on a scale from Ketu at minus 100 to Rahu at plus 100`}>
+      {/* The glyph never travels alone. A marker that needs prior knowledge
+          teaches nobody, and teaching is half of what this app is for. */}
+      <span className="sl-mood-pole" style={{ color: "var(--ketu)" }}>
+        <span aria-hidden="true">☋</span> Ketu
+      </span>
+      <div className="sl-mood-track">
+        <div
+          className="sl-mood-fill"
+          style={{
+            left: positive ? "50%" : `${50 - magnitude}%`,
+            width: `${magnitude}%`,
+            background: positive ? "var(--rahu)" : "var(--ketu)",
+          }}
+        />
+        <div className="sl-mood-mid" />
+      </div>
+      <span className="sl-mood-pole" style={{ color: "var(--rahu)" }}>
+        Rahu <span aria-hidden="true">☊</span>
+      </span>
+    </div>
+  );
+}
+
+export function RoomNavigator({ room, onChange }: { room: Room; onChange: (room: Room) => void }) {
+  const index = ROOMS.indexOf(room);
+  return (
+    <>
+      <button
+        type="button"
+        className="sl-nav sl-nav-prev"
+        disabled={index === 0}
+        onClick={() => onChange(ROOMS[index - 1]!)}
+        aria-label={index === 0 ? "No room to the left" : `Go to ${ROOM_LABEL[ROOMS[index - 1]!]}`}
+      >
+        <ChevronLeft size={22} />
+      </button>
+      <button
+        type="button"
+        className="sl-nav sl-nav-next"
+        disabled={index === ROOMS.length - 1}
+        onClick={() => onChange(ROOMS[index + 1]!)}
+        aria-label={index === ROOMS.length - 1 ? "No room to the right" : `Go to ${ROOM_LABEL[ROOMS[index + 1]!]}`}
+      >
+        <ChevronRight size={22} />
+      </button>
+    </>
+  );
+}
+
+export interface ActionCardProps {
+  item: BundleItem;
+  energy: number;
+  refusal: string | null;
+  onPerform: () => void;
+  onClose: () => void;
+}
+
+/** A short decision surface: what it is, what it costs, why it is here. */
+export function ActionCard({ item, energy, refusal, onPerform, onClose }: ActionCardProps) {
+  const [whyOpen, setWhyOpen] = useState(false);
+  const { action } = item;
+  const done = item.completedAt !== null;
+  const affordable = energy >= action.energyCost;
+
+  const placement = `${action.placementCategory.replace(/_/g, " ")} · ${action.placementValue}`;
+
+  return (
+    <section className="sl-card" aria-label={`Action: ${action.title}`}>
+      <button type="button" className="sl-close" onClick={onClose} aria-label="Close">
+        ✕
+      </button>
+
+      <h2 className="sl-card-title">{action.title}</h2>
+      <p className="sl-card-placement">{placement}</p>
+
+      <div className="sl-card-row">
+        <span className="sl-cost">{action.energyCost} energy</span>
+        <button
+          type="button"
+          className="sl-why-toggle"
+          aria-expanded={whyOpen}
+          aria-label="Why this today?"
+          onClick={() => setWhyOpen((open) => !open)}
+        >
+          ?
+        </button>
+        <button type="button" className="sl-do" onClick={onPerform} disabled={done || !affordable}>
+          {done ? "Done" : "Do it"}
+        </button>
+      </div>
+
+      {whyOpen && <p className="sl-why">{action.why}</p>}
+
+      {!done && !affordable && (
+        <p className="sl-refusal">
+          Needs {action.energyCost} energy; you have {energy}. It comes back on its own.
+        </p>
+      )}
+      {refusal && <p className="sl-refusal">{refusal}</p>}
+    </section>
+  );
+}

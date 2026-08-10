@@ -1,0 +1,619 @@
+﻿/*
+ * Star Life game shell.
+ *
+ * Geometry follows GAME_SHELL_UX_SPEC.md: a 16:9 landscape stage, a 56px
+ * resource rail on the top edge, room chevrons at the mid edges, the Ketu/Rahu
+ * rail bottom-centre, a context dock on the bottom edge, and an action card
+ * that opens as a bottom sheet.
+ *
+ * The scene is laid out in a 1920x1080 design space and scaled to fit, so
+ * station rectangles taken from the layout grid can be positioned as plain
+ * percentages and stay pinned to their furniture at any size.
+ *
+ * Every colour here is a flat token. The spec rules out gradients, glass and
+ * gloss, so there are none.
+ */
+
+:root {
+  /* Neutrals and the three hues come from BRAND.md (10 Aug 2026), which names
+     Star Life directly and post-dates the shell spec. Warm dark ground rather
+     than the near-black I first reached for: these are pastels, and pastels on
+     near-black read as muddy and fail their chroma floor. */
+  --chrome-bg: #2a2c26;
+  --chrome-raised: #34372f;
+  --chrome-line: #4a4e42;
+  --ink: #edeae0;
+  --ink-muted: #b0ab9c;
+  --ink-faint: #857f72;
+
+  /* Three colours, one job each. Never more. */
+  --ochre: #d9a54e; /* accent, and Rahu's expansive pole */
+  --sage: #97b28f; /* wellbeing */
+  --rose: #cb9096; /* Ketu's contracting pole */
+
+  --wellbeing: var(--sage);
+  --wellbeing-track: #3d4139;
+  --ketu: var(--rose);
+  --rahu: var(--ochre);
+  --pole-neutral: #6b6f62;
+
+  /* The accent is constant; environments change the room, not the chrome. */
+  --accent: var(--ochre);
+  --accent-edge: var(--ochre);
+
+  /* Depth is a shape, not a shade: a solid offset lip, never a blur. */
+  --lip: 4px;
+
+  /* One rounded family, differentiated by weight. No serifs, never above 600. */
+  --font-display: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN",
+    "Segoe UI Variable Display", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: var(--font-display);
+
+  --rail-height: 58px;
+  --radius: 16px;
+  --radius-sm: 12px;
+}
+
+.sl-root {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+  font-family: var(--font-body);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+/* The 16:9 stage. Letterboxed rather than cropped: the spec forbids reducing a
+   room to a strip, and cropping would move stations off their furniture. */
+.sl-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  overflow: hidden;
+  background: var(--chrome-bg);
+}
+
+/* ---------- Scene ---------- */
+
+.sl-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.sl-scene-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.sl-wall {
+  position: absolute;
+  inset: 0 0 32% 0;
+}
+
+.sl-floor {
+  position: absolute;
+  inset: 68% 0 0 0;
+}
+
+.sl-furniture {
+  position: absolute;
+  border-radius: 8px;
+}
+
+.sl-furniture::after {
+  /* One-step shade on the lower face â€” "clean lines, flat colors" */
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 22%;
+  background: var(--furniture-shade);
+  border-radius: 0 0 8px 8px;
+}
+
+.sl-window {
+  position: absolute;
+  border: 4px solid var(--furniture-shade);
+  border-radius: 8px;
+}
+
+/* Lighting and mood are overlays, never replacement layouts. */
+.sl-light,
+.sl-mood {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: background-color 1.4s ease;
+}
+
+/* ---------- Hotspots ---------- */
+
+.sl-hotspot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  width: clamp(44px, 4.4vw, 60px);
+  height: clamp(44px, 4.4vw, 60px);
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  /* dark separator between the accent ring and the white inner disc */
+  box-shadow: 0 0 0 3px var(--chrome-bg);
+  animation: sl-breathe 3.6s ease-in-out infinite;
+}
+
+.sl-hotspot::before {
+  content: "";
+  width: 46%;
+  height: 46%;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.sl-hotspot[data-done="true"] {
+  background: transparent;
+  border: 2px solid var(--accent);
+  box-shadow: none;
+  animation: none;
+  opacity: 0.55;
+}
+
+.sl-hotspot[data-done="true"]::before {
+  background: var(--accent);
+  width: 22%;
+  height: 22%;
+}
+
+.sl-hotspot:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@keyframes sl-breathe {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.02); }
+}
+
+/* ---------- Resource rail ---------- */
+
+.sl-rail {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--rail-height);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 14px;
+  background: var(--chrome-bg);
+  border-bottom: 1px solid var(--chrome-line);
+}
+
+.sl-mark {
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-edge);
+}
+
+.sl-energy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sl-energy-track {
+  width: clamp(70px, 9vw, 130px);
+  height: 8px;
+  background: var(--wellbeing-track);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.sl-energy-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+
+.sl-value {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.sl-countdown {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-donuts {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.sl-donut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  background: none;
+  border: 0;
+  padding: 2px 4px;
+  cursor: default;
+  color: inherit;
+}
+
+.sl-donut-label {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* ---------- Room navigator ---------- */
+
+.sl-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--chrome-raised);
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 var(--lip) 0 var(--chrome-line);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* Pressing moves the control down onto its lip â€” the signature interaction. */
+.sl-nav:not([disabled]):active {
+  transform: translateY(calc(-50% + var(--lip)));
+  box-shadow: 0 0 0 var(--chrome-line);
+}
+
+.sl-nav[disabled] { opacity: 0.28; cursor: default; box-shadow: none; }
+.sl-nav:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sl-nav-prev { left: 10px; }
+.sl-nav-next { right: 10px; }
+
+/* ---------- Mood rail + context dock ---------- */
+
+.sl-dock {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px 10px;
+  /* Solid, not a fade. BRAND.md rule 1. */
+  background: var(--chrome-bg);
+  border-top: 1px solid var(--chrome-line);
+}
+
+.sl-room-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.sl-room-count {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+}
+
+.sl-mood {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto;
+  pointer-events: auto;
+}
+
+.sl-mood-pole {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.sl-mood-track {
+  position: relative;
+  width: clamp(110px, 16vw, 220px);
+  height: 6px;
+  background: var(--wellbeing-track);
+  border-radius: 999px;
+}
+
+/* The midpoint tick is what makes this read as bipolar rather than a meter. */
+.sl-mood-mid {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: var(--pole-neutral);
+}
+
+.sl-mood-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transition: all 1.2s ease;
+}
+
+.sl-utility {
+  background: none;
+  border: 1px solid var(--chrome-line);
+  border-radius: 999px;
+  color: var(--ink-muted);
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+
+.sl-utility:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Action card ---------- */
+
+.sl-card {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(460px, 92%);
+  background: var(--chrome-raised);
+  border: 1px solid var(--chrome-line);
+  border-bottom: 0;
+  border-radius: var\(--radius\) var\(--radius\) 0 0;
+  padding: 16px 18px 18px;
+  animation: sl-card-in 200ms ease-out;
+}
+
+@keyframes sl-card-in {
+  from { transform: translate(-50%, 14px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+
+.sl-card-title {
+  font-family: var(--font-display);
+  font-size: 27px;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+.sl-card-placement {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-edge);
+  margin: 3px 0 0;
+}
+
+.sl-card-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.sl-cost {
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-why-toggle {
+  background: none;
+  border: 1px solid var(--chrome-line);
+  color: var(--ink-muted);
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 15px;
+}
+
+.sl-why-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.sl-why {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  border-left: 2px solid var(--accent);
+  padding-left: 11px;
+}
+
+.sl-do {
+  margin-left: auto;
+  background: var(--accent);
+  color: #08120e;
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 var(--lip) 0 #8a6a2f;
+  padding: 10px 20px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sl-do[disabled] { background: var(--chrome-line); color: var(--ink-muted); cursor: default; }
+.sl-do:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.sl-refusal {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--rahu);
+}
+
+.sl-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: none;
+  border: 0;
+  color: var(--ink-muted);
+  font-size: 19px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+/* ---------- Onboarding ---------- */
+
+.sl-onboarding {
+  width: min(780px, 92vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--chrome-bg);
+  border: 1px solid var(--chrome-line);
+  border-radius: var\(--radius\);
+  padding: 26px 28px 30px;
+}
+
+.sl-onboarding h1 {
+  font-family: var(--font-display);
+  font-size: 38px;
+  letter-spacing: 0.02em;
+  margin: 0 0 4px;
+}
+
+.sl-onboarding p { color: var(--ink-muted); margin: 0 0 20px; max-width: 58ch; font-size: 15px; }
+
+.sl-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 12px;
+}
+
+.sl-field { display: flex; flex-direction: column; gap: 4px; }
+
+.sl-field label {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.sl-field select,
+.sl-field input {
+  background: var(--chrome-raised);
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  padding: 9px 10px;
+  font-family: var(--font-body);
+  font-size: 15px;
+}
+
+.sl-field select:focus-visible,
+.sl-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.sl-envs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.sl-env {
+  text-align: left;
+  background: var(--chrome-raised);
+  border: 1px solid var(--chrome-line);
+  border-radius: var\(--radius-sm\);
+  padding: 11px 13px;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.sl-env[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.sl-env:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.sl-env-name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sl-env-blurb { font-size: 12.5px; color: var(--ink-muted); margin-top: 2px; line-height: 1.4; }
+
+.sl-section-label {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 22px 0 8px;
+}
+
+.sl-begin {
+  margin-top: 24px;
+  background: var(--accent);
+  color: #08120e;
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 var(--lip) 0 #8a6a2f;
+  padding: 13px 30px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sl-begin:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.sl-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-hotspot { animation: none; }
+  .sl-card { animation: none; }
+  .sl-light, .sl-mood-fill, .sl-energy-fill { transition: none; }
+}

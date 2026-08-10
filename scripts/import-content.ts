@@ -12,7 +12,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { parseCsv } from "../client/src/content/csv";
+import { parseCsv, parseCsvRows } from "../client/src/content/csv";
 import { missingCategories, normalizeFamily } from "../client/src/content/normalize";
 import type { ContentAction, ContentFamily, ContentIssue } from "../client/src/content/types";
 
@@ -38,6 +38,118 @@ function issueTable(issues: ContentIssue[]): string {
     .map((i) => `| ${i.severity} | ${i.sourceRow} | ${i.placement} | \`${i.field}\` | ${i.message} |`)
     .join("\n");
   return `${header}${body}\n`;
+}
+
+// ---------------------------------------------------------------------------
+// Room geometry, derived from the layout grid
+// ---------------------------------------------------------------------------
+
+/**
+ * `STAR_LIFE_COMPLETE-LayoutGrid.csv` is a 20-column by 11-row plan of all
+ * three rooms, divided by two PILLAR columns. Each room therefore owns its own
+ * six-column local grid, which is what AGENTS.md requires: rooms are
+ * independent, never one 5760px plane.
+ *
+ * Station rectangles are emitted in the 1920x1080 design space so the client
+ * can scale them responsively without recomputing geometry.
+ */
+const ROOM_COLUMNS: Record<string, [number, number]> = {
+  hobby: [0, 5],
+  kitchen: [7, 12],
+  bedroom: [14, 19],
+};
+
+/** Station id -> the label used in the layout grid. */
+const STATION_FURNITURE: Record<string, Record<string, string[]>> = {
+  hobby: {
+    window: ["Window"],
+    sofa_chair: ["Chair"],
+    hobby_shelf: ["Shelfs"],
+    desk: ["Desk and Desk chair"],
+    mirror: ["Mirror"],
+  },
+  kitchen: {
+    snack_cupboard: ["Cupboard"],
+    stovetop: ["Stove", "Oven"],
+    sink: ["Sink"],
+    fridge: ["Fridge"],
+    dining_table: ["Dining Table"],
+  },
+  bedroom: {
+    bed: ["Bed"],
+    dressing_table: ["Dressing Table"],
+    nightstand: ["Side Table"],
+    closet: ["Dresser"],
+    window: ["Window"],
+  },
+};
+
+const DESIGN_WIDTH = 1920;
+const DESIGN_HEIGHT = 1080;
+const ROOM_COLS = 6;
+
+interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+function buildLayout() {
+  const grid = parseCsvRows(readFileSync(path.join(SOURCE_DIR, "STAR_LIFE_COMPLETE-LayoutGrid.csv"), "utf-8"));
+  const rows = grid.length;
+  const cellWidth = DESIGN_WIDTH / ROOM_COLS;
+  const cellHeight = DESIGN_HEIGHT / rows;
+
+  const layout: Record<string, Record<string, Rect>> = {};
+
+  for (const [room, [firstCol, lastCol]] of Object.entries(ROOM_COLUMNS)) {
+    layout[room] = {};
+
+    for (const [station, labels] of Object.entries(STATION_FURNITURE[room]!)) {
+      let minCol = Infinity;
+      let maxCol = -Infinity;
+      let minRow = Infinity;
+      let maxRow = -Infinity;
+
+      for (let r = 0; r < rows; r += 1) {
+        for (let c = firstCol; c <= lastCol; c += 1) {
+          const cell = (grid[r]?.[c] ?? "").trim();
+          if (!labels.includes(cell)) continue;
+          const localCol = c - firstCol;
+          minCol = Math.min(minCol, localCol);
+          maxCol = Math.max(maxCol, localCol);
+          minRow = Math.min(minRow, r);
+          maxRow = Math.max(maxRow, r);
+        }
+      }
+
+      if (minCol === Infinity) {
+        console.warn(`layout: no grid cells for ${room}/${station}`);
+        continue;
+      }
+
+      layout[room]![station] = {
+        x: Math.round(minCol * cellWidth),
+        y: Math.round(minRow * cellHeight),
+        width: Math.round((maxCol - minCol + 1) * cellWidth),
+        height: Math.round((maxRow - minRow + 1) * cellHeight),
+      };
+    }
+  }
+
+  // The Bedroom's `floor` actions have no furniture — stretching and pacing
+  // happen in open space. Local column 2 is clear in rows 4-6, between the
+  // chair and the bed; below that it is the side table. Stated explicitly so a
+  // hotspot lands somewhere deliberate rather than on top of another station.
+  layout.bedroom!.floor = {
+    x: Math.round(2 * cellWidth),
+    y: Math.round(4 * cellHeight),
+    width: Math.round(1 * cellWidth),
+    height: Math.round(3 * cellHeight),
+  };
+
+  return layout;
 }
 
 // ---------------------------------------------------------------------------
@@ -140,6 +252,13 @@ function main() {
   writeFileSync(
     path.join(GENERATED_DIR, "catalog.json"),
     `${JSON.stringify(allActions, null, 2)}\n`,
+    "utf-8",
+  );
+
+  const layout = buildLayout();
+  writeFileSync(
+    path.join(GENERATED_DIR, "layout.json"),
+    `${JSON.stringify(layout, null, 2)}\n`,
     "utf-8",
   );
 

@@ -2,7 +2,10 @@
    previously sat after @custom-variant, which the build warned about. */
 @import "tailwindcss";
 @import "tw-animate-css";
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Lora:wght@400;500;600&display=swap');
+/* Barlow Condensed and Nunito Sans are the shell's pairing (GAME_SHELL_UX_SPEC
+   §7). TODO: self-host these. A local-first app that never transmits chart data
+   should not be sending every player's IP to a font CDN on load. */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Lora:wght@400;500;600&family=Barlow+Condensed:wght@400;500;600&family=Nunito+Sans:wght@400;600&display=swap');
 
 @custom-variant dark (&:is(.dark *));
 
