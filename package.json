@@ -15,9 +15,9 @@
     "content:rebalance": "tsx scripts/rebalance-stats.ts",
     "content:normalize-ids": "tsx scripts/normalize-ids.ts",
     "format": "prettier --write .",
-    "content:rewrite-titles": "tsx scripts/rewrite-titles.ts",
     "content:vary-stations": "tsx scripts/vary-stations.ts",
-    "content:rewrite-why": "tsx scripts/rewrite-why.ts"
+    "content:rewrite-why": "tsx scripts/rewrite-why.ts",
+    "content:restore-titles": "tsx scripts/restore-titles.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
