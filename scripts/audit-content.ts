@@ -107,10 +107,14 @@ function section(title: string, lines: string[], count: number) {
   );
 }
 
-// --- 3. Why lines that do not explain ---------------------------------------
+// --- 3. Why lines that do not read like the product --------------------------
 {
+  // The card header displays the placement as notation, so the line beneath it
+  // does not repeat the planet and sign — it speaks to the player instead.
+  // What matters now is that it is short, second person, and not a restatement.
   const problems: string[] = [];
   const seen = new Set<string>();
+  const MAX_WORDS = 14;
 
   for (const a of all) {
     const key = `${a.contentFamily}:${a.placementCategory}:${a.placementValue}`;
@@ -118,15 +122,21 @@ function section(title: string, lines: string[], count: number) {
     seen.add(key);
 
     const faults: string[] = [];
-    if (!a.why.includes(a.placementValue)) faults.push(`omits "${a.placementValue}"`);
+    const words = a.why.trim().split(/\s+/).filter(Boolean).length;
+    if (words > MAX_WORDS) faults.push(`${words} words, limit ${MAX_WORDS}`);
+
     const keyword = categoryKeyword(a.placementCategory);
-    if (keyword && !a.why.includes(keyword)) faults.push(`omits "${keyword}"`);
+    if (keyword && a.why.startsWith(keyword)) faults.push("restates the placement the header already shows");
+
+    // Trait language is the thing BRAND.md rules out most sharply.
+    if (/\b(is|are) (a|an|naturally|deeply|truly)\b/i.test(a.why)) faults.push("reads as a trait, not a behaviour");
+
     if (faults.length > 0) {
       problems.push(`| ${a.contentFamily} | ${a.placementCategory} ${a.placementValue} | ${faults.join(", ")} | ${a.why} |`);
     }
   }
 
-  section("Why lines that omit the placement or the planet", ["| Family | Placement | Fault | Why |", "|---|---|---|---|", ...problems], problems.length);
+  section("Why lines that are too long, restate the header, or state a trait", ["| Family | Placement | Fault | Why |", "|---|---|---|---|", ...problems], problems.length);
 }
 
 // --- 4. Duplicate Why lines --------------------------------------------------

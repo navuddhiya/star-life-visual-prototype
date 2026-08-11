@@ -150,3 +150,19 @@ export function RoomStage({ room, env, bundle, isNight, mood, onSelectStation }:
 export function stationsIn(room: Room): string[] {
   return Object.keys(layout[room] ?? {});
 }
+
+/**
+ * Where a station sits, as percentages of the stage.
+ *
+ * The action bubble anchors to this so it points at the furniture it belongs
+ * to, the way the reference game attached its word bubbles to objects.
+ */
+export function stationAnchor(room: Room, station: string): { left: string; top: string } | null {
+  const rect = layout[room]?.[station];
+  if (!rect) return null;
+  return {
+    left: `${((rect.x + rect.width / 2) / DESIGN_WIDTH) * 100}%`,
+    // The top edge of the furniture: the bubble sits above it and points down.
+    top: `${(rect.y / DESIGN_HEIGHT) * 100}%`,
+  };
+}

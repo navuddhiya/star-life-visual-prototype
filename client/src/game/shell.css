@@ -385,85 +385,112 @@
 
 .sl-utility:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* ---------- Action card ---------- */
+/* ---------- Action bubble ---------- */
 
-.sl-card {
+/* Attached to the object it happens at, the way the reference game did it:
+   a word bubble on the furniture rather than a sheet over the room. */
+.sl-bubble {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 14px));
+  width: max-content;
+  max-width: min(280px, 60vw);
+  background: var(--chrome-raised);
+  border-radius: var(--radius);
+  box-shadow: 0 var(--lip) 0 var(--chrome-line);
+  padding: 12px 14px 12px;
+  z-index: 30;
+  animation: sl-bubble-in 190ms ease-out;
+}
+
+/* The tail. A solid triangle, no blur, pointing down at the station. */
+.sl-bubble::after {
+  content: "";
   position: absolute;
   left: 50%;
-  bottom: 0;
+  bottom: calc(-8px - var(--lip));
   transform: translateX(-50%);
-  width: min(520px, 94%);
-  background: var(--chrome-raised);
-  border: 0;
-  border-radius: var(--radius) var(--radius) 0 0;
-  padding: 18px 20px 20px;
-  animation: sl-card-in 200ms ease-out;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 9px solid var(--chrome-line);
 }
 
-@keyframes sl-card-in {
-  from { transform: translate(-50%, 14px); opacity: 0; }
-  to { transform: translate(-50%, 0); opacity: 1; }
+@keyframes sl-bubble-in {
+  from { transform: translate(-50%, calc(-100% - 4px)); opacity: 0; }
+  to { transform: translate(-50%, calc(-100% - 14px)); opacity: 1; }
 }
 
-/* The placement, notation plus word. The glyph never appears on its own. */
-.sl-placement {
+.sl-bubble-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
-  margin: 0 0 8px;
+  padding-right: 16px;
 }
 
-.sl-placement-glyph {
-  font-size: 19px;
-  line-height: 1;
-  color: var(--ochre);
-  min-width: 1.1em;
-}
-
-.sl-placement-word {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  color: var(--ochre);
-}
-
-.sl-placement-detail {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--ink-muted);
-}
-
-/* The reading is the headline. It used to sit behind a question mark, which
-   made the teaching half of the product an afterthought. */
-.sl-reading {
-  margin: 0;
+.sl-bubble-title {
   font-size: 17px;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--ink);
-  max-width: 46ch;
-}
-
-.sl-card-action {
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--chrome-line);
-}
-
-.sl-card-title {
-  font-size: 21px;
   font-weight: 600;
-  line-height: 1.15;
-  margin: 0;
+  line-height: 1.2;
 }
 
-.sl-cost {
+.sl-why-mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--chrome-bg);
+  color: var(--ochre);
+  font-family: var(--font-display);
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.sl-why-mark:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+
+/* The reading, on hover or tap. */
+.sl-why-tip {
+  display: block;
+  margin-top: 9px;
+  padding: 9px 10px;
+  background: var(--chrome-bg);
+  border-radius: var(--radius-sm);
+}
+
+.sl-why-placement {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ochre);
+  margin-bottom: 3px;
+}
+
+.sl-why-text {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.45;
   color: var(--ink-muted);
+}
+
+.sl-bubble-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* Energy reads as lightning, as it did in the reference. */
+.sl-bolt {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ochre);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -474,9 +501,9 @@
   border: 0;
   border-radius: var(--radius-sm);
   box-shadow: 0 var(--lip) 0 #a97f37;
-  padding: 11px 22px;
+  padding: 8px 18px;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -496,25 +523,24 @@
 .sl-do:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 .sl-refusal {
-  margin: 12px 0 0;
-  font-size: 14px;
+  margin: 9px 0 0;
+  font-size: 13px;
   color: var(--ink-muted);
 }
 
-.sl-close {
+.sl-bubble-close {
   position: absolute;
-  top: 12px;
-  right: 14px;
+  top: 7px;
+  right: 9px;
   background: none;
   border: 0;
   color: var(--ink-faint);
-  font-size: 18px;
-  cursor: pointer;
+  font-size: 14px;
   line-height: 1;
+  cursor: pointer;
 }
 
-.sl-close:focus-visible { outline: 2px solid var(--ochre); outline-offset: 3px; }
-
+.sl-bubble-close:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
 /* ---------- Today's placements ---------- */
 
 .sl-chart-strip {
@@ -669,7 +695,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sl-hotspot { animation: none; }
-  .sl-card { animation: none; }
+  .sl-bubble { animation: none; }
   .sl-light, .sl-mood-fill, .sl-energy-fill { transition: none; }
 }
 

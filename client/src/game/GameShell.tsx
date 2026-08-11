@@ -8,8 +8,8 @@
 import { useState } from "react";
 
 import { ENVIRONMENTS } from "../scene/environments";
-import { ActionCard, ChartStrip, MoodRail, ResourceRail, RoomNavigator } from "./parts";
-import { RoomStage } from "./RoomStage";
+import { ActionBubble, ChartStrip, MoodRail, ResourceRail, RoomNavigator } from "./parts";
+import { RoomStage, stationAnchor } from "./RoomStage";
 import { Onboarding } from "./Onboarding";
 import { SettingsPanel } from "./SettingsPanel";
 import { ROOM_LABEL, useGame } from "./useGame";
@@ -42,6 +42,9 @@ export function GameShell() {
   // falling back to a completed one so re-entry still explains itself.
   const atStation = bundle?.items.filter((item) => item.action.stationId === openStation) ?? [];
   const openItem = atStation.find((item) => item.completedAt === null) ?? atStation[0] ?? null;
+  // The bubble hangs off the furniture it belongs to, so it needs the station's
+  // position rather than a fixed place on the screen.
+  const anchor = openStation ? stationAnchor(room, openStation) : null;
 
   const refusal =
     game.lastResult && !game.lastResult.ok && game.lastResult.reason !== "insufficient_energy"
@@ -116,11 +119,12 @@ export function GameShell() {
           />
         )}
 
-        {openItem && !panelOpen && (
-          <ActionCard
+        {openItem && !panelOpen && anchor && (
+          <ActionBubble
             item={openItem}
             energy={record.state.energy}
             refusal={refusal}
+            anchor={anchor}
             onPerform={() => void game.perform(openItem.action.id)}
             onClose={() => {
               game.dismissResult();

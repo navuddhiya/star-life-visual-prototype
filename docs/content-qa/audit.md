@@ -10,7 +10,7 @@ _Nothing flagged._
 
 _Nothing flagged._
 
-## Why lines that omit the placement or the planet
+## Why lines that are too long, restate the header, or state a trait
 
 _Nothing flagged._
 

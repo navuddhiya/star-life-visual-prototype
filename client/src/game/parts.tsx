@@ -1,14 +1,14 @@
-/**
+﻿/**
  * HUD pieces: the resource rail, the wellbeing donuts, the Ketu/Rahu rail,
  * room navigation, and the action card.
  *
  * Colour never carries meaning alone here. The three donuts share one hue and
  * are told apart by icon and label; the mood rail's two poles carry their own
- * glyphs. That is deliberate — the donuts are not three competing series, they
+ * glyphs. That is deliberate â€” the donuts are not three competing series, they
  * are three readings of the same thing.
  */
 
-import { Brain, ChevronLeft, ChevronRight, Dumbbell, Heart } from "lucide-react";
+import { Brain, ChevronLeft, ChevronRight, Dumbbell, Heart, Zap } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { BundleItem, DailyBundle } from "../domain/types";
@@ -81,7 +81,7 @@ export function ResourceRail({ state, onOpenPanel }: { state: GameState; onOpenP
   return (
     <header className="sl-rail">
       <button type="button" className="sl-mark" onClick={onOpenPanel} aria-label="Your details">
-        ✦ Star Life
+        âœ¦ Star Life
       </button>
 
       <div className="sl-energy">
@@ -107,7 +107,7 @@ export function ResourceRail({ state, onOpenPanel }: { state: GameState; onOpenP
 
 /**
  * Ketu to Rahu. A bipolar scale, so it fills outward from a marked centre
- * rather than left-to-right — a meter would imply Ketu is simply "less".
+ * rather than left-to-right â€” a meter would imply Ketu is simply "less".
  */
 export function MoodRail({ mood }: { mood: number }) {
   const magnitude = Math.min(50, (Math.abs(mood) / 100) * 50);
@@ -118,7 +118,7 @@ export function MoodRail({ mood }: { mood: number }) {
       {/* The glyph never travels alone. A marker that needs prior knowledge
           teaches nobody, and teaching is half of what this app is for. */}
       <span className="sl-mood-pole" style={{ color: "var(--ketu)" }}>
-        <span aria-hidden="true">☋</span> Ketu
+        <span aria-hidden="true">â˜‹</span> Ketu
       </span>
       <div className="sl-mood-track">
         <div
@@ -132,7 +132,7 @@ export function MoodRail({ mood }: { mood: number }) {
         <div className="sl-mood-mid" />
       </div>
       <span className="sl-mood-pole" style={{ color: "var(--rahu)" }}>
-        Rahu <span aria-hidden="true">☊</span>
+        Rahu <span aria-hidden="true">â˜Š</span>
       </span>
     </div>
   );
@@ -173,24 +173,28 @@ export interface ActionCardProps {
 }
 
 /**
- * The card leads with the chart, not the chore.
- *
- * The reason an action is here is half of what this product is for, so it is
- * the headline rather than something behind a question mark. The action is
- * what you do about the reading; it sits underneath.
+ * A word bubble on the furniture, the way the reference game did it: the
+ * action is attached to the object it happens at, tapped directly, with its
+ * energy cost on it. The reading sits behind the question mark, on hover or
+ * tap â€” which is how the product owner described it from the start.
  */
-export function ActionCard({ item, energy, refusal, onPerform, onClose }: ActionCardProps) {
+export function ActionBubble({
+  item,
+  energy,
+  refusal,
+  anchor,
+  onPerform,
+  onClose,
+}: ActionCardProps & { anchor: { left: string; top: string } }) {
+  const [whyOpen, setWhyOpen] = useState(false);
   const { action } = item;
   const done = item.completedAt !== null;
   const affordable = energy >= action.energyCost;
   const placement = describePlacement(action.placementCategory, action.placementValue);
-  const card = useRef<HTMLElement>(null);
+  const bubble = useRef<HTMLDivElement>(null);
 
-  // Opening the card left focus back on the hotspot, so a keyboard or
-  // screen-reader user was never told anything had happened. Escape closes it,
-  // which is what every other dismissible surface on the web does.
   useEffect(() => {
-    card.current?.focus();
+    bubble.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
@@ -199,43 +203,54 @@ export function ActionCard({ item, energy, refusal, onPerform, onClose }: Action
   }, [onClose, action.id]);
 
   return (
-    <section
-      className="sl-card"
-      ref={card}
+    <div
+      className="sl-bubble"
+      ref={bubble}
       tabIndex={-1}
-      aria-label={`${placement.word} ${placement.detail}: ${action.title}`}
+      style={anchor}
+      aria-label={`${action.title}, ${action.energyCost} energy`}
     >
-      <button type="button" className="sl-close" onClick={onClose} aria-label="Close">
-        ✕
-      </button>
+      <div className="sl-bubble-head">
+        <span className="sl-bubble-title">{action.title}</span>
+        <button
+          type="button"
+          className="sl-why-mark"
+          aria-expanded={whyOpen}
+          aria-label={`Why this? ${placement.word} ${placement.detail}`}
+          onClick={() => setWhyOpen((open) => !open)}
+          onMouseEnter={() => setWhyOpen(true)}
+          onMouseLeave={() => setWhyOpen(false)}
+        >
+          ?
+        </button>
+      </div>
 
-      <p className="sl-placement">
-        <span className="sl-placement-glyph" aria-hidden="true">
-          {placement.glyph}
-        </span>
-        <span className="sl-placement-word">{placement.word}</span>
-        <span className="sl-placement-detail">{placement.detail}</span>
-      </p>
-
-      <p className="sl-reading">{action.why}</p>
-
-      <div className="sl-card-action">
-        <div>
-          <h2 className="sl-card-title">{action.title}</h2>
-          <span className="sl-cost">{action.energyCost} energy</span>
+      {whyOpen && (
+        <div className="sl-why-tip" role="tooltip">
+          <span className="sl-why-placement">
+            <span aria-hidden="true">{placement.glyph}</span> {placement.word} {placement.detail}
+          </span>
+          <span className="sl-why-text">{action.why}</span>
         </div>
+      )}
+
+      <div className="sl-bubble-foot">
+        <span className="sl-bolt" aria-label={`${action.energyCost} energy`}>
+          <Zap size={13} strokeWidth={2.5} aria-hidden="true" />
+          {action.energyCost}
+        </span>
         <button type="button" className="sl-do" onClick={onPerform} disabled={done || !affordable}>
           {done ? "Done" : "Do it"}
         </button>
       </div>
 
-      {!done && !affordable && (
-        <p className="sl-refusal">
-          This one needs {action.energyCost}. You have {energy}, and it refills on its own.
-        </p>
-      )}
+      {!done && !affordable && <p className="sl-refusal">Not enough energy yet.</p>}
       {refusal && <p className="sl-refusal">{refusal}</p>}
-    </section>
+
+      <button type="button" className="sl-bubble-close" onClick={onClose} aria-label="Close">
+        âœ•
+      </button>
+    </div>
   );
 }
 
@@ -243,7 +258,7 @@ export function ActionCard({ item, energy, refusal, onPerform, onClose }: Action
  * The placements behind today's actions, held on screen.
  *
  * Chart literacy is a co-equal goal with self-care, and it comes from seeing
- * the same handful of placements repeatedly next to what they produce — not
+ * the same handful of placements repeatedly next to what they produce â€” not
  * from a lesson. This strip is the cheapest possible version of that.
  */
 export function ChartStrip({ bundle }: { bundle: DailyBundle | null }) {
