@@ -8,7 +8,7 @@
 import { useState } from "react";
 
 import { ENVIRONMENTS } from "../scene/environments";
-import { ActionCard, MoodRail, ResourceRail, RoomNavigator } from "./parts";
+import { ActionCard, ChartStrip, MoodRail, ResourceRail, RoomNavigator } from "./parts";
 import { RoomStage } from "./RoomStage";
 import { Onboarding } from "./Onboarding";
 import { ROOM_LABEL, useGame } from "./useGame";
@@ -66,6 +66,7 @@ export function GameShell() {
         />
 
         <ResourceRail state={record.state} />
+        {!openItem && <ChartStrip bundle={bundle} />}
         <RoomNavigator
           room={room}
           onChange={(next) => {

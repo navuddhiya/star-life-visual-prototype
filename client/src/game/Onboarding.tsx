@@ -15,17 +15,23 @@ import { useState } from "react";
 import { ZODIAC_SIGNS, type ZodiacSign } from "../content/types";
 import type { ChartInput } from "../domain/chart";
 import { ENVIRONMENTS, ENVIRONMENT_KEYS, type EnvironmentKey } from "../scene/environments";
+import { SYSTEM_NOTE } from "./placements";
 import type { NewPlayer } from "./useGame";
 
-const PLACEMENTS: Array<{ key: keyof ChartInput; label: string; hint: string }> = [
-  { key: "rising", label: "Rising", hint: "how you meet the world" },
-  { key: "moon", label: "Moon", hint: "what soothes you" },
-  { key: "mercury", label: "Mercury", hint: "how you think" },
-  { key: "venus", label: "Venus", hint: "what you find beautiful" },
-  { key: "mars", label: "Mars", hint: "how you spend energy" },
-  { key: "jupiter", label: "Jupiter", hint: "where you expand" },
-  { key: "saturn", label: "Saturn", hint: "where you hold a line" },
-  { key: "neptune", label: "Neptune", hint: "where you dissolve" },
+/**
+ * Each field carries its glyph and its word, so the notation is being taught
+ * from the first screen. The hints describe what the placement *does*, never
+ * what it makes you — BRAND.md rules out trait statements.
+ */
+const PLACEMENTS: Array<{ key: keyof ChartInput; glyph: string; label: string; hint: string }> = [
+  { key: "rising", glyph: "AC", label: "Rising", hint: "how you come across before you speak" },
+  { key: "moon", glyph: "☽", label: "Moon", hint: "what settles you when the day is hard" },
+  { key: "mercury", glyph: "☿", label: "Mercury", hint: "how you turn things over" },
+  { key: "venus", glyph: "♀", label: "Venus", hint: "what you reach for and keep" },
+  { key: "mars", glyph: "♂", label: "Mars", hint: "where your energy goes first" },
+  { key: "jupiter", glyph: "♃", label: "Jupiter", hint: "where things come easily" },
+  { key: "saturn", glyph: "♄", label: "Saturn", hint: "where you hold a line" },
+  { key: "neptune", glyph: "♆", label: "Neptune", hint: "where the edges blur" },
 ];
 
 const EMPTY_CHART: ChartInput = {
@@ -49,9 +55,10 @@ export function Onboarding({ onStart }: { onStart: (player: NewPlayer) => void }
       <div className="sl-onboarding">
         <h1>Star Life</h1>
         <p>
-          Your chart becomes a handful of small things to do each day. Tell it where your planets
-          sit — no birth details are asked for, and nothing leaves this device.
+          Your chart, turned into a few small things to do each day. Tell it where your planets sit.
+          No birth details, and nothing leaves this device.
         </p>
+        <p className="sl-system-note">{SYSTEM_NOTE}</p>
 
         <div className="sl-field" style={{ maxWidth: 300 }}>
           <label htmlFor="sl-name">What should we call you?</label>
@@ -66,10 +73,14 @@ export function Onboarding({ onStart }: { onStart: (player: NewPlayer) => void }
 
         <p className="sl-section-label">Your placements</p>
         <div className="sl-fields">
-          {PLACEMENTS.map(({ key, label, hint }) => (
+          {PLACEMENTS.map(({ key, glyph, label, hint }) => (
             <div className="sl-field" key={key}>
               <label htmlFor={`sl-${key}`}>
-                {label} <span style={{ textTransform: "none", letterSpacing: 0 }}>— {hint}</span>
+                <span className="sl-field-glyph" aria-hidden="true">
+                  {glyph}
+                </span>
+                {label}
+                <span className="sl-field-hint">{hint}</span>
               </label>
               <select
                 id={`sl-${key}`}

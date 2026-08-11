@@ -11,8 +11,9 @@
 import { Brain, ChevronLeft, ChevronRight, Dumbbell, Heart } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
-import type { BundleItem } from "../domain/types";
+import type { BundleItem, DailyBundle } from "../domain/types";
 import { ENERGY_CAP, ENERGY_REGEN_INTERVAL_MS, type GameState } from "../domain/types";
+import { describePlacement } from "./placements";
 import { ROOMS, ROOM_LABEL, type Room } from "./useGame";
 
 /** A thin ring with the icon as a faint watermark and the value centred. */
@@ -171,48 +172,82 @@ export interface ActionCardProps {
   onClose: () => void;
 }
 
-/** A short decision surface: what it is, what it costs, why it is here. */
+/**
+ * The card leads with the chart, not the chore.
+ *
+ * The reason an action is here is half of what this product is for, so it is
+ * the headline rather than something behind a question mark. The action is
+ * what you do about the reading; it sits underneath.
+ */
 export function ActionCard({ item, energy, refusal, onPerform, onClose }: ActionCardProps) {
-  const [whyOpen, setWhyOpen] = useState(false);
   const { action } = item;
   const done = item.completedAt !== null;
   const affordable = energy >= action.energyCost;
-
-  const placement = `${action.placementCategory.replace(/_/g, " ")} · ${action.placementValue}`;
+  const placement = describePlacement(action.placementCategory, action.placementValue);
 
   return (
-    <section className="sl-card" aria-label={`Action: ${action.title}`}>
+    <section className="sl-card" aria-label={`${placement.word} ${placement.detail}: ${action.title}`}>
       <button type="button" className="sl-close" onClick={onClose} aria-label="Close">
         ✕
       </button>
 
-      <h2 className="sl-card-title">{action.title}</h2>
-      <p className="sl-card-placement">{placement}</p>
+      <p className="sl-placement">
+        <span className="sl-placement-glyph" aria-hidden="true">
+          {placement.glyph}
+        </span>
+        <span className="sl-placement-word">{placement.word}</span>
+        <span className="sl-placement-detail">{placement.detail}</span>
+      </p>
 
-      <div className="sl-card-row">
-        <span className="sl-cost">{action.energyCost} energy</span>
-        <button
-          type="button"
-          className="sl-why-toggle"
-          aria-expanded={whyOpen}
-          aria-label="Why this today?"
-          onClick={() => setWhyOpen((open) => !open)}
-        >
-          ?
-        </button>
+      <p className="sl-reading">{action.why}</p>
+
+      <div className="sl-card-action">
+        <div>
+          <h2 className="sl-card-title">{action.title}</h2>
+          <span className="sl-cost">{action.energyCost} energy</span>
+        </div>
         <button type="button" className="sl-do" onClick={onPerform} disabled={done || !affordable}>
           {done ? "Done" : "Do it"}
         </button>
       </div>
 
-      {whyOpen && <p className="sl-why">{action.why}</p>}
-
       {!done && !affordable && (
         <p className="sl-refusal">
-          Needs {action.energyCost} energy; you have {energy}. It comes back on its own.
+          This one needs {action.energyCost}. You have {energy}, and it refills on its own.
         </p>
       )}
       {refusal && <p className="sl-refusal">{refusal}</p>}
     </section>
+  );
+}
+
+/**
+ * The placements behind today's actions, held on screen.
+ *
+ * Chart literacy is a co-equal goal with self-care, and it comes from seeing
+ * the same handful of placements repeatedly next to what they produce — not
+ * from a lesson. This strip is the cheapest possible version of that.
+ */
+export function ChartStrip({ bundle }: { bundle: DailyBundle | null }) {
+  if (!bundle || bundle.items.length === 0) return null;
+
+  const seen = new Map<string, ReturnType<typeof describePlacement>>();
+  for (const { action } of bundle.items) {
+    const key = `${action.placementCategory}:${action.placementValue}`;
+    if (!seen.has(key)) seen.set(key, describePlacement(action.placementCategory, action.placementValue));
+  }
+
+  return (
+    <div className="sl-chart-strip">
+      <span className="sl-strip-label">Today, from</span>
+      {[...seen.values()].map((placement) => (
+        <span className="sl-chip" key={`${placement.word}${placement.detail}`}>
+          <span aria-hidden="true">{placement.glyph}</span>
+          <span>
+            {placement.word} {placement.detail}
+          </span>
+        </span>
+      ))}
+    </div>
   );
 }

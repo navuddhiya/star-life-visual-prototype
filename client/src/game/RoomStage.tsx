@@ -39,6 +39,18 @@ function place(rect: Rect) {
   };
 }
 
+/**
+ * A fraction of a degree off square, derived from the station name so it stays
+ * put between renders. BRAND.md: "handmade beats machined; perfect symmetry is
+ * not the goal." Small enough to feel, too small to look broken.
+ */
+function tiltOf(station: string): string {
+  let hash = 0;
+  for (let i = 0; i < station.length; i += 1) hash = (hash * 31 + station.charCodeAt(i)) | 0;
+  const degrees = (((hash % 100) + 100) % 100) / 100 - 0.5; // -0.5 .. 0.5
+  return `${(degrees * 1.4).toFixed(2)}deg`;
+}
+
 function centre(rect: Rect) {
   return {
     left: `${((rect.x + rect.width / 2) / DESIGN_WIDTH) * 100}%`,
@@ -87,17 +99,22 @@ export function RoomStage({ room, env, bundle, isNight, mood, onSelectStation }:
           <div
             key={station}
             className="sl-window"
-            style={{ ...place(rect), background: isNight ? env.exteriorNight : env.exteriorDay }}
+            style={{
+              ...place(rect),
+              ["--tilt" as string]: tiltOf(station),
+              background: isNight ? env.exteriorNight : env.exteriorDay,
+            }}
           />
         ) : (
           <div
             key={station}
             className="sl-furniture"
-            style={{ ...place(rect), background: env.furniture }}
+            style={{ ...place(rect), ["--tilt" as string]: tiltOf(station), background: env.furniture }}
           />
         ),
       )}
 
+      <div className="sl-grain" />
       <div
         className="sl-light sl-scene-layer"
         style={{ background: isNight ? env.nightLight : env.dayLight }}
