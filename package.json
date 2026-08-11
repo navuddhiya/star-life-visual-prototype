@@ -16,7 +16,8 @@
     "content:normalize-ids": "tsx scripts/normalize-ids.ts",
     "format": "prettier --write .",
     "content:rewrite-titles": "tsx scripts/rewrite-titles.ts",
-    "content:vary-stations": "tsx scripts/vary-stations.ts"
+    "content:vary-stations": "tsx scripts/vary-stations.ts",
+    "content:rewrite-why": "tsx scripts/rewrite-why.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
