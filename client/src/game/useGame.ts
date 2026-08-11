@@ -1,4 +1,4 @@
-﻿/**
+/**
  * The bridge between the pure domain and React.
  *
  * This is the only place in the app that reads the clock. Every domain call
@@ -96,7 +96,7 @@ export function useGame(): Game {
 
   /**
    * Elapsed time was only applied on load, so a session left open showed the
-   * energy countdown reach zero and then nothing happen â€” the point never
+   * energy countdown reach zero and then nothing happen — the point never
    * arrived until a reload. The same staleness meant a bundle would not roll
    * over if the app was open across local midnight.
    *

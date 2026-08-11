@@ -1,10 +1,11 @@
-﻿/**
+/**
  * The shell: one room at a time, with persistent chrome over it.
  *
  * Owns bootstrap, the day/night toggle, and which station the player has open.
  * State lives in `useGame`; this file only arranges it.
  */
 
+import { Moon, Sun } from "lucide-react";
 import { useState } from "react";
 
 import { ENVIRONMENTS } from "../scene/environments";
@@ -86,11 +87,11 @@ export function GameShell() {
         />
 
         <footer className="sl-dock">
-          <div>
+          <div className="sl-room-card">
             <div className="sl-room-name">{ROOM_LABEL[room]}</div>
             <div className="sl-room-count">
               {outstanding === 0 ? "all done today" : `${outstanding} to do`}
-              {room === "bedroom" && ` Â· ${record.state.sleepState}`}
+              {room === "bedroom" && ` · ${record.state.sleepState}`}
             </div>
           </div>
 
@@ -101,8 +102,9 @@ export function GameShell() {
             className="sl-utility"
             onClick={() => setIsNight((night) => !night)}
             aria-pressed={isNight}
+            aria-label={isNight ? "Switch to day" : "Switch to night"}
           >
-            {isNight ? "Night" : "Day"}
+            {isNight ? <Moon size={17} /> : <Sun size={17} />}
           </button>
         </footer>
 

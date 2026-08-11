@@ -119,7 +119,7 @@ export function RoomStage({ room, env, bundle, isNight, mood, onSelectStation }:
         className="sl-light sl-scene-layer"
         style={{ background: isNight ? env.nightLight : env.dayLight }}
       />
-      <div className="sl-mood sl-scene-layer" style={{ background: moodTint }} />
+      <div className="sl-mood-layer sl-scene-layer" style={{ background: moodTint }} />
 
       {[...byStation.entries()].map(([station, entry]) => {
         const rect = stations[station];

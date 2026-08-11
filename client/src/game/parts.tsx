@@ -1,10 +1,10 @@
-﻿/**
+/**
  * HUD pieces: the resource rail, the wellbeing donuts, the Ketu/Rahu rail,
  * room navigation, and the action card.
  *
  * Colour never carries meaning alone here. The three donuts share one hue and
  * are told apart by icon and label; the mood rail's two poles carry their own
- * glyphs. That is deliberate â€” the donuts are not three competing series, they
+ * glyphs. That is deliberate — the donuts are not three competing series, they
  * are three readings of the same thing.
  */
 
@@ -79,35 +79,43 @@ export function ResourceRail({ state, onOpenPanel }: { state: GameState; onOpenP
   const untilNext = state.lastEnergyAt + ENERGY_REGEN_INTERVAL_MS - now;
 
   return (
-    <header className="sl-rail">
-      <button type="button" className="sl-mark" onClick={onOpenPanel} aria-label="Your details">
-        âœ¦ Star Life
-      </button>
+    <>
+      {/* Two floating capsules rather than one edge-to-edge rail. The reference
+          keeps the scene full-bleed and lets chrome sit on it as islands; a
+          full-width bar with a border reads as a document header instead. */}
+      <header className="sl-capsule sl-capsule-left">
+        <button type="button" className="sl-mark" onClick={onOpenPanel} aria-label="Your details">
+          ✦
+        </button>
 
-      <div className="sl-energy">
-        <span className="sl-value" aria-label={`Energy ${state.energy} of ${ENERGY_CAP}`}>
-          {state.energy}/{ENERGY_CAP}
-        </span>
-        <div className="sl-energy-track">
-          <div className="sl-energy-fill" style={{ width: `${(state.energy / ENERGY_CAP) * 100}%` }} />
+        <div className="sl-energy">
+          {/* Discrete blocks, not a continuous fill. The cap is eleven, which is
+              countable at a glance — a bar hides the number you actually need. */}
+          <div className="sl-blocks" role="img" aria-label={`Energy ${state.energy} of ${ENERGY_CAP}`}>
+            {Array.from({ length: ENERGY_CAP }, (_, index) => (
+              <span key={index} data-filled={index < state.energy} />
+            ))}
+          </div>
+          <span className="sl-value">
+            {state.energy}
+            <span className="sl-value-cap">/{ENERGY_CAP}</span>
+          </span>
+          <span className="sl-countdown">{full ? "full" : formatCountdown(untilNext)}</span>
         </div>
-        <span className="sl-countdown">
-          {full ? "full" : `+1 in ${formatCountdown(untilNext)}`}
-        </span>
-      </div>
+      </header>
 
-      <div className="sl-donuts">
+      <div className="sl-capsule sl-capsule-right">
         <WellbeingDonut label="Mind" value={state.mind} icon={<Brain size={12} />} />
         <WellbeingDonut label="Body" value={state.body} icon={<Dumbbell size={12} />} />
         <WellbeingDonut label="Soul" value={state.soul} icon={<Heart size={12} />} />
       </div>
-    </header>
+    </>
   );
 }
 
 /**
  * Ketu to Rahu. A bipolar scale, so it fills outward from a marked centre
- * rather than left-to-right â€” a meter would imply Ketu is simply "less".
+ * rather than left-to-right — a meter would imply Ketu is simply "less".
  */
 export function MoodRail({ mood }: { mood: number }) {
   const magnitude = Math.min(50, (Math.abs(mood) / 100) * 50);
@@ -118,7 +126,7 @@ export function MoodRail({ mood }: { mood: number }) {
       {/* The glyph never travels alone. A marker that needs prior knowledge
           teaches nobody, and teaching is half of what this app is for. */}
       <span className="sl-mood-pole" style={{ color: "var(--ketu)" }}>
-        <span aria-hidden="true">â˜‹</span> Ketu
+        <span aria-hidden="true">☋</span> Ketu
       </span>
       <div className="sl-mood-track">
         <div
@@ -132,7 +140,7 @@ export function MoodRail({ mood }: { mood: number }) {
         <div className="sl-mood-mid" />
       </div>
       <span className="sl-mood-pole" style={{ color: "var(--rahu)" }}>
-        Rahu <span aria-hidden="true">â˜Š</span>
+        Rahu <span aria-hidden="true">☊</span>
       </span>
     </div>
   );
@@ -176,7 +184,7 @@ export interface ActionCardProps {
  * A word bubble on the furniture, the way the reference game did it: the
  * action is attached to the object it happens at, tapped directly, with its
  * energy cost on it. The reading sits behind the question mark, on hover or
- * tap â€” which is how the product owner described it from the start.
+ * tap — which is how the product owner described it from the start.
  */
 export function ActionBubble({
   item,
@@ -248,7 +256,7 @@ export function ActionBubble({
       {refusal && <p className="sl-refusal">{refusal}</p>}
 
       <button type="button" className="sl-bubble-close" onClick={onClose} aria-label="Close">
-        âœ•
+        ✕
       </button>
     </div>
   );
@@ -258,7 +266,7 @@ export function ActionBubble({
  * The placements behind today's actions, held on screen.
  *
  * Chart literacy is a co-equal goal with self-care, and it comes from seeing
- * the same handful of placements repeatedly next to what they produce â€” not
+ * the same handful of placements repeatedly next to what they produce — not
  * from a lesson. This strip is the cheapest possible version of that.
  */
 export function ChartStrip({ bundle }: { bundle: DailyBundle | null }) {
