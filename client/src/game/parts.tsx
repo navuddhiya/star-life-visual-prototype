@@ -9,7 +9,7 @@
  */
 
 import { Brain, ChevronLeft, ChevronRight, Dumbbell, Heart } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { BundleItem, DailyBundle } from "../domain/types";
 import { ENERGY_CAP, ENERGY_REGEN_INTERVAL_MS, type GameState } from "../domain/types";
@@ -66,7 +66,7 @@ function formatCountdown(ms: number): string {
   return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-export function ResourceRail({ state }: { state: GameState }) {
+export function ResourceRail({ state, onOpenPanel }: { state: GameState; onOpenPanel: () => void }) {
   const [now, setNow] = useState(() => Date.now());
 
   // The countdown is the only thing in the shell that needs a tick.
@@ -80,9 +80,9 @@ export function ResourceRail({ state }: { state: GameState }) {
 
   return (
     <header className="sl-rail">
-      <span className="sl-mark" aria-label="Star Life">
+      <button type="button" className="sl-mark" onClick={onOpenPanel} aria-label="Your details">
         ✦ Star Life
-      </span>
+      </button>
 
       <div className="sl-energy">
         <span className="sl-value" aria-label={`Energy ${state.energy} of ${ENERGY_CAP}`}>
@@ -184,9 +184,27 @@ export function ActionCard({ item, energy, refusal, onPerform, onClose }: Action
   const done = item.completedAt !== null;
   const affordable = energy >= action.energyCost;
   const placement = describePlacement(action.placementCategory, action.placementValue);
+  const card = useRef<HTMLElement>(null);
+
+  // Opening the card left focus back on the hotspot, so a keyboard or
+  // screen-reader user was never told anything had happened. Escape closes it,
+  // which is what every other dismissible surface on the web does.
+  useEffect(() => {
+    card.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, action.id]);
 
   return (
-    <section className="sl-card" aria-label={`${placement.word} ${placement.detail}: ${action.title}`}>
+    <section
+      className="sl-card"
+      ref={card}
+      tabIndex={-1}
+      aria-label={`${placement.word} ${placement.detail}: ${action.title}`}
+    >
       <button type="button" className="sl-close" onClick={onClose} aria-label="Close">
         ✕
       </button>

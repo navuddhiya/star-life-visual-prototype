@@ -102,6 +102,24 @@ function decayStats(state: GameState, now: number): Pick<GameState, "mind" | "bo
 }
 
 /**
+ * Whether two states differ by enough for a player to notice.
+ *
+ * Decay is continuous, so a naive comparison is always "changed" and would
+ * re-render and re-persist on every tick. This asks the question the UI
+ * actually cares about: has anything on screen moved?
+ */
+export function hasVisibleChange(before: GameState, after: GameState): boolean {
+  if (after.energy !== before.energy) return true;
+  if (after.sleepState !== before.sleepState) return true;
+  return (
+    Math.abs(after.mind - before.mind) >= 0.5 ||
+    Math.abs(after.body - before.body) >= 0.5 ||
+    Math.abs(after.soul - before.soul) >= 0.5 ||
+    Math.abs(after.mood - before.mood) >= 0.5
+  );
+}
+
+/**
  * Bring a persisted state up to date. Call this once on load, before reading
  * anything from the state, and never call it speculatively — it advances
  * timestamps.

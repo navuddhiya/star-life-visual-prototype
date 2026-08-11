@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { HOUR, T0, state } from "./fixtures";
-import { applyElapsedTime, deriveMood, localDate, moodBand } from "./state";
+import { applyElapsedTime, deriveMood, hasVisibleChange, localDate, moodBand } from "./state";
 import { ENERGY_CAP } from "./types";
 
 describe("energy regeneration", () => {
@@ -100,6 +100,36 @@ describe("mood", () => {
     expect(moodBand(0)).toBe("balanced");
     expect(moodBand(-30)).toBe("ketu_aligned");
     expect(moodBand(-60)).toBe("ketu");
+  });
+});
+
+describe("hasVisibleChange", () => {
+  it("ignores decay too small to show", () => {
+    // A 30-second tick decays a 50-point stat by well under half a point.
+    const before = state({ mind: 50, body: 50, soul: 50 });
+    const after = applyElapsedTime(before, T0 + 30 * 1000);
+    expect(hasVisibleChange(before, after)).toBe(false);
+  });
+
+  it("notices an energy point arriving", () => {
+    const before = state({ energy: 4 });
+    const after = applyElapsedTime(before, T0 + 2 * HOUR);
+    expect(hasVisibleChange(before, after)).toBe(true);
+  });
+
+  it("notices decay once it rounds to something", () => {
+    const before = state({ mind: 80 });
+    expect(hasVisibleChange(before, applyElapsedTime(before, T0 + 2 * HOUR))).toBe(true);
+  });
+
+  it("notices falling asleep", () => {
+    const before = state();
+    expect(hasVisibleChange(before, { ...before, sleepState: "asleep" })).toBe(true);
+  });
+
+  it("reports no change against itself", () => {
+    const s = state();
+    expect(hasVisibleChange(s, s)).toBe(false);
   });
 });
 

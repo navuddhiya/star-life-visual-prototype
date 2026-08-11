@@ -1,4 +1,4 @@
-/**
+﻿/**
  * The bridge between the pure domain and React.
  *
  * This is the only place in the app that reads the clock. Every domain call
@@ -14,7 +14,7 @@ import { ensureDailyBundle } from "../domain/bundle";
 import { resolveChart, type ChartInput } from "../domain/chart";
 import { executeAction, transitionSleepState, type ExecuteResult } from "../domain/execute";
 import { deriveNeatness } from "../domain/neatness";
-import { applyElapsedTime, createInitialState, localDate } from "../domain/state";
+import { applyElapsedTime, createInitialState, hasVisibleChange, localDate } from "../domain/state";
 import type { DailyBundle, GameState, Player } from "../domain/types";
 import { createIndexedDbRepository } from "../persistence/indexeddb";
 import { RECORD_VERSION, type PlayerRecord } from "../persistence/repository";
@@ -55,6 +55,10 @@ export interface Game {
   start: (player: NewPlayer) => Promise<void>;
   perform: (actionId: string) => Promise<void>;
   dismissResult: () => void;
+  /** Download the whole record as JSON. */
+  exportRecord: () => void;
+  /** Restore from a downloaded file. Resolves to an error message, or null. */
+  importRecord: (file: File) => Promise<string | null>;
   reset: () => Promise<void>;
 }
 
@@ -90,6 +94,36 @@ export function useGame(): Game {
     };
   }, [persist]);
 
+  /**
+   * Elapsed time was only applied on load, so a session left open showed the
+   * energy countdown reach zero and then nothing happen â€” the point never
+   * arrived until a reload. The same staleness meant a bundle would not roll
+   * over if the app was open across local midnight.
+   *
+   * This ticks the state forward on the same cadence the rail displays, and
+   * only writes when something a player could see has actually changed.
+   */
+  useEffect(() => {
+    const id = setInterval(() => {
+      setRecord((current) => {
+        if (!current) return current;
+        const next = applyElapsedTime(current.state, Date.now());
+        if (!hasVisibleChange(current.state, next)) return current;
+        const updated = { ...current, state: next };
+        persist(updated);
+        return updated;
+      });
+    }, 30_000);
+    return () => clearInterval(id);
+  }, [persist]);
+
+  /** Recomputed on a tick so a bundle rolls over at local midnight. */
+  const [today, setToday] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setToday(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
   const player: Player | null = useMemo(() => {
     if (!record) return null;
     return { id: record.id, timeZone: record.timeZone, chart: resolveChart(record.chart) };
@@ -102,11 +136,11 @@ export function useGame(): Game {
     return ensureDailyBundle(record.bundles[family] ?? null, {
       player,
       family,
-      localDate: localDate(Date.now(), record.timeZone),
+      localDate: localDate(today, record.timeZone),
       sleepState: record.state.sleepState,
       catalog,
     });
-  }, [record, player, room]);
+  }, [record, player, room, today]);
 
   // Persist a bundle the moment it is first generated, so a reload shows the
   // same actions rather than reseeding (FR-11).
@@ -180,6 +214,46 @@ export function useGame(): Game {
     [record, player, bundle, room, persist],
   );
 
+  /**
+   * ADR-0001 accepts browser storage loss as a risk and names export/import as
+   * the mitigation. Without it, clearing site data silently ends a player's
+   * history with no way back.
+   */
+  const exportRecord = useCallback(() => {
+    if (!record) return;
+    const blob = new Blob([JSON.stringify(record, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `star-life-${localDate(Date.now(), record.timeZone)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }, [record]);
+
+  const importRecord = useCallback(
+    async (file: File): Promise<string | null> => {
+      try {
+        const parsed = JSON.parse(await file.text()) as PlayerRecord;
+        // Enough of a shape check to reject the wrong file without pretending
+        // to validate someone's hand-edited JSON.
+        if (!parsed?.chart?.rising || !parsed?.state || typeof parsed.id !== "string") {
+          return "That file is not a Star Life backup.";
+        }
+        const restored: PlayerRecord = {
+          ...parsed,
+          state: applyElapsedTime(parsed.state, Date.now()),
+        };
+        setRecord(restored);
+        await repository.save(restored);
+        setStatus("ready");
+        return null;
+      } catch {
+        return "That file could not be read.";
+      }
+    },
+    [],
+  );
+
   const reset = useCallback(async () => {
     await repository.clear();
     setRecord(null);
@@ -197,6 +271,8 @@ export function useGame(): Game {
     start,
     perform,
     dismissResult: () => setLastResult(null),
+    exportRecord,
+    importRecord,
     reset,
   };
 }

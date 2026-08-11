@@ -1,4 +1,4 @@
-/**
+﻿/**
  * The shell: one room at a time, with persistent chrome over it.
  *
  * Owns bootstrap, the day/night toggle, and which station the player has open.
@@ -11,6 +11,7 @@ import { ENVIRONMENTS } from "../scene/environments";
 import { ActionCard, ChartStrip, MoodRail, ResourceRail, RoomNavigator } from "./parts";
 import { RoomStage } from "./RoomStage";
 import { Onboarding } from "./Onboarding";
+import { SettingsPanel } from "./SettingsPanel";
 import { ROOM_LABEL, useGame } from "./useGame";
 import "./shell.css";
 
@@ -18,6 +19,7 @@ export function GameShell() {
   const game = useGame();
   const [openStation, setOpenStation] = useState<string | null>(null);
   const [isNight, setIsNight] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
 
   if (game.status === "loading") {
     return (
@@ -52,6 +54,11 @@ export function GameShell() {
     // The chrome accent is constant: BRAND.md caps the palette at three colours,
     // so environments change the room rather than the HUD.
     <div className="sl-root">
+      <div className="sl-rotate">
+        <strong>Turn your phone sideways</strong>
+        <span>The rooms are wider than they are tall.</span>
+      </div>
+
       <div className="sl-stage">
         <RoomStage
           room={room}
@@ -65,7 +72,7 @@ export function GameShell() {
           }}
         />
 
-        <ResourceRail state={record.state} />
+        <ResourceRail state={record.state} onOpenPanel={() => setPanelOpen(true)} />
         {!openItem && <ChartStrip bundle={bundle} />}
         <RoomNavigator
           room={room}
@@ -80,7 +87,7 @@ export function GameShell() {
             <div className="sl-room-name">{ROOM_LABEL[room]}</div>
             <div className="sl-room-count">
               {outstanding === 0 ? "all done today" : `${outstanding} to do`}
-              {room === "bedroom" && ` · ${record.state.sleepState}`}
+              {room === "bedroom" && ` Â· ${record.state.sleepState}`}
             </div>
           </div>
 
@@ -96,7 +103,20 @@ export function GameShell() {
           </button>
         </footer>
 
-        {openItem && (
+        {panelOpen && (
+          <SettingsPanel
+            record={record}
+            onExport={game.exportRecord}
+            onImport={game.importRecord}
+            onReset={() => {
+              setPanelOpen(false);
+              void game.reset();
+            }}
+            onClose={() => setPanelOpen(false)}
+          />
+        )}
+
+        {openItem && !panelOpen && (
           <ActionCard
             item={openItem}
             energy={record.state.energy}
