@@ -198,7 +198,11 @@ function ActionRow({
   const placement = describePlacement(action.placementCategory, action.placementValue);
 
   return (
-    <li className="sl-action" data-done={done}>
+    // Hover is handled in CSS, not here. Mouse handlers on the mark broke it
+    // both ways: on touch, the synthetic mouseenter opened it and the click
+    // that followed immediately toggled it shut, so nothing appeared at all;
+    // on desktop, leaving the 21px button closed it before you could read it.
+    <li className="sl-action" data-done={done} data-why={whyOpen}>
       <div className="sl-action-line">
         <span className="sl-action-title">{action.title}</span>
         <button
@@ -207,8 +211,6 @@ function ActionRow({
           aria-expanded={whyOpen}
           aria-label={`Why this? ${placement.word} ${placement.detail}`}
           onClick={() => setWhyOpen((open) => !open)}
-          onMouseEnter={() => setWhyOpen(true)}
-          onMouseLeave={() => setWhyOpen(false)}
         >
           ?
         </button>
@@ -226,14 +228,13 @@ function ActionRow({
         </button>
       </div>
 
-      {whyOpen && (
-        <div className="sl-why-tip" role="tooltip">
-          <span className="sl-why-placement">
-            <span aria-hidden="true">{placement.glyph}</span> {placement.word} {placement.detail}
-          </span>
-          <span className="sl-why-text">{action.why}</span>
-        </div>
-      )}
+      {/* Always rendered so CSS hover can reveal it without touching state. */}
+      <div className="sl-why-tip" role="tooltip">
+        <span className="sl-why-placement">
+          <span aria-hidden="true">{placement.glyph}</span> {placement.word} {placement.detail}
+        </span>
+        <span className="sl-why-text">{action.why}</span>
+      </div>
 
       {!done && !affordable && <p className="sl-refusal">Not enough energy yet.</p>}
     </li>

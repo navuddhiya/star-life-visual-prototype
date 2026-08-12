@@ -468,9 +468,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The reading, on hover or tap. */
+/* The reading, on hover or tap. Hidden by default and revealed by CSS, so the
+   tap path and the hover path never fight over the same piece of state. */
 .sl-why-tip {
-  display: block;
+  display: none;
   margin-top: 7px;
   padding: 8px 10px;
   background: var(--chrome-bg);
@@ -858,4 +859,25 @@
 @keyframes sl-bubble-in-below {
   from { transform: translate(-50%, 26px); opacity: 0; }
   to { transform: translate(-50%, 36px); opacity: 1; }
+}
+
+/* ---------- Why tooltip visibility ---------- */
+
+/* Tapped open. */
+.sl-action[data-why="true"] .sl-why-tip { display: block; }
+
+/* Hovered open, but only where a pointer can actually hover — on touch this
+   would otherwise stick open after a tap and never dismiss. */
+@media (hover: hover) and (pointer: fine) {
+  .sl-action:hover .sl-why-tip { display: block; }
+}
+
+/* Keyboard users get it on focus, which hover alone would never give them. */
+.sl-why-mark:focus-visible ~ .sl-why-tip,
+.sl-action:focus-within .sl-why-tip { display: block; }
+
+/* A long reading must not push the bubble off the top of the stage. */
+.sl-bubble {
+  max-height: 64vh;
+  overflow-y: auto;
 }
