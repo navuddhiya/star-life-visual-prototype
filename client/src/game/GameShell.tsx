@@ -9,8 +9,8 @@ import { Moon, Sun } from "lucide-react";
 import { useState } from "react";
 
 import { ENVIRONMENTS } from "../scene/environments";
-import { ActionBubble, ChartStrip, MoodRail, ResourceRail, RoomNavigator } from "./parts";
-import { RoomStage, stationAnchor } from "./RoomStage";
+import { ActionBubble, MoodRail, ResourceRail, RoomNavigator } from "./parts";
+import { RoomStage, stationAnchor, stationLabel } from "./RoomStage";
 import { Onboarding } from "./Onboarding";
 import { SettingsPanel } from "./SettingsPanel";
 import { ROOM_LABEL, useGame } from "./useGame";
@@ -39,10 +39,9 @@ export function GameShell() {
   const { record, bundle, room } = game;
   const env = ENVIRONMENTS[record.environment];
 
-  // The card shows the first action still outstanding at the chosen station,
-  // falling back to a completed one so re-entry still explains itself.
+  // Every action at the chosen station, not just the first: the Bedroom puts
+  // most of its actions on the bed, and showing one made six look like one.
   const atStation = bundle?.items.filter((item) => item.action.stationId === openStation) ?? [];
-  const openItem = atStation.find((item) => item.completedAt === null) ?? atStation[0] ?? null;
   // The bubble hangs off the furniture it belongs to, so it needs the station's
   // position rather than a fixed place on the screen.
   const anchor = openStation ? stationAnchor(room, openStation) : null;
@@ -70,6 +69,7 @@ export function GameShell() {
           bundle={bundle}
           isNight={isNight}
           mood={record.state.mood}
+          openStation={openStation}
           onSelectStation={(station) => {
             game.dismissResult();
             setOpenStation(station);
@@ -77,7 +77,6 @@ export function GameShell() {
         />
 
         <ResourceRail state={record.state} onOpenPanel={() => setPanelOpen(true)} />
-        {!openItem && <ChartStrip bundle={bundle} />}
         <RoomNavigator
           room={room}
           onChange={(next) => {
@@ -121,13 +120,14 @@ export function GameShell() {
           />
         )}
 
-        {openItem && !panelOpen && anchor && (
+        {atStation.length > 0 && !panelOpen && anchor && (
           <ActionBubble
-            item={openItem}
+            items={atStation}
+            stationName={stationLabel(openStation!)}
             energy={record.state.energy}
             refusal={refusal}
             anchor={anchor}
-            onPerform={() => void game.perform(openItem.action.id)}
+            onPerform={(actionId) => void game.perform(actionId)}
             onClose={() => {
               game.dismissResult();
               setOpenStation(null);

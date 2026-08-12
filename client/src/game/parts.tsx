@@ -173,53 +173,34 @@ export function RoomNavigator({ room, onChange }: { room: Room; onChange: (room:
 }
 
 export interface ActionCardProps {
-  item: BundleItem;
+  items: BundleItem[];
+  stationName: string;
   energy: number;
   refusal: string | null;
-  onPerform: () => void;
+  onPerform: (actionId: string) => void;
   onClose: () => void;
 }
 
-/**
- * A word bubble on the furniture, the way the reference game did it: the
- * action is attached to the object it happens at, tapped directly, with its
- * energy cost on it. The reading sits behind the question mark, on hover or
- * tap — which is how the product owner described it from the start.
- */
-export function ActionBubble({
+/** One action inside the bubble: its name, its reading, its cost, its button. */
+function ActionRow({
   item,
   energy,
-  refusal,
-  anchor,
   onPerform,
-  onClose,
-}: ActionCardProps & { anchor: { left: string; top: string } }) {
+}: {
+  item: BundleItem;
+  energy: number;
+  onPerform: (actionId: string) => void;
+}) {
   const [whyOpen, setWhyOpen] = useState(false);
   const { action } = item;
   const done = item.completedAt !== null;
   const affordable = energy >= action.energyCost;
   const placement = describePlacement(action.placementCategory, action.placementValue);
-  const bubble = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    bubble.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, action.id]);
 
   return (
-    <div
-      className="sl-bubble"
-      ref={bubble}
-      tabIndex={-1}
-      style={anchor}
-      aria-label={`${action.title}, ${action.energyCost} energy`}
-    >
-      <div className="sl-bubble-head">
-        <span className="sl-bubble-title">{action.title}</span>
+    <li className="sl-action" data-done={done}>
+      <div className="sl-action-line">
+        <span className="sl-action-title">{action.title}</span>
         <button
           type="button"
           className="sl-why-mark"
@@ -230,6 +211,18 @@ export function ActionBubble({
           onMouseLeave={() => setWhyOpen(false)}
         >
           ?
+        </button>
+        <span className="sl-bolt">
+          <Zap size={12} strokeWidth={2.5} aria-hidden="true" />
+          {action.energyCost}
+        </span>
+        <button
+          type="button"
+          className="sl-do"
+          onClick={() => onPerform(action.id)}
+          disabled={done || !affordable}
+        >
+          {done ? "Done" : "Do it"}
         </button>
       </div>
 
@@ -242,53 +235,71 @@ export function ActionBubble({
         </div>
       )}
 
-      <div className="sl-bubble-foot">
-        <span className="sl-bolt" aria-label={`${action.energyCost} energy`}>
-          <Zap size={13} strokeWidth={2.5} aria-hidden="true" />
-          {action.energyCost}
-        </span>
-        <button type="button" className="sl-do" onClick={onPerform} disabled={done || !affordable}>
-          {done ? "Done" : "Do it"}
-        </button>
+      {!done && !affordable && <p className="sl-refusal">Not enough energy yet.</p>}
+    </li>
+  );
+}
+
+/**
+ * A word bubble on the furniture, the way the reference game did it: actions
+ * attached to the object they happen at, tapped directly, with their energy
+ * cost on them. The reading sits behind each question mark, on hover or tap.
+ *
+ * Every action at the station is listed. Several share one — the Bedroom puts
+ * most of its actions on the bed — and showing only the first made a room of
+ * six look like a room of one.
+ */
+export function ActionBubble({
+  items,
+  stationName,
+  energy,
+  refusal,
+  anchor,
+  onPerform,
+  onClose,
+}: ActionCardProps & { anchor: { left: string; top: string } }) {
+  const bubble = useRef<HTMLDivElement>(null);
+  const key = items.map((i) => i.action.id).join();
+
+  useEffect(() => {
+    bubble.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, key]);
+
+  const remaining = items.filter((i) => i.completedAt === null).length;
+
+  return (
+    <div
+      className="sl-bubble"
+      ref={bubble}
+      tabIndex={-1}
+      style={anchor}
+      aria-label={`${stationName}, ${items.length} action${items.length === 1 ? "" : "s"}`}
+    >
+      <div className="sl-bubble-head">
+        <span className="sl-bubble-station">{stationName}</span>
+        {items.length > 1 && (
+          <span className="sl-bubble-count">
+            {remaining} of {items.length} left
+          </span>
+        )}
       </div>
 
-      {!done && !affordable && <p className="sl-refusal">Not enough energy yet.</p>}
+      <ul className="sl-actions">
+        {items.map((item) => (
+          <ActionRow key={item.action.id} item={item} energy={energy} onPerform={onPerform} />
+        ))}
+      </ul>
+
       {refusal && <p className="sl-refusal">{refusal}</p>}
 
       <button type="button" className="sl-bubble-close" onClick={onClose} aria-label="Close">
         ✕
       </button>
-    </div>
-  );
-}
-
-/**
- * The placements behind today's actions, held on screen.
- *
- * Chart literacy is a co-equal goal with self-care, and it comes from seeing
- * the same handful of placements repeatedly next to what they produce — not
- * from a lesson. This strip is the cheapest possible version of that.
- */
-export function ChartStrip({ bundle }: { bundle: DailyBundle | null }) {
-  if (!bundle || bundle.items.length === 0) return null;
-
-  const seen = new Map<string, ReturnType<typeof describePlacement>>();
-  for (const { action } of bundle.items) {
-    const key = `${action.placementCategory}:${action.placementValue}`;
-    if (!seen.has(key)) seen.set(key, describePlacement(action.placementCategory, action.placementValue));
-  }
-
-  return (
-    <div className="sl-chart-strip">
-      <span className="sl-strip-label">Today, from</span>
-      {[...seen.values()].map((placement) => (
-        <span className="sl-chip" key={`${placement.word}${placement.detail}`}>
-          <span aria-hidden="true">{placement.glyph}</span>
-          <span>
-            {placement.word} {placement.detail}
-          </span>
-        </span>
-      ))}
     </div>
   );
 }

@@ -379,17 +379,16 @@
 
 /* ---------- Action bubble ---------- */
 
-/* Attached to the object it happens at, the way the reference game did it:
-   a word bubble on the furniture rather than a sheet over the room. */
+/* Attached to the object it happens at, the way the reference game did it. */
 .sl-bubble {
   position: absolute;
   transform: translate(-50%, calc(-100% - 14px));
   width: max-content;
-  max-width: min(280px, 60vw);
+  max-width: min(330px, 66vw);
   background: var(--chrome-raised);
   border-radius: var(--radius);
   box-shadow: 0 var(--lip) 0 var(--chrome-line);
-  padding: 12px 14px 12px;
+  padding: 10px 12px 12px;
   z-index: 30;
   animation: sl-bubble-in 190ms ease-out;
 }
@@ -413,46 +412,73 @@
 
 .sl-bubble-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
-  padding-right: 16px;
+  padding-right: 18px;
+  margin-bottom: 8px;
 }
 
-.sl-bubble-title {
-  font-size: 17px;
+.sl-bubble-station {
+  font-size: 11px;
   font-weight: 600;
-  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ochre);
 }
+
+.sl-bubble-count { font-size: 11px; color: var(--ink-faint); margin-left: auto; }
+
+.sl-actions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.sl-action[data-done="true"] { opacity: 0.5; }
+
+.sl-action + .sl-action { border-top: 1px solid var(--chrome-line); padding-top: 8px; }
+
+.sl-action-line { display: flex; align-items: center; gap: 8px; }
+
+.sl-action-title { font-size: 15px; font-weight: 500; line-height: 1.25; flex: 1; }
 
 .sl-why-mark {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
   border-radius: 999px;
   border: 0;
   background: var(--chrome-bg);
   color: var(--ochre);
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  cursor: pointer;
   line-height: 1;
+  cursor: pointer;
 }
 
 .sl-why-mark:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
 
+/* Energy reads as lightning, as it did in the reference. */
+.sl-bolt {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--ochre);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 /* The reading, on hover or tap. */
 .sl-why-tip {
   display: block;
-  margin-top: 9px;
-  padding: 9px 10px;
+  margin-top: 7px;
+  padding: 8px 10px;
   background: var(--chrome-bg);
   border-radius: var(--radius-sm);
 }
 
 .sl-why-placement {
   display: block;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -460,50 +486,23 @@
   margin-bottom: 3px;
 }
 
-.sl-why-text {
-  display: block;
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: var(--ink-muted);
-}
-
-.sl-bubble-foot {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-/* Energy reads as lightning, as it did in the reference. */
-.sl-bolt {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--ochre);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
+.sl-why-text { display: block; font-size: 13px; line-height: 1.45; color: var(--ink-muted); }
 
 .sl-do {
-  margin-left: auto;
+  flex: none;
   background: var(--ochre);
   color: #38332c;
   border: 0;
   border-radius: var(--radius-sm);
-  box-shadow: 0 var(--lip) 0 #a97f37;
-  padding: 8px 18px;
+  box-shadow: 0 3px 0 #a97f37;
+  padding: 6px 13px;
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
 
-.sl-do:not([disabled]):active {
-  transform: translateY(var(--lip));
-  box-shadow: 0 0 0 #a97f37;
-}
+.sl-do:not([disabled]):active { transform: translateY(3px); box-shadow: 0 0 0 #a97f37; }
 
 .sl-do[disabled] {
   background: var(--chrome-line);
@@ -514,11 +513,7 @@
 
 .sl-do:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-.sl-refusal {
-  margin: 9px 0 0;
-  font-size: 13px;
-  color: var(--ink-muted);
-}
+.sl-refusal { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-muted); }
 
 .sl-bubble-close {
   position: absolute;
@@ -533,43 +528,6 @@
 }
 
 .sl-bubble-close:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
-/* ---------- Today's placements ---------- */
-
-.sl-chart-strip {
-  position: absolute;
-  top: calc(var(--rail-height) + 10px);
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  justify-content: center;
-  max-width: 86%;
-  pointer-events: none;
-}
-
-.sl-strip-label {
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--ink-faint);
-  margin-right: 2px;
-}
-
-.sl-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: var(--chrome-bg);
-  border-radius: 999px;
-  padding: 4px 11px;
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  color: var(--ink-muted);
-}
-
-.sl-chip > span:first-child { color: var(--ochre); }
 /* ---------- Onboarding ---------- */
 
 .sl-onboarding {
@@ -859,3 +817,25 @@
 }
 
 .sl-mark:focus-visible { outline: 2px solid var(--ochre); outline-offset: 4px; border-radius: 4px; }
+
+/* ---------- Hotspot count ---------- */
+
+.sl-hotspot-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--chrome-bg);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.sl-hotspot[data-open="true"] { animation: none; box-shadow: 0 0 0 3px var(--ink); }

@@ -1,104 +1,316 @@
 {
   "hobby": {
-    "window": {
-      "x": 0,
-      "y": 196,
-      "width": 320,
-      "height": 491
-    },
-    "sofa_chair": {
-      "x": 320,
-      "y": 491,
-      "width": 320,
-      "height": 491
-    },
-    "hobby_shelf": {
-      "x": 640,
-      "y": 196,
-      "width": 320,
-      "height": 295
-    },
-    "desk": {
-      "x": 960,
-      "y": 491,
-      "width": 640,
-      "height": 491
-    },
-    "mirror": {
-      "x": 1600,
-      "y": 196,
-      "width": 320,
-      "height": 785
+    "scenery": [
+      {
+        "label": "Chair",
+        "rect": {
+          "x": 320,
+          "y": 491,
+          "width": 320,
+          "height": 491
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Coffee Table",
+        "rect": {
+          "x": 640,
+          "y": 687,
+          "width": 320,
+          "height": 295
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Desk and Desk chair",
+        "rect": {
+          "x": 960,
+          "y": 491,
+          "width": 640,
+          "height": 491
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Mirror",
+        "rect": {
+          "x": 1600,
+          "y": 196,
+          "width": 320,
+          "height": 785
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Shelfs",
+        "rect": {
+          "x": 640,
+          "y": 196,
+          "width": 320,
+          "height": 295
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Window",
+        "rect": {
+          "x": 0,
+          "y": 196,
+          "width": 320,
+          "height": 491
+        },
+        "isWindow": true
+      }
+    ],
+    "stations": {
+      "window": {
+        "x": 0,
+        "y": 196,
+        "width": 320,
+        "height": 491
+      },
+      "sofa_chair": {
+        "x": 320,
+        "y": 491,
+        "width": 320,
+        "height": 491
+      },
+      "hobby_shelf": {
+        "x": 640,
+        "y": 196,
+        "width": 320,
+        "height": 295
+      },
+      "desk": {
+        "x": 960,
+        "y": 491,
+        "width": 640,
+        "height": 491
+      },
+      "mirror": {
+        "x": 1600,
+        "y": 196,
+        "width": 320,
+        "height": 785
+      }
     }
   },
   "kitchen": {
-    "snack_cupboard": {
-      "x": 0,
-      "y": 98,
-      "width": 320,
-      "height": 884
-    },
-    "stovetop": {
-      "x": 320,
-      "y": 491,
-      "width": 320,
-      "height": 491
-    },
-    "sink": {
-      "x": 640,
-      "y": 687,
-      "width": 320,
-      "height": 295
-    },
-    "fridge": {
-      "x": 960,
-      "y": 196,
-      "width": 320,
-      "height": 785
-    },
-    "dining_table": {
-      "x": 1600,
-      "y": 393,
-      "width": 320,
-      "height": 589
+    "scenery": [
+      {
+        "label": "Chair",
+        "rect": {
+          "x": 1280,
+          "y": 491,
+          "width": 320,
+          "height": 491
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Cupboard",
+        "rect": {
+          "x": 0,
+          "y": 98,
+          "width": 320,
+          "height": 884
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Dining Table",
+        "rect": {
+          "x": 1600,
+          "y": 393,
+          "width": 320,
+          "height": 589
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Fridge",
+        "rect": {
+          "x": 960,
+          "y": 196,
+          "width": 320,
+          "height": 785
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Oven",
+        "rect": {
+          "x": 320,
+          "y": 589,
+          "width": 320,
+          "height": 393
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Sink",
+        "rect": {
+          "x": 640,
+          "y": 687,
+          "width": 320,
+          "height": 295
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Stove",
+        "rect": {
+          "x": 320,
+          "y": 491,
+          "width": 320,
+          "height": 98
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Window",
+        "rect": {
+          "x": 640,
+          "y": 196,
+          "width": 320,
+          "height": 491
+        },
+        "isWindow": true
+      }
+    ],
+    "stations": {
+      "snack_cupboard": {
+        "x": 0,
+        "y": 98,
+        "width": 320,
+        "height": 884
+      },
+      "stovetop": {
+        "x": 320,
+        "y": 491,
+        "width": 320,
+        "height": 491
+      },
+      "sink": {
+        "x": 640,
+        "y": 687,
+        "width": 320,
+        "height": 295
+      },
+      "fridge": {
+        "x": 960,
+        "y": 196,
+        "width": 320,
+        "height": 785
+      },
+      "dining_table": {
+        "x": 1600,
+        "y": 393,
+        "width": 320,
+        "height": 589
+      }
     }
   },
   "bedroom": {
-    "bed": {
-      "x": 960,
-      "y": 589,
-      "width": 320,
-      "height": 393
-    },
-    "dressing_table": {
-      "x": 0,
-      "y": 393,
-      "width": 320,
-      "height": 589
-    },
-    "nightstand": {
-      "x": 640,
-      "y": 687,
-      "width": 320,
-      "height": 295
-    },
-    "closet": {
-      "x": 1600,
-      "y": 196,
-      "width": 320,
-      "height": 785
-    },
-    "window": {
-      "x": 1280,
-      "y": 196,
-      "width": 320,
-      "height": 491
-    },
-    "floor": {
-      "x": 640,
-      "y": 393,
-      "width": 320,
-      "height": 295
+    "scenery": [
+      {
+        "label": "Bed",
+        "rect": {
+          "x": 960,
+          "y": 589,
+          "width": 320,
+          "height": 393
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Chair",
+        "rect": {
+          "x": 320,
+          "y": 491,
+          "width": 320,
+          "height": 491
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Dresser",
+        "rect": {
+          "x": 1600,
+          "y": 196,
+          "width": 320,
+          "height": 785
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Dressing Table",
+        "rect": {
+          "x": 0,
+          "y": 393,
+          "width": 320,
+          "height": 589
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Side Table",
+        "rect": {
+          "x": 640,
+          "y": 687,
+          "width": 320,
+          "height": 295
+        },
+        "isWindow": false
+      },
+      {
+        "label": "Window",
+        "rect": {
+          "x": 1280,
+          "y": 196,
+          "width": 320,
+          "height": 491
+        },
+        "isWindow": true
+      }
+    ],
+    "stations": {
+      "bed": {
+        "x": 960,
+        "y": 589,
+        "width": 320,
+        "height": 393
+      },
+      "dressing_table": {
+        "x": 0,
+        "y": 393,
+        "width": 320,
+        "height": 589
+      },
+      "nightstand": {
+        "x": 640,
+        "y": 687,
+        "width": 320,
+        "height": 295
+      },
+      "closet": {
+        "x": 1600,
+        "y": 196,
+        "width": 320,
+        "height": 785
+      },
+      "window": {
+        "x": 1280,
+        "y": 196,
+        "width": 320,
+        "height": 491
+      },
+      "floor": {
+        "x": 640,
+        "y": 393,
+        "width": 320,
+        "height": 295
+      }
     }
   }
 }

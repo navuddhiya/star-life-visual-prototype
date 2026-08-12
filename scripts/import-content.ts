@@ -95,46 +95,82 @@ interface Rect {
   height: number;
 }
 
+interface RoomLayout {
+  /** Every piece of furniture in the room, for the scene to draw. */
+  scenery: Array<{ label: string; rect: Rect; isWindow: boolean }>;
+  /** The subset that actions attach to, for hotspots. */
+  stations: Record<string, Rect>;
+}
+
+/** Bounding box of every cell carrying `label` within a room's columns. */
+function boundsOf(
+  grid: string[][],
+  labels: string[],
+  firstCol: number,
+  lastCol: number,
+  cellWidth: number,
+  cellHeight: number,
+): Rect | null {
+  let minCol = Infinity;
+  let maxCol = -Infinity;
+  let minRow = Infinity;
+  let maxRow = -Infinity;
+
+  for (let r = 0; r < grid.length; r += 1) {
+    for (let c = firstCol; c <= lastCol; c += 1) {
+      const cell = (grid[r]?.[c] ?? "").trim();
+      if (!labels.includes(cell)) continue;
+      minCol = Math.min(minCol, c - firstCol);
+      maxCol = Math.max(maxCol, c - firstCol);
+      minRow = Math.min(minRow, r);
+      maxRow = Math.max(maxRow, r);
+    }
+  }
+
+  if (minCol === Infinity) return null;
+  return {
+    x: Math.round(minCol * cellWidth),
+    y: Math.round(minRow * cellHeight),
+    width: Math.round((maxCol - minCol + 1) * cellWidth),
+    height: Math.round((maxRow - minRow + 1) * cellHeight),
+  };
+}
+
 function buildLayout() {
   const grid = parseCsvRows(readFileSync(path.join(SOURCE_DIR, "STAR_LIFE_COMPLETE-LayoutGrid.csv"), "utf-8"));
   const rows = grid.length;
   const cellWidth = DESIGN_WIDTH / ROOM_COLS;
   const cellHeight = DESIGN_HEIGHT / rows;
 
-  const layout: Record<string, Record<string, Rect>> = {};
+  const layout: Record<string, RoomLayout> = {};
 
   for (const [room, [firstCol, lastCol]] of Object.entries(ROOM_COLUMNS)) {
-    layout[room] = {};
+    layout[room] = { scenery: [], stations: {} };
 
-    for (const [station, labels] of Object.entries(STATION_FURNITURE[room]!)) {
-      let minCol = Infinity;
-      let maxCol = -Infinity;
-      let minRow = Infinity;
-      let maxRow = -Infinity;
-
-      for (let r = 0; r < rows; r += 1) {
-        for (let c = firstCol; c <= lastCol; c += 1) {
-          const cell = (grid[r]?.[c] ?? "").trim();
-          if (!labels.includes(cell)) continue;
-          const localCol = c - firstCol;
-          minCol = Math.min(minCol, localCol);
-          maxCol = Math.max(maxCol, localCol);
-          minRow = Math.min(minRow, r);
-          maxRow = Math.max(maxRow, r);
-        }
+    // Every label the room contains, not only the ones actions attach to.
+    // The Kitchen has a window above the sink and a chair by the table; the
+    // Hobby room has a coffee table. None of them host an action, and all of
+    // them have to be in the scene or the room reads as half-built.
+    const labels = new Set<string>();
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = firstCol; c <= lastCol; c += 1) {
+        const cell = (grid[r]?.[c] ?? "").trim();
+        if (cell && cell !== "PILLAR") labels.add(cell);
       }
+    }
 
-      if (minCol === Infinity) {
+    for (const label of [...labels].sort()) {
+      const rect = boundsOf(grid, [label], firstCol, lastCol, cellWidth, cellHeight);
+      if (rect) layout[room]!.scenery.push({ label, rect, isWindow: label === "Window" });
+    }
+
+    for (const [station, furnitureLabels] of Object.entries(STATION_FURNITURE[room]!)) {
+      const rect = boundsOf(grid, furnitureLabels, firstCol, lastCol, cellWidth, cellHeight);
+      if (!rect) {
         console.warn(`layout: no grid cells for ${room}/${station}`);
         continue;
       }
-
-      layout[room]![station] = {
-        x: Math.round(minCol * cellWidth),
-        y: Math.round(minRow * cellHeight),
-        width: Math.round((maxCol - minCol + 1) * cellWidth),
-        height: Math.round((maxRow - minRow + 1) * cellHeight),
-      };
+      layout[room]!.stations[station] = rect;
     }
   }
 
@@ -142,7 +178,7 @@ function buildLayout() {
   // happen in open space. Local column 2 is clear in rows 4-6, between the
   // chair and the bed; below that it is the side table. Stated explicitly so a
   // hotspot lands somewhere deliberate rather than on top of another station.
-  layout.bedroom!.floor = {
+  layout.bedroom!.stations.floor = {
     x: Math.round(2 * cellWidth),
     y: Math.round(4 * cellHeight),
     width: Math.round(1 * cellWidth),
