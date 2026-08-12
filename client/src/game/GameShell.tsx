@@ -72,7 +72,9 @@ export function GameShell() {
           openStation={openStation}
           onSelectStation={(station) => {
             game.dismissResult();
-            setOpenStation(station);
+            // Tapping the open station closes it. A hotspot that only ever
+            // opens leaves the player hunting for the ✕ to get back to the room.
+            setOpenStation((current) => (current === station ? null : station));
           }}
         />
 
