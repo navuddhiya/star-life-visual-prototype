@@ -136,8 +136,8 @@
   place-items: center;
   min-width: 44px;
   min-height: 44px;
-  width: clamp(44px, 4.4vw, 60px);
-  height: clamp(44px, 4.4vw, 60px);
+  width: clamp(46px, 5.4vw, 68px);
+  height: clamp(46px, 5.4vw, 68px);
   padding: 0;
   transform: translate(-50%, -50%);
   border: 0;
@@ -151,10 +151,10 @@
 
 .sl-hotspot::before {
   content: "";
-  width: 46%;
-  height: 46%;
+  width: 60%;
+  height: 60%;
   border-radius: 50%;
-  background: #fff;
+  border: 3px solid #fff;
 }
 
 .sl-hotspot[data-done="true"] {
@@ -382,7 +382,8 @@
 /* Attached to the object it happens at, the way the reference game did it. */
 .sl-bubble {
   position: absolute;
-  transform: translate(-50%, calc(-100% - 14px));
+  /* The anchor is the hotspot centre, so clear its radius plus the tail. */
+  transform: translate(-50%, calc(-100% - 36px));
   width: max-content;
   max-width: min(330px, 66vw);
   background: var(--chrome-raised);
@@ -407,7 +408,7 @@
 
 @keyframes sl-bubble-in {
   from { transform: translate(-50%, calc(-100% - 4px)); opacity: 0; }
-  to { transform: translate(-50%, calc(-100% - 14px)); opacity: 1; }
+  to { transform: translate(-50%, calc(-100% - 36px)); opacity: 1; }
 }
 
 .sl-bubble-head {
@@ -839,3 +840,22 @@
 }
 
 .sl-hotspot[data-open="true"] { animation: none; box-shadow: 0 0 0 3px var(--ink); }
+/* ---------- Bubble placement ---------- */
+
+/* No room above the hotspot: hang the bubble underneath and flip its tail. */
+.sl-bubble[data-below="true"] {
+  transform: translate(-50%, 36px);
+  animation-name: sl-bubble-in-below;
+}
+
+.sl-bubble[data-below="true"]::after {
+  bottom: auto;
+  top: calc(-8px - var(--lip));
+  border-top: 0;
+  border-bottom: 9px solid var(--chrome-raised);
+}
+
+@keyframes sl-bubble-in-below {
+  from { transform: translate(-50%, 26px); opacity: 0; }
+  to { transform: translate(-50%, 36px); opacity: 1; }
+}
