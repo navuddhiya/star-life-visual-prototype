@@ -241,7 +241,11 @@ export function Window({ rect, env, isNight, room }: PieceProps) {
 
   return (
     <g>
+      {/* Sky, then ground. The ground band went missing when the view moved to
+          world coordinates, which left everything below the horizon sky-coloured
+          in every environment but Shores. */}
       <rect x={ix} y={iy} width={iw} height={ih} fill={env.skyDay} />
+      <rect x={ix} y={horizon} width={iw} height={iy + ih - horizon} fill={env.landDay} />
 
       {/* Clipped to the aperture so nothing spills onto the wall. */}
       <clipPath id={clip}>
@@ -252,11 +256,14 @@ export function Window({ rect, env, isNight, room }: PieceProps) {
           <WorldView horizon={horizon} top={iy} bottom={iy + ih} env={env} />
         </g>
 
-        {/* Night is the same view, darker — not a different place. A wash over
-            the whole aperture, then a moon and a few stars in the sky band. */}
+        {/* Night is the same view, darker — not a different place.
+            The wash is deliberately light because the whole scene already gets
+            a night overlay on top of this one. At 0.72 the two compounded to
+            16% of daylight and buildings vanished; 0.34 here lands near 37%,
+            which reads as night and still shows what is out there. */}
         {isNight && (
           <>
-            <rect x={ix} y={iy} width={iw} height={ih} fill={env.skyNight} opacity="0.72" />
+            <rect x={ix} y={iy} width={iw} height={ih} fill={env.skyNight} opacity="0.34" />
             <circle cx={ix + iw * 0.74} cy={iy + ih * 0.16} r={iw * 0.07} fill="#F2EDE4" opacity="0.82" />
             <g fill="#F2EDE4" opacity="0.7">
               <circle cx={ix + iw * 0.3} cy={iy + ih * 0.12} r={iw * 0.016} />
