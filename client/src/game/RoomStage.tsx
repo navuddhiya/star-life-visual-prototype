@@ -32,6 +32,8 @@ interface Rect {
 interface RoomLayout {
   scenery: Array<{ label: string; rect: Rect; isWindow: boolean }>;
   stations: Record<string, Rect>;
+  /** The Kitchen worktop line; the layout owns it so it is stated once. */
+  counterY?: number;
 }
 
 const layout = layoutJson as Record<string, RoomLayout>;
@@ -87,7 +89,7 @@ export function RoomStage({
   openStation,
   onSelectStation,
 }: RoomStageProps) {
-  const { scenery, stations } = layout[room] ?? { scenery: [], stations: {} };
+  const { scenery, stations, counterY } = layout[room] ?? { scenery: [], stations: {} };
 
   // One hotspot per station, never a stack. Several actions can share a station
   // — the Bedroom puts most of them on the bed — so the hotspot carries a count
@@ -129,7 +131,7 @@ export function RoomStage({
           return (
             <g key={label} transform={`rotate(${parseFloat(tilt)} ${cx} ${cy})`}>
               {Piece ? (
-                <Piece rect={rect} env={env} isNight={isNight} room={room} />
+                <Piece rect={rect} env={env} isNight={isNight} room={room} counterY={counterY} />
               ) : (
                 <rect {...rect} fill={env.wood} stroke={env.line} strokeWidth={4} rx={8} />
               )}

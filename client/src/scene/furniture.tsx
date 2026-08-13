@@ -30,6 +30,8 @@ export interface PieceProps {
   /** Some labels appear in more than one room and should not look the same:
       the grid calls both an armchair and a dining chair "Chair". */
   room: string;
+  /** The Kitchen worktop line, supplied by the layout so it is stated once. */
+  counterY?: number;
 }
 
 /** Outline weight in design pixels — anime line work reads at this scale. */
@@ -50,6 +52,17 @@ const STROKE = 4;
  */
 const WORLD_WIDTH = 5760;
 const ROOM_INDEX: Record<string, number> = { hobby: 0, kitchen: 1, bedroom: 2 };
+
+/**
+ * The horizon, fixed in design pixels rather than derived from each aperture.
+ *
+ * It used to be a fraction of the window's own height, which was fine while
+ * every window was the same size. The Kitchen window is now shorter — it has to
+ * stop at the worktop — and a proportional horizon would have sat 120px higher
+ * there, so the same landscape appeared to bend between rooms. One line for the
+ * whole world keeps it continuous.
+ */
+const WORLD_HORIZON = 430;
 
 /** Stable pseudo-random in [0, 1), so the world does not reshuffle on render. */
 function noise(seed: number): number {
@@ -232,7 +245,7 @@ export function Window({ rect, env, isNight, room }: PieceProps) {
   const iy = y + inset;
   const iw = w - inset * 2;
   const ih = h - inset * 2;
-  const horizon = iy + ih * 0.58;
+  const horizon = WORLD_HORIZON;
   const clip = `sl-win-${env.id}-${room}-${Math.round(x)}`;
 
   // Each room is a 1920-wide slice of the same 5760-wide world, so shifting the
@@ -501,21 +514,11 @@ export function Cupboard({ rect, env }: PieceProps) {
   );
 }
 
-/**
- * The Kitchen worktop, in design pixels.
- *
- * The grid puts the Stove on row 5 and the Sink on rows 7-9, so drawn strictly
- * inside their own rectangles the hob landed 229px above the sink counter and
- * a real kitchen does not look like that. One worktop line, taken from the top
- * of the stove row, and both pieces build down from it.
- */
-const KITCHEN_COUNTER_Y = 491;
-
 /** Hob with a pot, which is where the steam comes from. */
-export function Stove({ rect, env }: PieceProps) {
+export function Stove({ rect, env, counterY }: PieceProps) {
   const { x, width: w } = rect;
   // Fills from the worktop down to where the oven starts, so it does not float.
-  const top = KITCHEN_COUNTER_Y;
+  const top = counterY ?? rect.y;
   const depth = 98;
   const ringR = w * 0.09;
 
@@ -565,9 +568,9 @@ export function Oven({ rect, env, isNight }: PieceProps) {
 }
 
 /** Sink under the window, sharing the worktop line with the hob. */
-export function Sink({ rect, env }: PieceProps) {
+export function Sink({ rect, env, counterY: worktop }: PieceProps) {
   const { x, y, width: w, height: h } = rect;
-  const counterY = KITCHEN_COUNTER_Y;
+  const counterY = worktop ?? y;
   const bottom = y + h;
   const counterH = 40;
 

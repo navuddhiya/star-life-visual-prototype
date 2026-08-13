@@ -100,6 +100,16 @@ interface RoomLayout {
   scenery: Array<{ label: string; rect: Rect; isWindow: boolean }>;
   /** The subset that actions attach to, for hotspots. */
   stations: Record<string, Rect>;
+  /**
+   * The Kitchen's worktop line, in design pixels.
+   *
+   * The grid puts the Stove on one row and the Sink three rows lower, so
+   * drawing each piece inside its own rectangle left the hob and the sink
+   * counter 229px apart. One line, taken from the top of the stove row, and
+   * both build down from it. Emitted here so the number lives in one place —
+   * the window above the sink has to stop at it too.
+   */
+  counterY?: number;
 }
 
 /** Bounding box of every cell carrying `label` within a room's columns. */
@@ -199,6 +209,22 @@ function buildLayout() {
     width: Math.round(1 * cellWidth),
     height: Math.round(3 * cellHeight),
   };
+
+  // The Kitchen worktop: the top of the row the Stove sits on.
+  const stove = layout.kitchen!.scenery.find((s) => s.label === "Stove");
+  if (stove) {
+    const counterY = stove.rect.y;
+    layout.kitchen!.counterY = counterY;
+
+    // A window over a worktop stops at the worktop. The grid runs this one
+    // down to 687 while the counter is at 491, so it was drawn through the
+    // sink. Clipped here rather than in the drawing, so the aperture, its
+    // frame and its curtains all agree on where the glass ends.
+    const window = layout.kitchen!.scenery.find((s) => s.label === "Window");
+    if (window && window.rect.y + window.rect.height > counterY) {
+      window.rect.height = Math.max(0, counterY - window.rect.y - 12);
+    }
+  }
 
   // A fruit bowl sits on the dining table.
   const diningTable = layout.kitchen!.stations.dining_table;
