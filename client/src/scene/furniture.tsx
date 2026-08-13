@@ -40,117 +40,192 @@ const STROKE = 4;
 // ---------------------------------------------------------------------------
 
 /**
- * What each environment actually looks like out of the window.
+ * The world outside, drawn once across all three rooms.
  *
- * `STAR_LIFE_ENVIRONMENT_COLORS.md` gives every environment its own exterior —
- * forest at twilight, a market street, a botanical garden, mountain peaks, a
- * valley with a river, where the city meets the ocean. A generic circle and
- * triangle was doing none of that work.
+ * Every window used to draw its own copy of the view, so two windows in the
+ * same home showed the same tree in the same place. The rooms are three
+ * 1920-wide segments of one 5760-wide space, so the exterior is drawn once at
+ * that width and each window is a viewport onto its own part of it. Walking
+ * from the Hobby room to the Kitchen moves you along the same landscape.
  */
-function WindowView({ ix, iy, iw, ih, env }: { ix: number; iy: number; iw: number; ih: number; env: EnvironmentTokens }) {
-  const horizon = iy + ih * 0.58;
+const WORLD_WIDTH = 5760;
+const ROOM_INDEX: Record<string, number> = { hobby: 0, kitchen: 1, bedroom: 2 };
+
+/** Stable pseudo-random in [0, 1), so the world does not reshuffle on render. */
+function noise(seed: number): number {
+  const x = Math.sin(seed * 127.1) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+/**
+ * What each environment looks like outside, per
+ * `STAR_LIFE_ENVIRONMENT_COLORS.md`. Drawn in world coordinates: x runs 0 to
+ * 5760 across the whole home, y matches the design space so one horizon serves
+ * every window.
+ */
+function WorldView({ horizon, top, bottom, env }: { horizon: number; top: number; bottom: number; env: EnvironmentTokens }) {
   const detail = env.detailDay;
   const land = env.landDay;
+  const height = bottom - top;
 
   switch (env.id) {
-    // Conifers against a twilight sky, mist between the trunks.
+    // A run of conifers along the whole home, with mist between the trunks.
     case "caves": {
-      const trees = [0.08, 0.26, 0.44, 0.63, 0.82];
+      const trees = Array.from({ length: 26 }, (_, i) => {
+        const cx = (i + 0.5) * (WORLD_WIDTH / 26) + noise(i) * 90 - 45;
+        const tall = 0.3 + noise(i + 7) * 0.28;
+        const half = 60 + noise(i + 3) * 46;
+        return { cx, topY: horizon - height * tall, half, i };
+      });
       return (
         <g>
-          {trees.map((t, i) => {
-            const cx = ix + iw * t;
-            const top = horizon - ih * (0.34 + (i % 3) * 0.08);
-            return (
-              <path
-                key={i}
-                d={`M${cx} ${top} L${cx + iw * 0.075} ${horizon + ih * 0.06} L${cx - iw * 0.075} ${horizon + ih * 0.06} Z`}
-                fill={i % 2 ? land : detail}
-                opacity={0.9}
-              />
-            );
-          })}
-          <rect x={ix} y={horizon - ih * 0.06} width={iw} height={ih * 0.07} fill="#F2EDE4" opacity="0.18" />
+          {trees.map(({ cx, topY, half, i }) => (
+            <path
+              key={i}
+              d={`M${cx} ${topY} L${cx + half} ${horizon + 26} L${cx - half} ${horizon + 26} Z`}
+              fill={i % 3 === 0 ? detail : land}
+              opacity={0.72 + (i % 3) * 0.12}
+            />
+          ))}
+          <rect x={0} y={horizon - height * 0.05} width={WORLD_WIDTH} height={height * 0.08} fill="#F2EDE4" opacity="0.16" />
         </g>
       );
     }
 
-    // Stalls with awnings, and the buildings behind them.
+    // A street of buildings with market awnings under them.
     case "markets": {
+      const shops = Array.from({ length: 20 }, (_, i) => {
+        const bx = i * (WORLD_WIDTH / 20) + 14;
+        const bw = WORLD_WIDTH / 20 - 34;
+        const bh = height * (0.3 + noise(i + 11) * 0.32);
+        return { bx, bw, bh, i };
+      });
       return (
         <g>
-          <rect x={ix + iw * 0.05} y={horizon - ih * 0.4} width={iw * 0.22} height={ih * 0.4} fill={land} />
-          <rect x={ix + iw * 0.32} y={horizon - ih * 0.52} width={iw * 0.26} height={ih * 0.52} fill={land} opacity="0.85" />
-          <rect x={ix + iw * 0.64} y={horizon - ih * 0.34} width={iw * 0.28} height={ih * 0.34} fill={land} />
-          {/* Awnings */}
-          <path d={`M${ix + iw * 0.1} ${horizon - ih * 0.1} l ${iw * 0.3} 0 l ${-iw * 0.04} ${ih * 0.08} l ${-iw * 0.22} 0 Z`} fill={detail} />
-          <path d={`M${ix + iw * 0.55} ${horizon - ih * 0.08} l ${iw * 0.3} 0 l ${-iw * 0.04} ${ih * 0.07} l ${-iw * 0.22} 0 Z`} fill={env.pop} />
+          {shops.map(({ bx, bw, bh, i }) => (
+            <g key={i}>
+              <rect x={bx} y={horizon - bh} width={bw} height={bh} fill={land} opacity={0.7 + (i % 3) * 0.12} />
+              <rect x={bx + bw * 0.2} y={horizon - bh * 0.72} width={bw * 0.24} height={bh * 0.22} fill={detail} opacity="0.5" />
+              <path
+                d={`M${bx - 8} ${horizon - height * 0.1} l ${bw + 16} 0 l ${-14} ${height * 0.08} l ${bw - 12} 0 Z`}
+                fill={i % 2 ? detail : env.pop}
+              />
+            </g>
+          ))}
         </g>
       );
     }
 
-    // Layered foliage and one flower.
+    // Continuous planting: layered clumps with the odd flower.
     case "kitchens": {
+      const clumps = Array.from({ length: 30 }, (_, i) => ({
+        cx: i * (WORLD_WIDTH / 30) + noise(i) * 120,
+        ry: height * (0.16 + noise(i + 5) * 0.2),
+        rx: 150 + noise(i + 2) * 130,
+        i,
+      }));
       return (
         <g>
-          <ellipse cx={ix + iw * 0.24} cy={horizon - ih * 0.08} rx={iw * 0.28} ry={ih * 0.26} fill={land} />
-          <ellipse cx={ix + iw * 0.68} cy={horizon - ih * 0.14} rx={iw * 0.32} ry={ih * 0.3} fill={land} opacity="0.85" />
-          <ellipse cx={ix + iw * 0.46} cy={horizon + ih * 0.02} rx={iw * 0.24} ry={ih * 0.2} fill={detail} opacity="0.55" />
-          <circle cx={ix + iw * 0.76} cy={horizon - ih * 0.3} r={iw * 0.05} fill={env.pop} />
+          {clumps.map(({ cx, rx, ry, i }) => (
+            <ellipse
+              key={i}
+              cx={cx}
+              cy={horizon - ry * 0.35}
+              rx={rx}
+              ry={ry}
+              fill={i % 4 === 0 ? detail : land}
+              opacity={i % 2 ? 0.9 : 0.72}
+            />
+          ))}
+          {[3, 9, 16, 24].map((i) => (
+            <circle key={i} cx={i * (WORLD_WIDTH / 30) + 60} cy={horizon - height * 0.3} r={26} fill={env.pop} />
+          ))}
         </g>
       );
     }
 
-    // Peaks with snow caps.
+    // A range: far peaks behind, nearer ones in front.
     case "mountains": {
-      const peak = (cx: number, top: number, half: number) => (
-        <g>
-          <path d={`M${cx} ${top} L${cx + half} ${horizon} L${cx - half} ${horizon} Z`} fill={land} />
-          <path d={`M${cx} ${top} L${cx + half * 0.32} ${top + ih * 0.14} L${cx - half * 0.32} ${top + ih * 0.14} Z`} fill={detail} />
+      const peak = (cx: number, topY: number, half: number, fill: string, opacity: number, key: string) => (
+        <g key={key} opacity={opacity}>
+          <path d={`M${cx} ${topY} L${cx + half} ${horizon} L${cx - half} ${horizon} Z`} fill={fill} />
+          <path d={`M${cx} ${topY} L${cx + half * 0.3} ${topY + height * 0.13} L${cx - half * 0.3} ${topY + height * 0.13} Z`} fill={detail} />
         </g>
       );
       return (
         <g>
-          {peak(ix + iw * 0.28, horizon - ih * 0.46, iw * 0.3)}
-          {peak(ix + iw * 0.7, horizon - ih * 0.34, iw * 0.26)}
+          {Array.from({ length: 9 }, (_, i) =>
+            peak(i * (WORLD_WIDTH / 8) + 90, horizon - height * (0.3 + noise(i + 13) * 0.16), 380 + noise(i) * 160, land, 0.55, `far-${i}`),
+          )}
+          {Array.from({ length: 6 }, (_, i) =>
+            peak(i * (WORLD_WIDTH / 5) - 120, horizon - height * (0.44 + noise(i + 21) * 0.2), 480 + noise(i + 4) * 180, land, 0.95, `near-${i}`),
+          )}
         </g>
       );
     }
 
-    // Rolling hills with a river running down through them.
+    // Rolling hills, with a river crossing at one point in the world.
     case "valleys": {
       return (
         <g>
-          <path d={`M${ix} ${horizon} q ${iw * 0.26} ${-ih * 0.3} ${iw * 0.52} 0 Z`} fill={land} />
-          <path d={`M${ix + iw * 0.42} ${horizon} q ${iw * 0.3} ${-ih * 0.26} ${iw * 0.58} 0 Z`} fill={land} opacity="0.82" />
+          {Array.from({ length: 8 }, (_, i) => {
+            const cx = i * (WORLD_WIDTH / 7);
+            const rise = height * (0.2 + noise(i + 31) * 0.16);
+            return (
+              <path
+                key={i}
+                d={`M${cx - 560} ${horizon} q 560 ${-rise} 1120 0 Z`}
+                fill={land}
+                opacity={i % 2 ? 0.82 : 1}
+              />
+            );
+          })}
           <path
-            d={`M${ix + iw * 0.46} ${horizon} q ${-iw * 0.06} ${ih * 0.2} ${iw * 0.04} ${ih * 0.42}`}
+            d={`M2320 ${horizon - height * 0.06} q -90 ${height * 0.2} 40 ${height * 0.46}`}
             stroke={detail}
-            strokeWidth={iw * 0.06}
+            strokeWidth={54}
             fill="none"
+            strokeLinecap="round"
           />
         </g>
       );
     }
 
-    // Water to the horizon, a few buildings at the edge of it.
+    // Open water, with the city clustered at one end of it.
     case "shores": {
       return (
         <g>
-          <rect x={ix} y={horizon} width={iw} height={iy + ih - horizon} fill={land} />
-          <rect x={ix + iw * 0.06} y={horizon - ih * 0.3} width={iw * 0.1} height={ih * 0.3} fill={detail} opacity="0.8" />
-          <rect x={ix + iw * 0.2} y={horizon - ih * 0.42} width={iw * 0.09} height={ih * 0.42} fill={detail} opacity="0.65" />
-          <rect x={ix + iw * 0.33} y={horizon - ih * 0.24} width={iw * 0.08} height={ih * 0.24} fill={detail} opacity="0.8" />
-          {/* Two lines of swell */}
-          <path d={`M${ix} ${horizon + ih * 0.14} q ${iw * 0.12} ${-ih * 0.03} ${iw * 0.24} 0 t ${iw * 0.24} 0 t ${iw * 0.24} 0`} stroke="#F2EDE4" strokeWidth={ih * 0.012} fill="none" opacity="0.5" />
-          <path d={`M${ix} ${horizon + ih * 0.28} q ${iw * 0.14} ${-ih * 0.03} ${iw * 0.28} 0 t ${iw * 0.28} 0`} stroke="#F2EDE4" strokeWidth={ih * 0.012} fill="none" opacity="0.35" />
+          <rect x={0} y={horizon} width={WORLD_WIDTH} height={bottom - horizon} fill={land} />
+          {Array.from({ length: 14 }, (_, i) => {
+            const bh = height * (0.16 + noise(i + 41) * 0.32);
+            return (
+              <rect
+                key={i}
+                x={3300 + i * 150}
+                y={horizon - bh}
+                width={96}
+                height={bh}
+                fill={detail}
+                opacity={0.55 + (i % 3) * 0.15}
+              />
+            );
+          })}
+          {[0.14, 0.3, 0.48].map((t, i) => (
+            <path
+              key={i}
+              d={`M0 ${horizon + height * t} q 180 ${-height * 0.03} 360 0 t 360 0 t 360 0 t 360 0 t 360 0 t 360 0 t 360 0 t 360 0 t 360 0 t 360 0 t 360 0 t 360 0 t 360 0 t 360 0 t 360 0 t 360 0`}
+              stroke="#F2EDE4"
+              strokeWidth={7}
+              fill="none"
+              opacity={0.45 - i * 0.12}
+            />
+          ))}
         </g>
       );
     }
   }
 }
-
-export function Window({ rect, env, isNight }: PieceProps) {
+export function Window({ rect, env, isNight, room }: PieceProps) {
   const { x, y, width: w, height: h } = rect;
   const inset = w * 0.09;
   const ix = x + inset;
@@ -158,25 +233,37 @@ export function Window({ rect, env, isNight }: PieceProps) {
   const iw = w - inset * 2;
   const ih = h - inset * 2;
   const horizon = iy + ih * 0.58;
+  const clip = `sl-win-${env.id}-${room}-${Math.round(x)}`;
+
+  // Each room is a 1920-wide slice of the same 5760-wide world, so shifting the
+  // scene back by the room's offset lands this window on its own part of it.
+  const worldShift = -(ROOM_INDEX[room] ?? 0) * 1920;
 
   return (
     <g>
-      <rect x={ix} y={iy} width={iw} height={ih} fill={isNight ? env.skyNight : env.skyDay} />
-      <rect x={ix} y={horizon} width={iw} height={iy + ih - horizon} fill={isNight ? env.landNight : env.landDay} />
+      <rect x={ix} y={iy} width={iw} height={ih} fill={env.skyDay} />
 
-      {/* The view is clipped to the aperture so nothing spills onto the wall. */}
-      <clipPath id={`sl-win-${env.id}-${Math.round(x)}-${Math.round(y)}`}>
+      {/* Clipped to the aperture so nothing spills onto the wall. */}
+      <clipPath id={clip}>
         <rect x={ix} y={iy} width={iw} height={ih} />
       </clipPath>
-      <g clipPath={`url(#sl-win-${env.id}-${Math.round(x)}-${Math.round(y)})`}>
-        {!isNight && <WindowView ix={ix} iy={iy} iw={iw} ih={ih} env={env} />}
+      <g clipPath={`url(#${clip})`}>
+        <g transform={`translate(${worldShift} 0)`}>
+          <WorldView horizon={horizon} top={iy} bottom={iy + ih} env={env} />
+        </g>
+
+        {/* Night is the same view, darker — not a different place. A wash over
+            the whole aperture, then a moon and a few stars in the sky band. */}
         {isNight && (
-          <g fill="#F2EDE4" opacity="0.75">
-            <circle cx={ix + iw * 0.74} cy={iy + ih * 0.18} r={iw * 0.035} />
-            <circle cx={ix + iw * 0.32} cy={iy + ih * 0.12} r={iw * 0.015} />
-            <circle cx={ix + iw * 0.52} cy={iy + ih * 0.3} r={iw * 0.012} />
-            <circle cx={ix + iw * 0.18} cy={iy + ih * 0.34} r={iw * 0.011} />
-          </g>
+          <>
+            <rect x={ix} y={iy} width={iw} height={ih} fill={env.skyNight} opacity="0.72" />
+            <circle cx={ix + iw * 0.74} cy={iy + ih * 0.16} r={iw * 0.07} fill="#F2EDE4" opacity="0.82" />
+            <g fill="#F2EDE4" opacity="0.7">
+              <circle cx={ix + iw * 0.3} cy={iy + ih * 0.12} r={iw * 0.016} />
+              <circle cx={ix + iw * 0.52} cy={iy + ih * 0.26} r={iw * 0.013} />
+              <circle cx={ix + iw * 0.18} cy={iy + ih * 0.32} r={iw * 0.011} />
+            </g>
+          </>
         )}
       </g>
 
