@@ -3912,7 +3912,7 @@
     "mindDelta": 11,
     "bodyDelta": 16,
     "soulDelta": 20,
-    "why": "You take the good cheese seriously and will talk about it.",
+    "why": "You go for the good version, and you take your time over it.",
     "customElement": "none"
   },
   {
@@ -3928,7 +3928,7 @@
     "mindDelta": 11,
     "bodyDelta": 16,
     "soulDelta": 20,
-    "why": "You take the good cheese seriously and will talk about it.",
+    "why": "You go for the good version, and you take your time over it.",
     "customElement": "none"
   },
   {
@@ -3944,7 +3944,7 @@
     "mindDelta": 11,
     "bodyDelta": 16,
     "soulDelta": 20,
-    "why": "You take the good cheese seriously and will talk about it.",
+    "why": "You go for the good version, and you take your time over it.",
     "customElement": "none"
   },
   {
@@ -8055,7 +8055,7 @@
     "mindDelta": 7,
     "bodyDelta": 20,
     "soulDelta": 8,
-    "why": "You spend real money on sheets and consider it settled.",
+    "why": "You linger, and you want whatever touches you to feel good.",
     "activityType": "sleep",
     "neatnessDelta": 5
   },
@@ -8072,7 +8072,7 @@
     "mindDelta": 7,
     "bodyDelta": 20,
     "soulDelta": 8,
-    "why": "You spend real money on sheets and consider it settled.",
+    "why": "You linger, and you want whatever touches you to feel good.",
     "activityType": "awake",
     "neatnessDelta": 5
   },
@@ -8089,7 +8089,7 @@
     "mindDelta": 7,
     "bodyDelta": 20,
     "soulDelta": 8,
-    "why": "You spend real money on sheets and consider it settled.",
+    "why": "You linger, and you want whatever touches you to feel good.",
     "activityType": "wake",
     "neatnessDelta": 5
   },

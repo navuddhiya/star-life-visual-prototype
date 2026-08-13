@@ -879,15 +879,7 @@
 /* Tapped open. */
 .sl-action[data-why="true"] .sl-why-tip { display: block; }
 
-/* Hovered open, but only where a pointer can actually hover — on touch this
-   would otherwise stick open after a tap and never dismiss. */
-@media (hover: hover) and (pointer: fine) {
-  .sl-why:hover .sl-why-tip { display: block; }
-}
 
-/* Keyboard users get it on focus, which hover alone would never give them. */
-.sl-why-mark:focus-visible ~ .sl-why-tip,
-.sl-why:focus-within .sl-why-tip { display: block; }
 
 /* A long reading must not push the bubble off the top of the stage. */
 .sl-bubble {

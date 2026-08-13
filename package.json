@@ -17,7 +17,8 @@
     "format": "prettier --write .",
     "content:vary-stations": "tsx scripts/vary-stations.ts",
     "content:rewrite-why": "tsx scripts/rewrite-why.ts",
-    "content:restore-titles": "tsx scripts/restore-titles.ts"
+    "content:restore-titles": "tsx scripts/restore-titles.ts",
+    "content:audit-why": "tsx scripts/audit-why-fit.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

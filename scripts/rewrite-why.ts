@@ -125,7 +125,10 @@ const EATING: WhyMap = {
   "6th House Ruler Pisces": "You forget you have a body until it mentions itself.",
 
   "Venus Sign Aries": "You order first and eat fastest.",
-  "Venus Sign Taurus": "You take the good cheese seriously and will talk about it.",
+  // Named cheese, but this placement's other two actions are chocolate and
+  // berries. The reading has to fit all three variations, not the one it was
+  // written beside.
+  "Venus Sign Taurus": "You go for the good version, and you take your time over it.",
   "Venus Sign Gemini": "You want a bite of everyone else's.",
   "Venus Sign Cancer": "You cook for people as the way of saying it.",
   "Venus Sign Leo": "You plate it properly even when nobody's watching.",
@@ -219,7 +222,8 @@ const BEDROOM: WhyMap = {
   "Rising Sign Pisces": "You're not entirely present until later.",
 
   "Venus Sign Aries": "You want the bedroom simple and don't fuss over it.",
-  "Venus Sign Taurus": "You spend real money on sheets and consider it settled.",
+  // Named sheets, but the other two actions are morning light and stretching.
+  "Venus Sign Taurus": "You linger, and you want whatever touches you to feel good.",
   "Venus Sign Gemini": "You keep books on both sides of the bed.",
   "Venus Sign Cancer": "You keep things in here for who they came from.",
   "Venus Sign Leo": "You want the bedroom to look like somewhere on purpose.",
