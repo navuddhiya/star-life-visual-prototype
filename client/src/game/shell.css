@@ -894,3 +894,35 @@
   max-height: 64vh;
   overflow-y: auto;
 }
+
+/* ---------- Scene surfaces and ambient motion ---------- */
+
+.sl-furniture-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sl-wall-lower { position: absolute; inset: 46% 0 32% 0; }
+.sl-skirting { position: absolute; inset: auto 0 32% 0; height: 1.6%; }
+.sl-floor-near { position: absolute; inset: auto 0 0 0; height: 12%; }
+
+/* Small movements only: curtains breathe, a plant leans, steam rises, a lamp
+   settles. Nothing here rewards the player or asks to be looked at. */
+@keyframes sl-curtain { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(1.1deg); } }
+@keyframes sl-sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+@keyframes sl-steam { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: 0.55; } 100% { opacity: 0; transform: translateY(-26px); } }
+@keyframes sl-lamp { 0%, 100% { opacity: 0.85; } 45% { opacity: 1; } }
+
+.sl-curtain { animation: sl-curtain 9s ease-in-out infinite; transform-origin: top center; }
+.sl-curtain-b { animation-duration: 11s; animation-direction: reverse; }
+.sl-sway { animation: sl-sway 7s ease-in-out infinite; }
+.sl-steam path { animation: sl-steam 3.4s ease-out infinite; }
+.sl-lamp-glow { animation: sl-lamp 6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-curtain, .sl-sway, .sl-steam path, .sl-lamp-glow { animation: none; }
+  .sl-steam path { opacity: 0.4; }
+}

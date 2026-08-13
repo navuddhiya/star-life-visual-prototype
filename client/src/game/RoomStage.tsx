@@ -19,6 +19,7 @@
 import layoutJson from "../content/generated/layout.json";
 import type { DailyBundle } from "../domain/types";
 import type { EnvironmentTokens } from "../scene/environments";
+import { FURNITURE } from "../scene/furniture";
 import type { Room } from "./useGame";
 
 interface Rect {
@@ -104,31 +105,38 @@ export function RoomStage({
     mood >= 25 ? "rgba(255, 196, 112, 0.10)" : mood <= -25 ? "rgba(92, 127, 224, 0.12)" : "transparent";
 
   return (
-    <div className="sl-scene" style={{ ["--furniture-shade" as string]: env.furnitureShade }}>
+    <div className="sl-scene" >
       <div className="sl-wall" style={{ background: env.wall }} />
+      <div className="sl-wall-lower" style={{ background: env.wallLower }} />
+      <div className="sl-skirting" style={{ background: env.skirting }} />
       <div className="sl-floor" style={{ background: env.floor }} />
+      <div className="sl-floor-near" style={{ background: env.floorNear }} />
 
-      {scenery.map(({ label, rect, isWindow }) =>
-        isWindow ? (
-          <div
-            key={label}
-            className="sl-window"
-            style={{
-              ...place(rect),
-              ["--tilt" as string]: tiltOf(label),
-              background: isNight ? env.exteriorNight : env.exteriorDay,
-            }}
-            aria-hidden="true"
-          />
-        ) : (
-          <div
-            key={label}
-            className="sl-furniture"
-            style={{ ...place(rect), ["--tilt" as string]: tiltOf(label), background: env.furniture }}
-            aria-hidden="true"
-          />
-        ),
-      )}
+      {/* Furniture is drawn as vector shapes inside the grid rectangles, so the
+          geometry stays locked to the layout while the room stops looking like
+          a wireframe. Anything without a drawing falls back to a block. */}
+      <svg
+        className="sl-furniture-layer"
+        viewBox={`0 0 ${DESIGN_WIDTH} ${DESIGN_HEIGHT}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        {scenery.map(({ label, rect }) => {
+          const Piece = FURNITURE[label];
+          const tilt = tiltOf(label);
+          const cx = rect.x + rect.width / 2;
+          const cy = rect.y + rect.height / 2;
+          return (
+            <g key={label} transform={`rotate(${parseFloat(tilt)} ${cx} ${cy})`}>
+              {Piece ? (
+                <Piece rect={rect} env={env} isNight={isNight} />
+              ) : (
+                <rect {...rect} fill={env.wood} stroke={env.line} strokeWidth={4} rx={8} />
+              )}
+            </g>
+          );
+        })}
+      </svg>
 
       <div className="sl-grain" />
       <div className="sl-light sl-scene-layer" style={{ background: isNight ? env.nightLight : env.dayLight }} />
