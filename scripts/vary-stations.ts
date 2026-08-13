@@ -104,24 +104,84 @@ for (const row of csv.rows) {
 
 writeCsv(csv);
 
-// --- Bedroom: stations that do not exist in that room ------------------------
-// The Bedroom data used `mirror` eleven times, but the layout grid puts the
-// mirror in the Hobby room. The Bedroom has a Dressing Table, which is where a
-// bedroom mirror actually lives, so those actions move there.
+// --- Bedroom: spread the actions off the bed ---------------------------------
+// The Bedroom used `bed` for 283 of its 360 station slots, so almost every day
+// all six actions landed on one hotspot and the room looked empty. The grid
+// gives it six places to stand; the verbs say which.
+//
+// `mirror` also had to go: the layout grid puts the mirror in the Hobby room.
+// A bedroom mirror belongs to the dressing table.
 {
+  const BEDROOM_ANIMATION: Record<string, string> = {
+    bed: "lying_down",
+    dressing_table: "sitting",
+    nightstand: "arranging",
+    closet: "dressing",
+    floor: "standing",
+    window: "standing",
+  };
+
+  // Verb cues alone could not spread this room: nearly every Bedroom title is
+  // about sleeping, dreaming or waking, which genuinely is the bed. The axis
+  // that works is the activity type. Sleeping happens in bed; being awake in
+  // your bedroom happens at the dressing table, the wardrobe, the window.
+  const AWAKE_CUES: Array<{ station: string; words: string[] }> = [
+    { station: "closet", words: ["closet", "wardrobe", "clothes", "fold", "pyjama", "pajama", "silk", "outfit", "robe", "dress"] },
+    { station: "dressing_table", words: ["mirror", "reflect", "vanity", "polish", "groom", "brush", "face", "skin", "admire", "beauty"] },
+    { station: "nightstand", words: ["journal", "write", "note", "book", "read", "lamp", "water", "tea", "brew", "sip", "list", "plan", "review", "organize", "arrange", "tidy", "fix"] },
+    { station: "floor", words: ["stretch", "pace", "shake", "move", "leap", "burn", "energy", "restless", "wander", "dance", "breathe"] },
+    { station: "window", words: ["window", "curtain", "dawn", "sunlight", "light", "outside", "sky", "star", "gaze", "watch"] },
+  ];
+
+  /** Stations an awake action can use, in a fixed order for the fallback. */
+  const AWAKE_STATIONS = ["dressing_table", "nightstand", "closet", "floor", "window"];
+
   const bedroom = readCsv(path.join(SOURCE_DIR, "STAR_LIFE_BEDROOM_ACTIONS.csv"));
-  let moved = 0;
+  const placementCol = columnIndex(bedroom, "Placement");
+  const before = new Map<string, number>();
+  const after = new Map<string, number>();
+
   for (const row of bedroom.rows) {
+    const placement = row[placementCol]!.value;
+    // Rotate the fallback by placement, so two categories that both fall
+    // through do not land on the same station.
+    let hash = 0;
+    for (let i = 0; i < placement.length; i += 1) hash = (hash * 31 + placement.charCodeAt(i)) | 0;
+    const rotation = ((hash % AWAKE_STATIONS.length) + AWAKE_STATIONS.length) % AWAKE_STATIONS.length;
+
     for (let v = 1; v <= 3; v += 1) {
-      const cell = row[columnIndex(bedroom, `Station_${v}`)]!;
-      if (cell.value === "mirror") {
-        cell.value = "dressing_table";
-        moved += 1;
+      const current = row[columnIndex(bedroom, `Station_${v}`)]!;
+      before.set(current.value, (before.get(current.value) ?? 0) + 1);
+
+      const activity = row[columnIndex(bedroom, `Activity_Type_${v}`)]!.value.toLowerCase();
+      const text = row[columnIndex(bedroom, `Action_${v}`)]!.value.toLowerCase();
+
+      let station: string;
+      if (activity === "sleep") {
+        // Dreaming happens where you are: in bed.
+        station = "bed";
+      } else if (activity === "wake") {
+        // Waking starts in bed unless the words say you got up.
+        station = /light|curtain|window|dawn|sun|rise|leap|stand|stretch/.test(text) ? "window" : "bed";
+      } else {
+        station =
+          AWAKE_CUES.find((c) => c.words.some((w) => text.includes(w)))?.station ??
+          AWAKE_STATIONS[rotation]!;
       }
+
+      current.value = station;
+      row[columnIndex(bedroom, `Animation_Type_${v}`)]!.value = BEDROOM_ANIMATION[station]!;
+      after.set(station, (after.get(station) ?? 0) + 1);
     }
   }
+
   writeCsv(bedroom);
-  console.log(`BEDROOM: moved ${moved} actions from mirror to dressing_table\n`);
+  console.log("BEDROOM station spread");
+  console.log("  station          before  after");
+  for (const station of Object.keys(BEDROOM_ANIMATION)) {
+    console.log(`  ${station.padEnd(16)} ${String(before.get(station) ?? 0).padStart(5)}  ${String(after.get(station) ?? 0).padStart(5)}`);
+  }
+  console.log("");
 }
 
 console.log(`KITCHEN STATION VARIETY — ${changes.length} reassignments`);

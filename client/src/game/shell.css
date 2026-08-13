@@ -468,14 +468,27 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The reading, on hover or tap. Hidden by default and revealed by CSS, so the
-   tap path and the hover path never fight over the same piece of state. */
+/* The reading, on hover or tap. Absolutely positioned so showing it never
+   resizes the bubble or moves the rows beneath it. */
+.sl-why {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
 .sl-why-tip {
   display: none;
-  margin-top: 7px;
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 240px;
   padding: 8px 10px;
   background: var(--chrome-bg);
   border-radius: var(--radius-sm);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
+  z-index: 5;
 }
 
 .sl-why-placement {
@@ -869,12 +882,12 @@
 /* Hovered open, but only where a pointer can actually hover — on touch this
    would otherwise stick open after a tap and never dismiss. */
 @media (hover: hover) and (pointer: fine) {
-  .sl-action:hover .sl-why-tip { display: block; }
+  .sl-why:hover .sl-why-tip { display: block; }
 }
 
 /* Keyboard users get it on focus, which hover alone would never give them. */
 .sl-why-mark:focus-visible ~ .sl-why-tip,
-.sl-action:focus-within .sl-why-tip { display: block; }
+.sl-why:focus-within .sl-why-tip { display: block; }
 
 /* A long reading must not push the bubble off the top of the stage. */
 .sl-bubble {

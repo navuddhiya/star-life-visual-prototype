@@ -205,15 +205,28 @@ function ActionRow({
     <li className="sl-action" data-done={done} data-why={whyOpen}>
       <div className="sl-action-line">
         <span className="sl-action-title">{action.title}</span>
-        <button
-          type="button"
-          className="sl-why-mark"
-          aria-expanded={whyOpen}
-          aria-label={`Why this? ${placement.word} ${placement.detail}`}
-          onClick={() => setWhyOpen((open) => !open)}
-        >
-          ?
-        </button>
+
+        {/* Mark and tooltip share one hover region, and the tooltip is taken
+            out of flow. In flow it resized the bubble and shunted every row
+            below it, which is what made hovering feel like a glitch. */}
+        <span className="sl-why">
+          <button
+            type="button"
+            className="sl-why-mark"
+            aria-expanded={whyOpen}
+            aria-label={`Why this? ${placement.word} ${placement.detail}`}
+            onClick={() => setWhyOpen((open) => !open)}
+          >
+            ?
+          </button>
+
+          <span className="sl-why-tip" role="tooltip">
+            <span className="sl-why-placement">
+              <span aria-hidden="true">{placement.glyph}</span> {placement.word} {placement.detail}
+            </span>
+            <span className="sl-why-text">{action.why}</span>
+          </span>
+        </span>
         <span className="sl-bolt">
           <Zap size={12} strokeWidth={2.5} aria-hidden="true" />
           {action.energyCost}
@@ -226,14 +239,6 @@ function ActionRow({
         >
           {done ? "Done" : "Do it"}
         </button>
-      </div>
-
-      {/* Always rendered so CSS hover can reveal it without touching state. */}
-      <div className="sl-why-tip" role="tooltip">
-        <span className="sl-why-placement">
-          <span aria-hidden="true">{placement.glyph}</span> {placement.word} {placement.detail}
-        </span>
-        <span className="sl-why-text">{action.why}</span>
       </div>
 
       {!done && !affordable && <p className="sl-refusal">Not enough energy yet.</p>}
