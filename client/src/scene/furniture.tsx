@@ -39,6 +39,117 @@ const STROKE = 4;
 // Window: an aperture, with the exterior behind it and a curtain that breathes
 // ---------------------------------------------------------------------------
 
+/**
+ * What each environment actually looks like out of the window.
+ *
+ * `STAR_LIFE_ENVIRONMENT_COLORS.md` gives every environment its own exterior —
+ * forest at twilight, a market street, a botanical garden, mountain peaks, a
+ * valley with a river, where the city meets the ocean. A generic circle and
+ * triangle was doing none of that work.
+ */
+function WindowView({ ix, iy, iw, ih, env }: { ix: number; iy: number; iw: number; ih: number; env: EnvironmentTokens }) {
+  const horizon = iy + ih * 0.58;
+  const detail = env.detailDay;
+  const land = env.landDay;
+
+  switch (env.id) {
+    // Conifers against a twilight sky, mist between the trunks.
+    case "caves": {
+      const trees = [0.08, 0.26, 0.44, 0.63, 0.82];
+      return (
+        <g>
+          {trees.map((t, i) => {
+            const cx = ix + iw * t;
+            const top = horizon - ih * (0.34 + (i % 3) * 0.08);
+            return (
+              <path
+                key={i}
+                d={`M${cx} ${top} L${cx + iw * 0.075} ${horizon + ih * 0.06} L${cx - iw * 0.075} ${horizon + ih * 0.06} Z`}
+                fill={i % 2 ? land : detail}
+                opacity={0.9}
+              />
+            );
+          })}
+          <rect x={ix} y={horizon - ih * 0.06} width={iw} height={ih * 0.07} fill="#F2EDE4" opacity="0.18" />
+        </g>
+      );
+    }
+
+    // Stalls with awnings, and the buildings behind them.
+    case "markets": {
+      return (
+        <g>
+          <rect x={ix + iw * 0.05} y={horizon - ih * 0.4} width={iw * 0.22} height={ih * 0.4} fill={land} />
+          <rect x={ix + iw * 0.32} y={horizon - ih * 0.52} width={iw * 0.26} height={ih * 0.52} fill={land} opacity="0.85" />
+          <rect x={ix + iw * 0.64} y={horizon - ih * 0.34} width={iw * 0.28} height={ih * 0.34} fill={land} />
+          {/* Awnings */}
+          <path d={`M${ix + iw * 0.1} ${horizon - ih * 0.1} l ${iw * 0.3} 0 l ${-iw * 0.04} ${ih * 0.08} l ${-iw * 0.22} 0 Z`} fill={detail} />
+          <path d={`M${ix + iw * 0.55} ${horizon - ih * 0.08} l ${iw * 0.3} 0 l ${-iw * 0.04} ${ih * 0.07} l ${-iw * 0.22} 0 Z`} fill={env.pop} />
+        </g>
+      );
+    }
+
+    // Layered foliage and one flower.
+    case "kitchens": {
+      return (
+        <g>
+          <ellipse cx={ix + iw * 0.24} cy={horizon - ih * 0.08} rx={iw * 0.28} ry={ih * 0.26} fill={land} />
+          <ellipse cx={ix + iw * 0.68} cy={horizon - ih * 0.14} rx={iw * 0.32} ry={ih * 0.3} fill={land} opacity="0.85" />
+          <ellipse cx={ix + iw * 0.46} cy={horizon + ih * 0.02} rx={iw * 0.24} ry={ih * 0.2} fill={detail} opacity="0.55" />
+          <circle cx={ix + iw * 0.76} cy={horizon - ih * 0.3} r={iw * 0.05} fill={env.pop} />
+        </g>
+      );
+    }
+
+    // Peaks with snow caps.
+    case "mountains": {
+      const peak = (cx: number, top: number, half: number) => (
+        <g>
+          <path d={`M${cx} ${top} L${cx + half} ${horizon} L${cx - half} ${horizon} Z`} fill={land} />
+          <path d={`M${cx} ${top} L${cx + half * 0.32} ${top + ih * 0.14} L${cx - half * 0.32} ${top + ih * 0.14} Z`} fill={detail} />
+        </g>
+      );
+      return (
+        <g>
+          {peak(ix + iw * 0.28, horizon - ih * 0.46, iw * 0.3)}
+          {peak(ix + iw * 0.7, horizon - ih * 0.34, iw * 0.26)}
+        </g>
+      );
+    }
+
+    // Rolling hills with a river running down through them.
+    case "valleys": {
+      return (
+        <g>
+          <path d={`M${ix} ${horizon} q ${iw * 0.26} ${-ih * 0.3} ${iw * 0.52} 0 Z`} fill={land} />
+          <path d={`M${ix + iw * 0.42} ${horizon} q ${iw * 0.3} ${-ih * 0.26} ${iw * 0.58} 0 Z`} fill={land} opacity="0.82" />
+          <path
+            d={`M${ix + iw * 0.46} ${horizon} q ${-iw * 0.06} ${ih * 0.2} ${iw * 0.04} ${ih * 0.42}`}
+            stroke={detail}
+            strokeWidth={iw * 0.06}
+            fill="none"
+          />
+        </g>
+      );
+    }
+
+    // Water to the horizon, a few buildings at the edge of it.
+    case "shores": {
+      return (
+        <g>
+          <rect x={ix} y={horizon} width={iw} height={iy + ih - horizon} fill={land} />
+          <rect x={ix + iw * 0.06} y={horizon - ih * 0.3} width={iw * 0.1} height={ih * 0.3} fill={detail} opacity="0.8" />
+          <rect x={ix + iw * 0.2} y={horizon - ih * 0.42} width={iw * 0.09} height={ih * 0.42} fill={detail} opacity="0.65" />
+          <rect x={ix + iw * 0.33} y={horizon - ih * 0.24} width={iw * 0.08} height={ih * 0.24} fill={detail} opacity="0.8" />
+          {/* Two lines of swell */}
+          <path d={`M${ix} ${horizon + ih * 0.14} q ${iw * 0.12} ${-ih * 0.03} ${iw * 0.24} 0 t ${iw * 0.24} 0 t ${iw * 0.24} 0`} stroke="#F2EDE4" strokeWidth={ih * 0.012} fill="none" opacity="0.5" />
+          <path d={`M${ix} ${horizon + ih * 0.28} q ${iw * 0.14} ${-ih * 0.03} ${iw * 0.28} 0 t ${iw * 0.28} 0`} stroke="#F2EDE4" strokeWidth={ih * 0.012} fill="none" opacity="0.35" />
+        </g>
+      );
+    }
+  }
+}
+
 export function Window({ rect, env, isNight }: PieceProps) {
   const { x, y, width: w, height: h } = rect;
   const inset = w * 0.09;
@@ -50,23 +161,24 @@ export function Window({ rect, env, isNight }: PieceProps) {
 
   return (
     <g>
-      {/* Sky, then land, then one detail — enough to read as a view. */}
       <rect x={ix} y={iy} width={iw} height={ih} fill={isNight ? env.skyNight : env.skyDay} />
       <rect x={ix} y={horizon} width={iw} height={iy + ih - horizon} fill={isNight ? env.landNight : env.landDay} />
 
-      {!isNight && (
-        <g fill={env.detailDay} opacity="0.9">
-          <circle cx={ix + iw * 0.72} cy={iy + ih * 0.22} r={iw * 0.07} />
-          <path d={`M${ix} ${horizon} L${ix + iw * 0.3} ${horizon - ih * 0.2} L${ix + iw * 0.58} ${horizon} Z`} />
-        </g>
-      )}
-      {isNight && (
-        <g fill="#F2EDE4" opacity="0.75">
-          <circle cx={ix + iw * 0.74} cy={iy + ih * 0.18} r={iw * 0.035} />
-          <circle cx={ix + iw * 0.32} cy={iy + ih * 0.12} r={iw * 0.015} />
-          <circle cx={ix + iw * 0.52} cy={iy + ih * 0.3} r={iw * 0.012} />
-        </g>
-      )}
+      {/* The view is clipped to the aperture so nothing spills onto the wall. */}
+      <clipPath id={`sl-win-${env.id}-${Math.round(x)}-${Math.round(y)}`}>
+        <rect x={ix} y={iy} width={iw} height={ih} />
+      </clipPath>
+      <g clipPath={`url(#sl-win-${env.id}-${Math.round(x)}-${Math.round(y)})`}>
+        {!isNight && <WindowView ix={ix} iy={iy} iw={iw} ih={ih} env={env} />}
+        {isNight && (
+          <g fill="#F2EDE4" opacity="0.75">
+            <circle cx={ix + iw * 0.74} cy={iy + ih * 0.18} r={iw * 0.035} />
+            <circle cx={ix + iw * 0.32} cy={iy + ih * 0.12} r={iw * 0.015} />
+            <circle cx={ix + iw * 0.52} cy={iy + ih * 0.3} r={iw * 0.012} />
+            <circle cx={ix + iw * 0.18} cy={iy + ih * 0.34} r={iw * 0.011} />
+          </g>
+        )}
+      </g>
 
       {/* Frame and mullions. */}
       <rect x={ix} y={iy} width={iw} height={ih} fill="none" stroke={env.wood} strokeWidth={inset} />
@@ -295,25 +407,38 @@ export function Cupboard({ rect, env }: PieceProps) {
   );
 }
 
+/**
+ * The Kitchen worktop, in design pixels.
+ *
+ * The grid puts the Stove on row 5 and the Sink on rows 7-9, so drawn strictly
+ * inside their own rectangles the hob landed 229px above the sink counter and
+ * a real kitchen does not look like that. One worktop line, taken from the top
+ * of the stove row, and both pieces build down from it.
+ */
+const KITCHEN_COUNTER_Y = 491;
+
 /** Hob with a pot, which is where the steam comes from. */
 export function Stove({ rect, env }: PieceProps) {
-  const { x, y, width: w, height: h } = rect;
-  const topY = y + h * 0.5;
+  const { x, width: w } = rect;
+  // Fills from the worktop down to where the oven starts, so it does not float.
+  const top = KITCHEN_COUNTER_Y;
+  const depth = 98;
+  const ringR = w * 0.09;
 
   return (
     <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
-      <rect x={x + w * 0.04} y={topY} width={w * 0.92} height={h * 0.16} fill={env.metal} />
-      <circle cx={x + w * 0.28} cy={topY + h * 0.08} r={w * 0.09} fill={env.woodShade} />
-      <circle cx={x + w * 0.7} cy={topY + h * 0.08} r={w * 0.09} fill={env.woodShade} />
+      <rect x={x + w * 0.02} y={top} width={w * 0.96} height={depth} fill={env.metal} />
+      <circle cx={x + w * 0.28} cy={top + depth * 0.5} r={ringR} fill={env.woodShade} />
+      <circle cx={x + w * 0.72} cy={top + depth * 0.5} r={ringR} fill={env.woodShade} />
 
-      {/* Pot */}
-      <rect x={x + w * 0.16} y={topY - h * 0.2} width={w * 0.34} height={h * 0.2} rx={w * 0.03} fill={env.pop} />
-      <rect x={x + w * 0.13} y={topY - h * 0.24} width={w * 0.4} height={h * 0.05} rx={w * 0.02} fill={env.metal} />
+      {/* Pot, sitting on the near ring rather than hovering over it */}
+      <rect x={x + w * 0.12} y={top - 66} width={w * 0.32} height={66} rx={w * 0.03} fill={env.pop} />
+      <rect x={x + w * 0.09} y={top - 82} width={w * 0.38} height={20} rx={8} fill={env.metal} />
 
       <g className="sl-steam" stroke="#F2EDE4" strokeWidth={STROKE * 0.8} fill="none" strokeLinecap="round">
-        <path style={{ animationDelay: "0s" }} d={`M${x + w * 0.24} ${topY - h * 0.27} q ${w * 0.05} ${-h * 0.09} 0 ${-h * 0.18}`} />
-        <path style={{ animationDelay: "1.3s" }} d={`M${x + w * 0.33} ${topY - h * 0.27} q ${-w * 0.05} ${-h * 0.1} 0 ${-h * 0.2}`} />
-        <path style={{ animationDelay: "2.4s" }} d={`M${x + w * 0.42} ${topY - h * 0.27} q ${w * 0.05} ${-h * 0.08} 0 ${-h * 0.16}`} />
+        <path style={{ animationDelay: "0s" }} d={`M${x + w * 0.18} ${top - 92} q ${w * 0.04} -34 0 -68`} />
+        <path style={{ animationDelay: "1.3s" }} d={`M${x + w * 0.27} ${top - 92} q ${-w * 0.04} -38 0 -76`} />
+        <path style={{ animationDelay: "2.4s" }} d={`M${x + w * 0.36} ${top - 92} q ${w * 0.04} -30 0 -60`} />
       </g>
     </g>
   );
@@ -345,23 +470,28 @@ export function Oven({ rect, env, isNight }: PieceProps) {
   );
 }
 
-/** Sink under the window, with a tap. */
+/** Sink under the window, sharing the worktop line with the hob. */
 export function Sink({ rect, env }: PieceProps) {
   const { x, y, width: w, height: h } = rect;
-  const counterY = y + h * 0.28;
+  const counterY = KITCHEN_COUNTER_Y;
+  const bottom = y + h;
+  const counterH = 40;
 
   return (
     <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
-      <rect x={x + w * 0.02} y={counterY} width={w * 0.96} height={h * 0.12} fill={env.woodShade} />
-      <rect x={x + w * 0.18} y={counterY + h * 0.02} width={w * 0.56} height={h * 0.09} rx={w * 0.02} fill={env.metal} />
+      {/* Cabinet first, so the worktop sits on top of it */}
+      <rect x={x + w * 0.06} y={counterY + counterH} width={w * 0.88} height={bottom - counterY - counterH} fill={env.wood} />
+      <line x1={x + w * 0.5} y1={counterY + counterH} x2={x + w * 0.5} y2={bottom} />
+      <rect x={x + w * 0.02} y={counterY} width={w * 0.96} height={counterH} fill={env.woodShade} />
+      {/* Basin set into the worktop */}
+      <rect x={x + w * 0.2} y={counterY + 8} width={w * 0.52} height={counterH - 16} rx={8} fill={env.metal} />
+      {/* Tap rising behind it */}
       <path
-        d={`M${x + w * 0.46} ${counterY} l 0 ${-h * 0.16} q 0 ${-h * 0.06} ${w * 0.12} ${-h * 0.06} l 0 ${h * 0.06}`}
+        d={`M${x + w * 0.5} ${counterY} l 0 -76 q 0 -26 ${w * 0.13} -26 l 0 26`}
         fill="none"
         stroke={env.metal}
         strokeWidth={STROKE * 1.6}
       />
-      <rect x={x + w * 0.06} y={counterY + h * 0.12} width={w * 0.88} height={h * 0.5} fill={env.wood} />
-      <line x1={x + w * 0.5} y1={counterY + h * 0.12} x2={x + w * 0.5} y2={counterY + h * 0.62} />
     </g>
   );
 }
@@ -499,18 +629,29 @@ export function SideTable({ rect, env, isNight }: PieceProps) {
 export function Dresser({ rect, env }: PieceProps) {
   const { x, y, width: w, height: h } = rect;
   const topY = y + h * 0.4;
-  const drawers = [0.06, 0.28, 0.5];
+  const bodyTop = topY + h * 0.07;
+  const bodyH = h * 0.5;
+
+  // The drawers used to be spaced by a formula that ran the last one past the
+  // bottom of the carcass and onto the floor. Divided evenly inside the body
+  // instead, so every drawer is in the furniture it belongs to.
+  const count = 3;
+  const gap = bodyH * 0.06;
+  const drawerH = (bodyH - gap * (count + 1)) / count;
 
   return (
     <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
       <rect x={x + w * 0.08} y={topY} width={w * 0.84} height={h * 0.07} rx={h * 0.015} fill={env.woodShade} />
-      <rect x={x + w * 0.12} y={topY + h * 0.07} width={w * 0.76} height={h * 0.5} fill={env.wood} />
-      {drawers.map((t, index) => (
-        <g key={index}>
-          <rect x={x + w * 0.16} y={topY + h * (0.1 + t * 0.8)} width={w * 0.68} height={h * 0.13} fill={env.woodShade} />
-          <circle cx={x + w * 0.5} cy={topY + h * (0.165 + t * 0.8)} r={w * 0.03} fill={env.metal} />
-        </g>
-      ))}
+      <rect x={x + w * 0.12} y={bodyTop} width={w * 0.76} height={bodyH} fill={env.wood} />
+      {Array.from({ length: count }, (_, index) => {
+        const dy = bodyTop + gap + index * (drawerH + gap);
+        return (
+          <g key={index}>
+            <rect x={x + w * 0.16} y={dy} width={w * 0.68} height={drawerH} fill={env.woodShade} />
+            <circle cx={x + w * 0.5} cy={dy + drawerH / 2} r={w * 0.03} fill={env.metal} />
+          </g>
+        );
+      })}
       {/* Plant */}
       <g className="sl-sway" style={{ transformOrigin: `${x + w * 0.7}px ${topY}px` }}>
         <path d={`M${x + w * 0.7} ${topY} q ${-w * 0.12} ${-h * 0.08} ${-w * 0.06} ${-h * 0.17}`} fill="none" stroke={env.fabric} strokeWidth={STROKE * 1.4} />

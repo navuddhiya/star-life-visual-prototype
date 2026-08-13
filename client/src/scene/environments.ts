@@ -26,6 +26,8 @@ export const ENVIRONMENT_KEYS = [
 export type EnvironmentKey = (typeof ENVIRONMENT_KEYS)[number];
 
 export interface EnvironmentTokens {
+  /** Which environment this is, so the window can draw its own view. */
+  id: EnvironmentKey;
   label: string;
   /** One line on what the environment is for, shown during onboarding. */
   blurb: string;
@@ -71,6 +73,7 @@ export interface EnvironmentTokens {
 export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
   // Jewel tones, warm metals, 2700K amber. Forest at twilight, firelight.
   caves: {
+    id: "caves",
     label: "Caves",
     blurb: "Safe, protected, intimate. Jewel tones and warm metal.",
     wall: "#3E3129",
@@ -97,6 +100,7 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
 
   // Bright neutrals, coral/teal/yellow, 5000K. Bustling street.
   markets: {
+    id: "markets",
     label: "Markets",
     blurb: "Stimulating and alive. Bright neutrals with vivid accents.",
     wall: "#F0E8DA",
@@ -123,6 +127,7 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
 
   // Terracotta, ochre, sage, emerald, 3500K. Botanical garden.
   kitchens: {
+    id: "kitchens",
     label: "Kitchens",
     blurb: "Productive and transformative. Earth tones and growing things.",
     wall: "#E3D2B8",
@@ -149,6 +154,7 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
 
   // Cool neutrals, cool blues, 5500K. Mountain peaks, snow.
   mountains: {
+    id: "mountains",
     label: "Mountains",
     blurb: "Spacious and clear. Cool neutrals and open air.",
     wall: "#EEF2F5",
@@ -175,6 +181,7 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
 
   // Beige, taupe, warm gold, 3000K. Valley, river, rolling hills.
   valleys: {
+    id: "valleys",
     label: "Valleys",
     blurb: "Connected and grounded. Soft neutrals and warm gold.",
     wall: "#E9DDC6",
@@ -201,6 +208,7 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
 
   // Cool greys, ocean blues, rose gold, 4000K. City meets ocean.
   shores: {
+    id: "shores",
     label: "Shores",
     blurb: "Balanced and transitional. Cool grey, ocean, rose gold.",
     wall: "#E5E9EB",
