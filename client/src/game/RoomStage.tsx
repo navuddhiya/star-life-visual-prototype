@@ -63,6 +63,33 @@ function tiltOf(label: string): string {
   return `${(degrees * 1.4).toFixed(2)}deg`;
 }
 
+/**
+ * Back to front. Scenery arrived in alphabetical order, which put `Window`
+ * last and painted it over the sink standing in front of it — tap and all.
+ *
+ * A window is a hole in the wall and belongs furthest back; things fixed to
+ * the wall come next; freestanding furniture in front of those; and the pieces
+ * nearest the viewer last.
+ */
+const DEPTH: Record<string, number> = {
+  Window: 0,
+  Cupboard: 1,
+  Shelfs: 1,
+  Mirror: 1,
+  Dresser: 1,
+  Fridge: 2,
+  Oven: 2,
+  Stove: 3,
+  Sink: 3,
+  "Dressing Table": 3,
+  Bed: 3,
+  "Desk and Desk chair": 3,
+  "Dining Table": 4,
+  "Side Table": 4,
+  "Coffee Table": 4,
+  Chair: 5,
+};
+
 function centre(rect: Rect) {
   return {
     left: `${((rect.x + rect.width / 2) / DESIGN_WIDTH) * 100}%`,
@@ -123,21 +150,23 @@ export function RoomStage({
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        {scenery.map(({ label, rect }) => {
-          const Piece = FURNITURE[label];
-          const tilt = tiltOf(label);
-          const cx = rect.x + rect.width / 2;
-          const cy = rect.y + rect.height / 2;
-          return (
-            <g key={label} transform={`rotate(${parseFloat(tilt)} ${cx} ${cy})`}>
-              {Piece ? (
-                <Piece rect={rect} env={env} isNight={isNight} room={room} counterY={counterY} />
-              ) : (
-                <rect {...rect} fill={env.wood} stroke={env.line} strokeWidth={4} rx={8} />
-              )}
-            </g>
-          );
-        })}
+        {[...scenery]
+          .sort((a, b) => (DEPTH[a.label] ?? 3) - (DEPTH[b.label] ?? 3))
+          .map(({ label, rect }) => {
+            const Piece = FURNITURE[label];
+            const tilt = tiltOf(label);
+            const cx = rect.x + rect.width / 2;
+            const cy = rect.y + rect.height / 2;
+            return (
+              <g key={label} transform={`rotate(${parseFloat(tilt)} ${cx} ${cy})`}>
+                {Piece ? (
+                  <Piece rect={rect} env={env} isNight={isNight} room={room} counterY={counterY} />
+                ) : (
+                  <rect {...rect} fill={env.wood} stroke={env.line} strokeWidth={4} rx={8} />
+                )}
+              </g>
+            );
+          })}
       </svg>
 
       <div className="sl-grain" />

@@ -621,10 +621,24 @@ export function DiningTable({ rect, env }: PieceProps) {
       <rect x={x + w * 0.02} y={topY} width={w * 0.96} height={h * 0.08} rx={h * 0.02} fill={env.wood} />
       <rect x={x + w * 0.12} y={topY + h * 0.08} width={w * 0.07} height={h * 0.44} fill={env.woodShade} />
       <rect x={x + w * 0.81} y={topY + h * 0.08} width={w * 0.07} height={h * 0.44} fill={env.woodShade} />
-      {/* Fruit bowl */}
-      <path d={`M${x + w * 0.36} ${topY - h * 0.02} l ${w * 0.28} 0 l ${-w * 0.05} ${h * 0.08} l ${-w * 0.18} 0 Z`} fill={env.fabric} />
-      <circle cx={x + w * 0.44} cy={topY - h * 0.05} r={w * 0.045} fill={env.pop} strokeWidth={STROKE * 0.6} />
-      <circle cx={x + w * 0.54} cy={topY - h * 0.05} r={w * 0.045} fill={env.detailDay} strokeWidth={STROKE * 0.6} />
+
+      {/* Fruit bowl, standing on the surface rather than sunk through it. The
+          bowl's rim sits at topY, which is where the tabletop begins. */}
+      {(() => {
+        const bowlH = h * 0.06;
+        const rim = topY;
+        return (
+          <g>
+            <circle cx={x + w * 0.44} cy={rim - bowlH * 0.7} r={w * 0.04} fill={env.pop} strokeWidth={STROKE * 0.6} />
+            <circle cx={x + w * 0.54} cy={rim - bowlH * 0.7} r={w * 0.04} fill={env.detailDay} strokeWidth={STROKE * 0.6} />
+            <circle cx={x + w * 0.49} cy={rim - bowlH * 1.1} r={w * 0.036} fill={env.fabric} strokeWidth={STROKE * 0.6} />
+            <path
+              d={`M${x + w * 0.37} ${rim - bowlH} l ${w * 0.26} 0 l ${-w * 0.045} ${bowlH} l ${-w * 0.17} 0 Z`}
+              fill={env.metal}
+            />
+          </g>
+        );
+      })()}
     </g>
   );
 }
