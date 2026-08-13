@@ -27,6 +27,9 @@ export interface PieceProps {
   rect: Rect;
   env: EnvironmentTokens;
   isNight: boolean;
+  /** Some labels appear in more than one room and should not look the same:
+      the grid calls both an armchair and a dining chair "Chair". */
+  room: string;
 }
 
 /** Outline weight in design pixels — anime line work reads at this scale. */
@@ -171,9 +174,24 @@ export function Shelf({ rect, env }: PieceProps) {
 // Armchair
 // ---------------------------------------------------------------------------
 
-export function Chair({ rect, env }: PieceProps) {
+export function Chair({ rect, env, room }: PieceProps) {
   const { x, y, width: w, height: h } = rect;
   const seatY = y + h * 0.52;
+
+  // A dining or bedroom chair is upright and wooden; only the Hobby room gets
+  // the armchair you would actually sit in to think.
+  if (room !== "hobby") {
+    const backY = y + h * 0.24;
+    return (
+      <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
+        <rect x={x + w * 0.28} y={backY} width={w * 0.44} height={h * 0.34} rx={w * 0.04} fill={env.wood} />
+        <rect x={x + w * 0.33} y={backY + h * 0.06} width={w * 0.34} height={h * 0.06} fill={env.woodShade} />
+        <rect x={x + w * 0.22} y={seatY + h * 0.06} width={w * 0.56} height={h * 0.07} rx={w * 0.03} fill={env.wood} />
+        <rect x={x + w * 0.26} y={seatY + h * 0.13} width={w * 0.05} height={h * 0.26} fill={env.woodShade} />
+        <rect x={x + w * 0.69} y={seatY + h * 0.13} width={w * 0.05} height={h * 0.26} fill={env.woodShade} />
+      </g>
+    );
+  }
 
   return (
     <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
@@ -246,12 +264,282 @@ export function CoffeeTable({ rect, env }: PieceProps) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Kitchen
+// ---------------------------------------------------------------------------
+
+/** Wall cupboard over a counter, with jars behind glass. */
+export function Cupboard({ rect, env }: PieceProps) {
+  const { x, y, width: w, height: h } = rect;
+  const upperH = h * 0.34;
+  const counterY = y + h * 0.62;
+
+  return (
+    <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
+      {/* Upper cabinets */}
+      <rect x={x + w * 0.06} y={y + h * 0.04} width={w * 0.88} height={upperH} fill={env.wood} />
+      <line x1={x + w * 0.5} y1={y + h * 0.04} x2={x + w * 0.5} y2={y + h * 0.04 + upperH} />
+      <rect x={x + w * 0.14} y={y + h * 0.1} width={w * 0.28} height={upperH * 0.6} fill={env.skyDay} opacity="0.35" />
+      <g strokeWidth={STROKE * 0.6}>
+        <rect x={x + w * 0.18} y={y + h * 0.16} width={w * 0.07} height={upperH * 0.34} fill={env.pop} />
+        <rect x={x + w * 0.28} y={y + h * 0.19} width={w * 0.07} height={upperH * 0.28} fill={env.fabric} />
+      </g>
+      <line x1={x + w * 0.44} y1={y + h * 0.24} x2={x + w * 0.44} y2={y + h * 0.32} stroke={env.metal} strokeWidth={STROKE * 1.2} />
+      <line x1={x + w * 0.56} y1={y + h * 0.24} x2={x + w * 0.56} y2={y + h * 0.32} stroke={env.metal} strokeWidth={STROKE * 1.2} />
+
+      {/* Counter and base units */}
+      <rect x={x + w * 0.02} y={counterY} width={w * 0.96} height={h * 0.06} fill={env.woodShade} />
+      <rect x={x + w * 0.06} y={counterY + h * 0.06} width={w * 0.88} height={h * 0.32} fill={env.wood} />
+      <line x1={x + w * 0.5} y1={counterY + h * 0.06} x2={x + w * 0.5} y2={counterY + h * 0.38} />
+    </g>
+  );
+}
+
+/** Hob with a pot, which is where the steam comes from. */
+export function Stove({ rect, env }: PieceProps) {
+  const { x, y, width: w, height: h } = rect;
+  const topY = y + h * 0.5;
+
+  return (
+    <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
+      <rect x={x + w * 0.04} y={topY} width={w * 0.92} height={h * 0.16} fill={env.metal} />
+      <circle cx={x + w * 0.28} cy={topY + h * 0.08} r={w * 0.09} fill={env.woodShade} />
+      <circle cx={x + w * 0.7} cy={topY + h * 0.08} r={w * 0.09} fill={env.woodShade} />
+
+      {/* Pot */}
+      <rect x={x + w * 0.16} y={topY - h * 0.2} width={w * 0.34} height={h * 0.2} rx={w * 0.03} fill={env.pop} />
+      <rect x={x + w * 0.13} y={topY - h * 0.24} width={w * 0.4} height={h * 0.05} rx={w * 0.02} fill={env.metal} />
+
+      <g className="sl-steam" stroke="#F2EDE4" strokeWidth={STROKE * 0.8} fill="none" strokeLinecap="round">
+        <path style={{ animationDelay: "0s" }} d={`M${x + w * 0.24} ${topY - h * 0.27} q ${w * 0.05} ${-h * 0.09} 0 ${-h * 0.18}`} />
+        <path style={{ animationDelay: "1.3s" }} d={`M${x + w * 0.33} ${topY - h * 0.27} q ${-w * 0.05} ${-h * 0.1} 0 ${-h * 0.2}`} />
+        <path style={{ animationDelay: "2.4s" }} d={`M${x + w * 0.42} ${topY - h * 0.27} q ${w * 0.05} ${-h * 0.08} 0 ${-h * 0.16}`} />
+      </g>
+    </g>
+  );
+}
+
+/** Oven below the hob, glowing when the room is dark. */
+export function Oven({ rect, env, isNight }: PieceProps) {
+  const { x, y, width: w, height: h } = rect;
+  return (
+    <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
+      <rect x={x + w * 0.06} y={y} width={w * 0.88} height={h * 0.94} fill={env.metal} />
+      <rect x={x + w * 0.14} y={y + h * 0.14} width={w * 0.72} height={h * 0.5} rx={w * 0.03} fill={env.line} opacity="0.8" />
+      {isNight && (
+        <rect
+          className="sl-lamp-glow"
+          x={x + w * 0.16}
+          y={y + h * 0.16}
+          width={w * 0.68}
+          height={h * 0.46}
+          rx={w * 0.03}
+          fill={env.lampGlow}
+          stroke="none"
+        />
+      )}
+      <rect x={x + w * 0.14} y={y + h * 0.04} width={w * 0.72} height={h * 0.05} rx={h * 0.02} fill={env.woodShade} />
+      <circle cx={x + w * 0.24} cy={y + h * 0.76} r={w * 0.05} fill={env.woodShade} />
+      <circle cx={x + w * 0.42} cy={y + h * 0.76} r={w * 0.05} fill={env.woodShade} />
+    </g>
+  );
+}
+
+/** Sink under the window, with a tap. */
+export function Sink({ rect, env }: PieceProps) {
+  const { x, y, width: w, height: h } = rect;
+  const counterY = y + h * 0.28;
+
+  return (
+    <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
+      <rect x={x + w * 0.02} y={counterY} width={w * 0.96} height={h * 0.12} fill={env.woodShade} />
+      <rect x={x + w * 0.18} y={counterY + h * 0.02} width={w * 0.56} height={h * 0.09} rx={w * 0.02} fill={env.metal} />
+      <path
+        d={`M${x + w * 0.46} ${counterY} l 0 ${-h * 0.16} q 0 ${-h * 0.06} ${w * 0.12} ${-h * 0.06} l 0 ${h * 0.06}`}
+        fill="none"
+        stroke={env.metal}
+        strokeWidth={STROKE * 1.6}
+      />
+      <rect x={x + w * 0.06} y={counterY + h * 0.12} width={w * 0.88} height={h * 0.5} fill={env.wood} />
+      <line x1={x + w * 0.5} y1={counterY + h * 0.12} x2={x + w * 0.5} y2={counterY + h * 0.62} />
+    </g>
+  );
+}
+
+/** Fridge, with a note stuck to the door. */
+export function Fridge({ rect, env }: PieceProps) {
+  const { x, y, width: w, height: h } = rect;
+  const splitY = y + h * 0.36;
+
+  return (
+    <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
+      <rect x={x + w * 0.12} y={y + h * 0.04} width={w * 0.76} height={h * 0.92} rx={w * 0.05} fill={env.metal} />
+      <line x1={x + w * 0.12} y1={splitY} x2={x + w * 0.88} y2={splitY} />
+      <rect x={x + w * 0.74} y={splitY - h * 0.14} width={w * 0.05} height={h * 0.1} rx={w * 0.02} fill={env.woodShade} />
+      <rect x={x + w * 0.74} y={splitY + h * 0.05} width={w * 0.05} height={h * 0.12} rx={w * 0.02} fill={env.woodShade} />
+      {/* A note and a magnet — the small human detail on every fridge */}
+      <rect x={x + w * 0.24} y={y + h * 0.12} width={w * 0.24} height={h * 0.13} fill="#F2EDE4" strokeWidth={STROKE * 0.6} />
+      <circle cx={x + w * 0.36} cy={y + h * 0.11} r={w * 0.03} fill={env.pop} strokeWidth={STROKE * 0.6} />
+    </g>
+  );
+}
+
+/** Dining table with a bowl on it. */
+export function DiningTable({ rect, env }: PieceProps) {
+  const { x, y, width: w, height: h } = rect;
+  const topY = y + h * 0.38;
+
+  return (
+    <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
+      <rect x={x + w * 0.02} y={topY} width={w * 0.96} height={h * 0.08} rx={h * 0.02} fill={env.wood} />
+      <rect x={x + w * 0.12} y={topY + h * 0.08} width={w * 0.07} height={h * 0.44} fill={env.woodShade} />
+      <rect x={x + w * 0.81} y={topY + h * 0.08} width={w * 0.07} height={h * 0.44} fill={env.woodShade} />
+      {/* Fruit bowl */}
+      <path d={`M${x + w * 0.36} ${topY - h * 0.02} l ${w * 0.28} 0 l ${-w * 0.05} ${h * 0.08} l ${-w * 0.18} 0 Z`} fill={env.fabric} />
+      <circle cx={x + w * 0.44} cy={topY - h * 0.05} r={w * 0.045} fill={env.pop} strokeWidth={STROKE * 0.6} />
+      <circle cx={x + w * 0.54} cy={topY - h * 0.05} r={w * 0.045} fill={env.detailDay} strokeWidth={STROKE * 0.6} />
+    </g>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Bedroom
+// ---------------------------------------------------------------------------
+
+/** Bed with a headboard, duvet and two pillows. */
+export function Bed({ rect, env }: PieceProps) {
+  const { x, y, width: w, height: h } = rect;
+  const mattressY = y + h * 0.34;
+
+  return (
+    <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
+      <rect x={x + w * 0.06} y={y + h * 0.04} width={w * 0.88} height={h * 0.34} rx={w * 0.06} fill={env.wood} />
+      <rect x={x + w * 0.02} y={mattressY} width={w * 0.96} height={h * 0.14} rx={h * 0.03} fill="#F2EDE4" />
+      {/* Duvet, folded back */}
+      <rect x={x + w * 0.02} y={mattressY + h * 0.14} width={w * 0.96} height={h * 0.34} rx={h * 0.03} fill={env.fabric} />
+      <rect x={x + w * 0.02} y={mattressY + h * 0.14} width={w * 0.96} height={h * 0.08} rx={h * 0.02} fill={env.fabricShade} />
+      {/* Pillows */}
+      <rect x={x + w * 0.1} y={mattressY - h * 0.06} width={w * 0.36} height={h * 0.12} rx={h * 0.04} fill="#F2EDE4" />
+      <rect x={x + w * 0.52} y={mattressY - h * 0.06} width={w * 0.36} height={h * 0.12} rx={h * 0.04} fill="#F2EDE4" />
+      <rect x={x + w * 0.1} y={mattressY + h * 0.48} width={w * 0.06} height={h * 0.12} fill={env.woodShade} />
+      <rect x={x + w * 0.84} y={mattressY + h * 0.48} width={w * 0.06} height={h * 0.12} fill={env.woodShade} />
+    </g>
+  );
+}
+
+/** Dressing table with its own mirror and bottles. */
+export function DressingTable({ rect, env, isNight }: PieceProps) {
+  const { x, y, width: w, height: h } = rect;
+  const topY = y + h * 0.52;
+
+  return (
+    <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
+      {/* Mirror above the surface */}
+      <ellipse cx={x + w * 0.5} cy={y + h * 0.26} rx={w * 0.3} ry={h * 0.24} fill={env.metal} />
+      <ellipse cx={x + w * 0.5} cy={y + h * 0.26} rx={w * 0.25} ry={h * 0.2} fill={isNight ? env.wallLower : env.wall} />
+      <path
+        d={`M${x + w * 0.38} ${y + h * 0.36} l ${w * 0.12} ${-h * 0.16}`}
+        stroke="#F2EDE4"
+        strokeWidth={STROKE * 1.4}
+        opacity="0.4"
+        strokeLinecap="round"
+      />
+      {/* Surface and drawers */}
+      <rect x={x + w * 0.04} y={topY} width={w * 0.92} height={h * 0.07} rx={h * 0.02} fill={env.wood} />
+      <rect x={x + w * 0.1} y={topY + h * 0.07} width={w * 0.8} height={h * 0.26} fill={env.wood} />
+      <line x1={x + w * 0.1} y1={topY + h * 0.2} x2={x + w * 0.9} y2={topY + h * 0.2} />
+      <circle cx={x + w * 0.5} cy={topY + h * 0.135} r={w * 0.025} fill={env.metal} />
+      <circle cx={x + w * 0.5} cy={topY + h * 0.265} r={w * 0.025} fill={env.metal} />
+      {/* Bottles */}
+      <g strokeWidth={STROKE * 0.6}>
+        <rect x={x + w * 0.16} y={topY - h * 0.07} width={w * 0.07} height={h * 0.07} fill={env.pop} />
+        <rect x={x + w * 0.26} y={topY - h * 0.05} width={w * 0.05} height={h * 0.05} fill={env.fabric} />
+      </g>
+      <rect x={x + w * 0.12} y={topY + h * 0.33} width={w * 0.06} height={h * 0.12} fill={env.woodShade} />
+      <rect x={x + w * 0.82} y={topY + h * 0.33} width={w * 0.06} height={h * 0.12} fill={env.woodShade} />
+    </g>
+  );
+}
+
+/** Bedside table with a lamp — the other light in the room at night. */
+export function SideTable({ rect, env, isNight }: PieceProps) {
+  const { x, y, width: w, height: h } = rect;
+  const topY = y + h * 0.44;
+
+  return (
+    <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
+      <rect x={x + w * 0.14} y={topY} width={w * 0.72} height={h * 0.08} rx={h * 0.02} fill={env.wood} />
+      <rect x={x + w * 0.2} y={topY + h * 0.08} width={w * 0.6} height={h * 0.36} fill={env.wood} />
+      <line x1={x + w * 0.2} y1={topY + h * 0.24} x2={x + w * 0.8} y2={topY + h * 0.24} />
+      <circle cx={x + w * 0.5} cy={topY + h * 0.16} r={w * 0.04} fill={env.metal} />
+
+      {/* Lamp */}
+      <rect x={x + w * 0.46} y={topY - h * 0.14} width={w * 0.05} height={h * 0.14} fill={env.metal} />
+      <path
+        d={`M${x + w * 0.34} ${topY - h * 0.14} l ${w * 0.29} 0 l ${-w * 0.06} ${-h * 0.14} l ${-w * 0.17} 0 Z`}
+        fill={env.pop}
+      />
+      {isNight && (
+        <circle
+          className="sl-lamp-glow"
+          cx={x + w * 0.485}
+          cy={topY - h * 0.12}
+          r={w * 0.6}
+          fill={env.lampGlow}
+          stroke="none"
+        />
+      )}
+      {/* A book, face down */}
+      <rect x={x + w * 0.2} y={topY - h * 0.04} width={w * 0.18} height={h * 0.04} fill={env.fabric} strokeWidth={STROKE * 0.6} />
+    </g>
+  );
+}
+
+/** Chest of drawers with a plant on top. */
+export function Dresser({ rect, env }: PieceProps) {
+  const { x, y, width: w, height: h } = rect;
+  const topY = y + h * 0.4;
+  const drawers = [0.06, 0.28, 0.5];
+
+  return (
+    <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
+      <rect x={x + w * 0.08} y={topY} width={w * 0.84} height={h * 0.07} rx={h * 0.015} fill={env.woodShade} />
+      <rect x={x + w * 0.12} y={topY + h * 0.07} width={w * 0.76} height={h * 0.5} fill={env.wood} />
+      {drawers.map((t, index) => (
+        <g key={index}>
+          <rect x={x + w * 0.16} y={topY + h * (0.1 + t * 0.8)} width={w * 0.68} height={h * 0.13} fill={env.woodShade} />
+          <circle cx={x + w * 0.5} cy={topY + h * (0.165 + t * 0.8)} r={w * 0.03} fill={env.metal} />
+        </g>
+      ))}
+      {/* Plant */}
+      <g className="sl-sway" style={{ transformOrigin: `${x + w * 0.7}px ${topY}px` }}>
+        <path d={`M${x + w * 0.7} ${topY} q ${-w * 0.12} ${-h * 0.08} ${-w * 0.06} ${-h * 0.17}`} fill="none" stroke={env.fabric} strokeWidth={STROKE * 1.4} />
+        <path d={`M${x + w * 0.7} ${topY} q ${w * 0.11} ${-h * 0.07} ${w * 0.05} ${-h * 0.15}`} fill="none" stroke={env.fabric} strokeWidth={STROKE * 1.4} />
+      </g>
+      <path d={`M${x + w * 0.63} ${topY - h * 0.05} l ${w * 0.14} 0 l ${-w * 0.02} ${h * 0.05} l ${-w * 0.1} 0 Z`} fill={env.pop} />
+    </g>
+  );
+}
+
 /** Grid label to the component that draws it. */
 export const FURNITURE: Record<string, (props: PieceProps) => ReactElement> = {
   Window,
-  "Desk and Desk chair": Desk,
-  Shelfs: Shelf,
   Chair,
   Mirror,
+  // Hobby
+  "Desk and Desk chair": Desk,
+  Shelfs: Shelf,
   "Coffee Table": CoffeeTable,
+  // Kitchen
+  Cupboard,
+  Stove,
+  Oven,
+  Sink,
+  Fridge,
+  "Dining Table": DiningTable,
+  // Bedroom
+  Bed,
+  "Dressing Table": DressingTable,
+  "Side Table": SideTable,
+  Dresser,
 };

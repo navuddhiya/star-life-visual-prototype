@@ -129,7 +129,7 @@ export function RoomStage({
           return (
             <g key={label} transform={`rotate(${parseFloat(tilt)} ${cx} ${cy})`}>
               {Piece ? (
-                <Piece rect={rect} env={env} isNight={isNight} />
+                <Piece rect={rect} env={env} isNight={isNight} room={room} />
               ) : (
                 <rect {...rect} fill={env.wood} stroke={env.line} strokeWidth={4} rx={8} />
               )}
