@@ -22,6 +22,9 @@ import type { EnvironmentKey } from "../scene/environments";
 
 const catalog = catalogJson as ContentAction[];
 
+/** Actions by id, for refreshing a stored bundle against the live content. */
+const byId = new Map(catalog.map((action) => [action.id, action]));
+
 export const ROOMS = ["hobby", "kitchen", "bedroom"] as const;
 export type Room = (typeof ROOMS)[number];
 
@@ -129,11 +132,41 @@ export function useGame(): Game {
     return { id: record.id, timeZone: record.timeZone, chart: resolveChart(record.chart) };
   }, [record]);
 
-  /** The bundle for the current room, generated on demand and cached. */
+  /**
+   * The bundle for the current room, generated on demand and cached.
+   *
+   * A stored bundle keeps a *copy* of each action, so a correction to the
+   * content did not reach a player who already had today's bundle — they kept
+   * seeing yesterday's wording until local midnight. Every stored item is
+   * refreshed from the live catalog by id here, which keeps the day's
+   * selection and completions stable while the text stays current.
+   */
   const bundle = useMemo(() => {
     if (!record || !player) return null;
     const family = ROOM_FAMILY[room];
-    return ensureDailyBundle(record.bundles[family] ?? null, {
+    const stored = record.bundles[family] ?? null;
+
+    // Identity matters: the effect below compares the returned bundle against
+    // the stored one to decide whether to save. Returning a fresh object every
+    // render would loop, so the original is handed back untouched unless an
+    // action really did change.
+    let changed = false;
+    const refreshed = stored
+      ? {
+          ...stored,
+          items: stored.items.map((item) => {
+            const live = byId.get(item.action.id);
+            if (!live || live === item.action) return item;
+            if (live.title === item.action.title && live.why === item.action.why && live.stationId === item.action.stationId) {
+              return item;
+            }
+            changed = true;
+            return { ...item, action: live };
+          }),
+        }
+      : null;
+
+    return ensureDailyBundle(changed ? refreshed : stored, {
       player,
       family,
       localDate: localDate(today, record.timeZone),

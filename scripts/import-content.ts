@@ -174,16 +174,39 @@ function buildLayout() {
     }
   }
 
-  // The Bedroom's `floor` actions have no furniture — stretching and pacing
-  // happen in open space. Local column 2 is clear in rows 4-6, between the
-  // chair and the bed; below that it is the side table. Stated explicitly so a
-  // hotspot lands somewhere deliberate rather than on top of another station.
+  // Three stations name things that sit on furniture rather than furniture
+  // itself, so the grid has no cell for them. They get geometry derived from
+  // the piece they rest on.
+  //
+  // The alternative — reassigning those actions to a station the grid does
+  // know — was tried and was worse: it sent "Relish gourmet cheese" to the
+  // fridge and "Meditate on visions" to the wardrobe. The content was right;
+  // the geometry was missing.
+
+  /** A region inside another station's rectangle. */
+  const inside = (host: Rect, fx: number, fy: number, fw: number, fh: number): Rect => ({
+    x: Math.round(host.x + host.width * fx),
+    y: Math.round(host.y + host.height * fy),
+    width: Math.round(host.width * fw),
+    height: Math.round(host.height * fh),
+  });
+
+  // Stretching and pacing happen in open space. Local column 2 is clear in
+  // rows 4-6, between the chair and the bed; below that is the side table.
   layout.bedroom!.stations.floor = {
     x: Math.round(2 * cellWidth),
     y: Math.round(4 * cellHeight),
     width: Math.round(1 * cellWidth),
     height: Math.round(3 * cellHeight),
   };
+
+  // A fruit bowl sits on the dining table.
+  const diningTable = layout.kitchen!.stations.dining_table;
+  if (diningTable) layout.kitchen!.stations.fruit_bowl = inside(diningTable, 0.3, 0.28, 0.42, 0.18);
+
+  // A bedroom mirror belongs to the dressing table, above its surface.
+  const dressingTable = layout.bedroom!.stations.dressing_table;
+  if (dressingTable) layout.bedroom!.stations.mirror = inside(dressingTable, 0.2, 0.05, 0.6, 0.4);
 
   return layout;
 }
