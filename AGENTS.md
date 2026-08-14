@@ -35,7 +35,7 @@ If a conflict remains unresolved, stop and ask the product owner. Do not silentl
 - Every active room fills one full landscape game viewport. A 5760×1080 backdrop represents three 1920×1080 room segments; never show all three compressed in one screen.
 - Hotspots are solid-color circular rings with a white inner disc. Place them directly on canonical furniture stations; do not use text buttons floating in the scene.
 - Ketu **☋** is the left/negative end of the alignment rail; Rahu **☊** is the right/positive end.
-- Energy cap is **11**; regeneration is **+1 every 2 hours**. Do not add purchases, ads, currency, XP, levels, fan counts, or artificial reward loops.
+- Energy cap is **22** (raised from 11 by the product owner, 2026-08-14); regeneration is **+1 every 2 hours**. Do not add purchases, ads, currency, XP, levels, fan counts, or artificial reward loops.
 - Action titles remain concise: **three to four words**.
 - A Bedroom player who is awake receives five awake actions plus one sleep transition; an asleep player receives five sleep actions plus one wake transition. Regenerate the Bedroom bundle on transition.
 - Implement all gameplay formulae in isolated, tested domain modules. The UI is never the source of truth for player state.

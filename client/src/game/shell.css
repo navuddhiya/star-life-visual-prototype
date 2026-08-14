@@ -220,15 +220,20 @@
 
 .sl-energy { display: flex; align-items: center; gap: 8px; }
 
-/* Eleven segments, one per point of the cap. */
+/* One segment per point of the cap. */
 .sl-blocks { display: flex; gap: 2px; }
 
 .sl-blocks span {
-  width: 5px;
+  width: 4px;
   height: 14px;
   border-radius: 1.5px;
   background: var(--chrome-line);
 }
+
+/* The cap is two elevens. A wider gap at the halfway mark keeps twenty-two
+   segments countable at a glance, which is the whole reason they are blocks
+   and not a bar. */
+.sl-blocks span:nth-child(12) { margin-left: 4px; }
 
 .sl-blocks span[data-filled="true"] { background: var(--ochre); }
 
@@ -382,8 +387,10 @@
 /* Attached to the object it happens at, the way the reference game did it. */
 .sl-bubble {
   position: absolute;
-  /* The anchor is the hotspot centre, so clear its radius plus the tail. */
-  transform: translate(-50%, calc(-100% - 36px));
+  /* The anchor is the hotspot centre, so clear its radius plus the tail.
+     `--shift` is set from JS when the bubble would hang off the edge of the
+     stage; it is zero for every bubble that already fits. */
+  transform: translate(calc(-50% + var(--shift, 0px)), calc(-100% - 36px));
   width: max-content;
   max-width: min(330px, 66vw);
   background: var(--chrome-raised);
@@ -398,7 +405,8 @@
 .sl-bubble::after {
   content: "";
   position: absolute;
-  left: 50%;
+  /* Cancel the shift, so a nudged bubble still points at its own hotspot. */
+  left: calc(50% - var(--shift, 0px));
   bottom: calc(-8px - var(--lip));
   transform: translateX(-50%);
   border-left: 9px solid transparent;
@@ -407,8 +415,8 @@
 }
 
 @keyframes sl-bubble-in {
-  from { transform: translate(-50%, calc(-100% - 4px)); opacity: 0; }
-  to { transform: translate(-50%, calc(-100% - 36px)); opacity: 1; }
+  from { transform: translate(calc(-50% + var(--shift, 0px)), calc(-100% - 4px)); opacity: 0; }
+  to { transform: translate(calc(-50% + var(--shift, 0px)), calc(-100% - 36px)); opacity: 1; }
 }
 
 .sl-bubble-head {
@@ -858,7 +866,7 @@
 
 /* No room above the hotspot: hang the bubble underneath and flip its tail. */
 .sl-bubble[data-below="true"] {
-  transform: translate(-50%, 36px);
+  transform: translate(calc(-50% + var(--shift, 0px)), 36px);
   animation-name: sl-bubble-in-below;
 }
 
@@ -870,8 +878,8 @@
 }
 
 @keyframes sl-bubble-in-below {
-  from { transform: translate(-50%, 26px); opacity: 0; }
-  to { transform: translate(-50%, 36px); opacity: 1; }
+  from { transform: translate(calc(-50% + var(--shift, 0px)), 26px); opacity: 0; }
+  to { transform: translate(calc(-50% + var(--shift, 0px)), 36px); opacity: 1; }
 }
 
 /* ---------- Why tooltip visibility ---------- */

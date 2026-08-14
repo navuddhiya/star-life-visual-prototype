@@ -173,7 +173,7 @@
           "x": 640,
           "y": 196,
           "width": 320,
-          "height": 283
+          "height": 357
         },
         "isWindow": true
       }
@@ -216,7 +216,7 @@
         "height": 106
       }
     },
-    "counterY": 491
+    "counterY": 565
   },
   "bedroom": {
     "scenery": [

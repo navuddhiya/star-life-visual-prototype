@@ -515,11 +515,14 @@ export function Cupboard({ rect, env }: PieceProps) {
 }
 
 /** Hob with a pot, which is where the steam comes from. */
+/** How far the hob stands proud of the worktop. The oven starts below it. */
+export const STOVE_DEPTH = 98;
+
 export function Stove({ rect, env, counterY }: PieceProps) {
   const { x, width: w } = rect;
   // Fills from the worktop down to where the oven starts, so it does not float.
   const top = counterY ?? rect.y;
-  const depth = 98;
+  const depth = STOVE_DEPTH;
   const ringR = w * 0.09;
 
   return (
@@ -542,17 +545,23 @@ export function Stove({ rect, env, counterY }: PieceProps) {
 }
 
 /** Oven below the hob, glowing when the room is dark. */
-export function Oven({ rect, env, isNight }: PieceProps) {
-  const { x, y, width: w, height: h } = rect;
+export function Oven({ rect, env, isNight, counterY }: PieceProps) {
+  const { x, width: w } = rect;
+  // Starts under the hob rather than at its own grid row. Lowering the worktop
+  // moved the hob down over the oven's row; anchoring to the hob keeps the
+  // stack tight whatever the worktop line ends up being.
+  const top = Math.max(rect.y, (counterY ?? rect.y) + STOVE_DEPTH);
+  const h = rect.y + rect.height - top;
+
   return (
     <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
-      <rect x={x + w * 0.06} y={y} width={w * 0.88} height={h * 0.94} fill={env.metal} />
-      <rect x={x + w * 0.14} y={y + h * 0.14} width={w * 0.72} height={h * 0.5} rx={w * 0.03} fill={env.line} opacity="0.8" />
+      <rect x={x + w * 0.06} y={top} width={w * 0.88} height={h * 0.94} fill={env.metal} />
+      <rect x={x + w * 0.14} y={top + h * 0.14} width={w * 0.72} height={h * 0.5} rx={w * 0.03} fill={env.line} opacity="0.8" />
       {isNight && (
         <rect
           className="sl-lamp-glow"
           x={x + w * 0.16}
-          y={y + h * 0.16}
+          y={top + h * 0.16}
           width={w * 0.68}
           height={h * 0.46}
           rx={w * 0.03}
@@ -560,9 +569,9 @@ export function Oven({ rect, env, isNight }: PieceProps) {
           stroke="none"
         />
       )}
-      <rect x={x + w * 0.14} y={y + h * 0.04} width={w * 0.72} height={h * 0.05} rx={h * 0.02} fill={env.woodShade} />
-      <circle cx={x + w * 0.24} cy={y + h * 0.76} r={w * 0.05} fill={env.woodShade} />
-      <circle cx={x + w * 0.42} cy={y + h * 0.76} r={w * 0.05} fill={env.woodShade} />
+      <rect x={x + w * 0.14} y={top + h * 0.04} width={w * 0.72} height={h * 0.05} rx={h * 0.02} fill={env.woodShade} />
+      <circle cx={x + w * 0.24} cy={top + h * 0.76} r={w * 0.05} fill={env.woodShade} />
+      <circle cx={x + w * 0.42} cy={top + h * 0.76} r={w * 0.05} fill={env.woodShade} />
     </g>
   );
 }

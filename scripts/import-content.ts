@@ -210,10 +210,14 @@ function buildLayout() {
     height: Math.round(3 * cellHeight),
   };
 
-  // The Kitchen worktop: the top of the row the Stove sits on.
+  // The Kitchen worktop, taken from the top of the Stove row and then dropped
+  // 15% of the way to the floor. At the row top the units stood nearly full
+  // height and crowded the window above the sink.
   const stove = layout.kitchen!.scenery.find((s) => s.label === "Stove");
+  const sink = layout.kitchen!.scenery.find((s) => s.label === "Sink");
   if (stove) {
-    const counterY = stove.rect.y;
+    const floorY = sink ? sink.rect.y + sink.rect.height : stove.rect.y + stove.rect.height;
+    const counterY = Math.round(stove.rect.y + (floorY - stove.rect.y) * 0.15);
     layout.kitchen!.counterY = counterY;
 
     // A window over a worktop stops at the worktop. The grid runs this one

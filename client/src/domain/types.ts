@@ -12,8 +12,8 @@ import type { ContentAction, ContentFamily } from "../content/types";
 
 // --- Tuning -----------------------------------------------------------------
 
-/** Natural energy ceiling (D-05, AGENTS.md). */
-export const ENERGY_CAP = 11;
+/** Natural energy ceiling (D-05, amended by the product owner from 11 to 22). */
+export const ENERGY_CAP = 22;
 
 /** One energy point returns per this interval (D-05). */
 export const ENERGY_REGEN_INTERVAL_MS = 2 * 60 * 60 * 1000;
