@@ -19,7 +19,7 @@
 import layoutJson from "../content/generated/layout.json";
 import type { DailyBundle } from "../domain/types";
 import type { EnvironmentTokens } from "../scene/environments";
-import { FLOOR_Y, FURNITURE, LAMPS } from "../scene/furniture";
+import { FURNITURE, LAMPS } from "../scene/furniture";
 import type { Room } from "./useGame";
 
 interface Rect {
@@ -40,6 +40,16 @@ const layout = layoutJson as Record<string, RoomLayout>;
 
 const DESIGN_WIDTH = 1920;
 const DESIGN_HEIGHT = 1080;
+
+/**
+ * Radii of a lamp's pool, as fractions of its reach.
+ *
+ * Seven faint steps rather than three strong ones. The brand rules out
+ * gradients, so a pool has to be built from flat discs — but few enough of
+ * them and the edges read as drawn rings, which looks harsh against flat
+ * illustration. These are close enough together to pass for falloff.
+ */
+const LAMP_STEPS = [1, 0.88, 0.75, 0.62, 0.48, 0.34, 0.2];
 
 /** Design-space rectangle to percentages of the stage. */
 function place(rect: Rect) {
@@ -89,38 +99,6 @@ const DEPTH: Record<string, number> = {
   "Coffee Table": 4,
   Chair: 5,
 };
-
-/**
- * Pieces that stand on the floor, and so drop a contact shadow.
- *
- * Wall-fixed things (window, cupboard, shelves, mirror) and the run of kitchen
- * units against the back wall are left out — a shadow under those would read as
- * a smudge rather than as weight.
- */
-const GROUNDED = new Set([
-  "Chair",
-  "Bed",
-  "Dining Table",
-  "Coffee Table",
-  "Side Table",
-  "Dresser",
-  "Dressing Table",
-  "Desk and Desk chair",
-  "Fridge",
-]);
-
-/**
- * Daylight coming through a window, landing on the floor.
- *
- * A flat parallelogram with hard edges, not a fade — the brand rules out
- * gradients, and cel-shaded light is the anime half of the direction anyway.
- * Drawn under the furniture so pieces stand in it rather than on it.
- */
-function floorCast(rect: Rect) {
-  const near = FLOOR_Y;
-  const far = FLOOR_Y + 250;
-  return `M${rect.x + 40} ${near} L${rect.x + rect.width + 40} ${near} L${rect.x + rect.width + 190} ${far} L${rect.x + 110} ${far} Z`;
-}
 
 function centre(rect: Rect) {
   return {
@@ -182,30 +160,6 @@ export function RoomStage({
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        {/* Daylight on the floor, and the shadows furniture drops into it.
-            Both are laid down before any piece is drawn — a shadow emitted
-            alongside its own piece would be painted over by the next one. */}
-        {!isNight &&
-          scenery
-            .filter((s) => s.isWindow)
-            .map(({ label, rect }) => (
-              <path key={`cast-${label}`} d={floorCast(rect)} fill="#FFF3D8" opacity="0.17" />
-            ))}
-
-        {scenery
-          .filter((s) => GROUNDED.has(s.label))
-          .map(({ label, rect }) => (
-            <ellipse
-              key={`shadow-${label}`}
-              cx={rect.x + rect.width / 2}
-              cy={Math.min(rect.y + rect.height, DESIGN_HEIGHT - 8)}
-              rx={rect.width * 0.47}
-              ry={13}
-              fill={env.line}
-              opacity="0.17"
-            />
-          ))}
-
         {[...scenery]
           .sort((a, b) => (DEPTH[a.label] ?? 3) - (DEPTH[b.label] ?? 3))
           .map(({ label, rect }) => {
@@ -232,9 +186,11 @@ export function RoomStage({
           Drawn inside the furniture it belonged to, a glow sat beneath the
           night overlay and was dimmed by the very darkness it was meant to
           push back — which is why the rooms went dark with the lamps still on.
-          Three concentric discs of one colour, screen-blended: the centre gets
-          all three, the middle two, the edge one. A stepped falloff out of a
-          single value, and not a gradient anywhere in it. */}
+
+          Concentric discs of one colour rather than a gradient, which the
+          brand rules out. Enough of them, closely spaced and faint, that the
+          pool reads as light in the room instead of as rings drawn on it —
+          three heavy steps looked like a target. */}
       {isNight && (
         <svg
           className="sl-lamp-layer"
@@ -242,14 +198,6 @@ export function RoomStage({
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          {/* Moonlight through the window, the night counterpart of the floor
-              cast. Above the wash, or it would be swallowed by it. */}
-          {scenery
-            .filter((s) => s.isWindow)
-            .map(({ label, rect }) => (
-              <path key={`moon-${label}`} d={floorCast(rect)} fill="#CFE0FF" opacity="0.1" />
-            ))}
-
           {scenery
             .filter((s) => LAMPS[s.label])
             .map(({ label, rect }) => {
@@ -260,9 +208,9 @@ export function RoomStage({
               const reach = rect.width * lamp.reach;
               return (
                 <g key={`lamp-${label}`} className="sl-lamp-glow" stroke="none" fill={env.lampGlow}>
-                  <circle cx={cx} cy={cy} r={reach} />
-                  <circle cx={cx} cy={cy} r={reach * 0.62} />
-                  <circle cx={cx} cy={cy} r={reach * 0.3} />
+                  {LAMP_STEPS.map((step) => (
+                    <circle key={step} cx={cx} cy={cy} r={reach * step} opacity="0.3" />
+                  ))}
                 </g>
               );
             })}

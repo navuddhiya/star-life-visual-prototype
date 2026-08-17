@@ -37,9 +37,6 @@ export interface PieceProps {
 /** Outline weight in design pixels — anime line work reads at this scale. */
 const STROKE = 4;
 
-/** Where the floor plane begins, matching `.sl-floor` in the stylesheet. */
-export const FLOOR_Y = 734;
-
 /**
  * Where a piece's lamp sits, as fractions of its own rectangle.
  *
