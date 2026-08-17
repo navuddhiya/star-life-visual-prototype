@@ -81,9 +81,6 @@
 .sl-scene {
   position: absolute;
   inset: 0;
-  /* Confine the lamp layer's screen blend to the scene, so it lightens the
-     room and never reaches the chrome or the page behind it. */
-  isolation: isolate;
 }
 
 .sl-scene-layer {
@@ -95,17 +92,6 @@
    skirting, floor, near floor — which is what a flat elevation needs. The room
    is a projected box now and every one of those surfaces is a path inside the
    scene SVG, because a receding floor is not a rectangle. */
-
-/* Lamplight sits above the night wash and adds to it rather than covering it,
-   which is what `screen` does and what light does. */
-.sl-lamp-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  mix-blend-mode: screen;
-}
 
 /* Lighting and mood are overlays, never replacement layouts. */
 .sl-light,

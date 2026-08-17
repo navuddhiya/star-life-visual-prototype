@@ -65,8 +65,18 @@ export interface EnvironmentTokens {
 
   /** Colour-temperature wash over the whole scene. */
   dayLight: string;
+  /**
+   * The room after dark — warm, not dark.
+   *
+   * This used to be a cold blue at heavy alpha, on the reasoning that night is
+   * dark. Night outdoors is. A room with its lights on is the opposite: warmer
+   * than daylight, barely dimmer, and it reads as night because the window is
+   * black, not because the room is. Each of these is that environment's own
+   * bulb temperature — 2700K in Caves is amber, 5500K in Mountains is nearly
+   * white — which is the same source the daylight wash comes from.
+   */
   nightLight: string;
-  /** Interior lamp glow, which carries the room at night. */
+  /** Interior glow behind glass: the oven door, and nothing else. */
   lampGlow: string;
 }
 
@@ -94,7 +104,10 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
     skyNight: "#141C2C",
     landNight: "#0D1420",
     dayLight: "rgba(255, 176, 84, 0.10)",
-    nightLight: "rgba(22, 26, 48, 0.44)",
+    // 2700K, the warmest of the six. Deeper than the rest because Caves is the
+    // one dark environment: a bright amber over walls this dark ends up lighter
+    // at night than the same room is by day.
+    nightLight: "rgba(120, 66, 22, 0.24)",
     lampGlow: "rgba(255, 186, 96, 0.30)",
   },
 
@@ -121,7 +134,8 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
     skyNight: "#232B3A",
     landNight: "#171D28",
     dayLight: "rgba(255, 253, 246, 0.10)",
-    nightLight: "rgba(26, 32, 50, 0.42)",
+    // 5000K. Bright and near-neutral, so it barely warms at all.
+    nightLight: "rgba(228, 178, 108, 0.15)",
     lampGlow: "rgba(255, 226, 168, 0.26)",
   },
 
@@ -148,7 +162,8 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
     skyNight: "#1D2822",
     landNight: "#141C18",
     dayLight: "rgba(255, 224, 168, 0.10)",
-    nightLight: "rgba(28, 32, 40, 0.42)",
+    // 3500K.
+    nightLight: "rgba(217, 150, 66, 0.19)",
     lampGlow: "rgba(255, 214, 140, 0.28)",
   },
 
@@ -175,7 +190,8 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
     skyNight: "#182234",
     landNight: "#101828",
     dayLight: "rgba(242, 250, 255, 0.10)",
-    nightLight: "rgba(20, 30, 50, 0.44)",
+    // 5500K. The coolest bulb of the six; it dims more than it warms.
+    nightLight: "rgba(198, 194, 176, 0.18)",
     lampGlow: "rgba(226, 238, 255, 0.22)",
   },
 
@@ -202,7 +218,8 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
     skyNight: "#1F2420",
     landNight: "#161A17",
     dayLight: "rgba(255, 236, 186, 0.10)",
-    nightLight: "rgba(30, 30, 42, 0.42)",
+    // 3000K, and the palette is already gold.
+    nightLight: "rgba(221, 157, 68, 0.21)",
     lampGlow: "rgba(255, 208, 132, 0.28)",
   },
 
@@ -229,7 +246,8 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
     skyNight: "#16202C",
     landNight: "#0E1720",
     dayLight: "rgba(246, 252, 255, 0.10)",
-    nightLight: "rgba(20, 28, 44, 0.44)",
+    // 4000K, warmed a little towards the rose gold in the palette.
+    nightLight: "rgba(214, 162, 122, 0.18)",
     lampGlow: "rgba(255, 220, 198, 0.24)",
   },
 };

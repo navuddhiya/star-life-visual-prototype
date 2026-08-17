@@ -22,7 +22,7 @@ import type { EnvironmentTokens } from "../scene/environments";
 import { useEffect, useRef, useState } from "react";
 
 import { Character } from "../scene/character";
-import { FURNITURE, LAMPS } from "../scene/furniture";
+import { FURNITURE } from "../scene/furniture";
 import {
   DESIGN_HEIGHT,
   DESIGN_WIDTH,
@@ -45,16 +45,6 @@ interface RoomLayout {
 }
 
 const layout = layoutJson as unknown as Record<string, RoomLayout>;
-
-/**
- * Radii of a lamp's pool, as fractions of its reach.
- *
- * Seven faint steps rather than three strong ones. The brand rules out
- * gradients, so a pool has to be built from flat discs — but few enough of
- * them and the edges read as drawn rings, which looks harsh against flat
- * illustration. These are close enough together to pass for falloff.
- */
-const LAMP_STEPS = [1, 0.88, 0.75, 0.62, 0.48, 0.34, 0.2];
 
 /**
  * A fraction of a degree off square, derived from the label so it stays put
@@ -272,42 +262,14 @@ export function RoomStage({
       </svg>
 
       <div className="sl-grain" />
+
+      {/* Night is one wash over the whole room, and it is warm.
+          Cast pools were tried and thrown out: a room with the lights on does
+          not read as bright discs on a dark floor, it reads as an evenly lit
+          warm room with the dark outside the window. So the wash carries the
+          environment's own colour temperature, the lampshades come on, and the
+          window does the rest. */}
       <div className="sl-light sl-scene-layer" style={{ background: isNight ? env.nightLight : env.dayLight }} />
-
-      {/* Lamplight, above the wash.
-          Drawn inside the furniture it belonged to, a glow sat beneath the
-          night overlay and was dimmed by the very darkness it was meant to
-          push back — which is why the rooms went dark with the lamps still on.
-
-          Concentric discs of one colour rather than a gradient, which the
-          brand rules out. Enough of them, closely spaced and faint, that the
-          pool reads as light in the room instead of as rings drawn on it —
-          three heavy steps looked like a target. */}
-      {isNight && (
-        <svg
-          className="sl-lamp-layer"
-          viewBox={`0 0 ${DESIGN_WIDTH} ${DESIGN_HEIGHT}`}
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {pieces
-            .filter((s) => LAMPS[s.label])
-            .map(({ label, rect, t }) => {
-              const lamp = LAMPS[label]!;
-              const box = project(rect, t);
-              const cx = box.x + box.width * lamp.fx;
-              const cy = box.y + box.height * lamp.fy;
-              const reach = box.width * lamp.reach;
-              return (
-                <g key={`lamp-${label}`} className="sl-lamp-glow" stroke="none" fill={env.lampGlow}>
-                  {LAMP_STEPS.map((step) => (
-                    <circle key={step} cx={cx} cy={cy} r={reach * step} opacity="0.3" />
-                  ))}
-                </g>
-              );
-            })}
-        </svg>
-      )}
 
       <div className="sl-mood-layer sl-scene-layer" style={{ background: moodTint }} />
 

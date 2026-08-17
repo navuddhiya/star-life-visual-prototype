@@ -37,34 +37,18 @@ export interface PieceProps {
 const STROKE = 4;
 
 /**
- * Where a piece's lamp sits, as fractions of its own rectangle.
+ * Lamps here are fixtures, not light sources.
  *
- * Stated once, and read twice: the piece draws the fixture from these numbers
- * and the lighting layer places the pool it casts from the same ones. The
- * fixture and its light cannot drift apart, which is the mistake the Kitchen
- * worktop already taught.
+ * Each one showed its shade lit and cast a pool on the room, and the pools were
+ * wrong twice over: drawn inside the furniture they sat under the night wash
+ * and were dimmed by the darkness they existed to push back, and lifted above
+ * it they read as bright discs painted on the floor. A room with the lights on
+ * does not look like that. It looks evenly warm, with the dark outside the
+ * window — which is what the night wash does now, on its own.
  *
- * The pool itself cannot be drawn here. Furniture is painted underneath the
- * night wash, so a glow drawn inside a piece is darkened by the same overlay
- * it is supposed to push back — which is exactly why the lamps read as dead.
- * `RoomStage` draws these above the wash instead.
+ * So a shade comes on and that is all. The room's brightness is the room's
+ * business.
  */
-export interface LampAnchor {
-  /** Centre of the light, as a fraction of the rect. */
-  fx: number;
-  fy: number;
-  /** Reach of the pool, as a fraction of the rect's width. */
-  reach: number;
-}
-
-export const LAMPS: Record<string, LampAnchor> = {
-  "Desk and Desk chair": { fx: 0.435, fy: 0.3, reach: 0.85 },
-  // A pendant is a ceiling light, so it reaches well past the table it hangs
-  // over; the hood is a task light and stays on the hob.
-  "Dining Table": { fx: 0.5, fy: 0.12, reach: 1.9 },
-  Stove: { fx: 0.5, fy: 0.5, reach: 2.6 },
-  "Side Table": { fx: 0.485, fy: 0.32, reach: 1.5 },
-};
 
 // ---------------------------------------------------------------------------
 // Window: an aperture, with the exterior behind it and a curtain that breathes
@@ -311,13 +295,14 @@ export function Window({ rect, env, isNight, room }: PieceProps) {
         </g>
 
         {/* Night is the same view, darker — not a different place.
-            The wash is deliberately light because the whole scene already gets
-            a night overlay on top of this one. At 0.72 the two compounded to
-            16% of daylight and buildings vanished; 0.34 here lands near 37%,
-            which reads as night and still shows what is out there. */}
+            This carries the night now. The room's own wash used to be a heavy
+            cold overlay and this had to stay light to avoid compounding with
+            it into near-black; the room is warm and barely dimmed after dark,
+            so the dark belongs out here, where it actually is. Still short of
+            opaque: buildings and peaks should be visible at night, not gone. */}
         {isNight && (
           <>
-            <rect x={ix} y={iy} width={iw} height={ih} fill={env.skyNight} opacity="0.34" />
+            <rect x={ix} y={iy} width={iw} height={ih} fill={env.skyNight} opacity="0.7" />
             <circle cx={ix + iw * 0.74} cy={iy + ih * 0.16} r={iw * 0.07} fill="#F2EDE4" opacity="0.82" />
             <g fill="#F2EDE4" opacity="0.7">
               <circle cx={ix + iw * 0.3} cy={iy + ih * 0.12} r={iw * 0.016} />
@@ -376,9 +361,8 @@ export function Desk({ rect, env, isNight }: PieceProps) {
         <line x1={x + w * 0.24} y1={topY - h * 0.03} x2={x + w * 0.24} y2={topY + h * 0.025} />
       </g>
 
-      {/* Lamp. The pool it casts is drawn by the lighting layer, above the
-          night wash — see LAMPS. Here it is only the fixture, and a lit shade
-          so the object itself reads as switched on. */}
+      {/* Lamp. The fixture and a lit shade, so the object reads as switched
+          on; the brightness of the room is the room's business. */}
       <g>
         <rect x={x + w * 0.42} y={topY - h * 0.06} width={w * 0.03} height={h * 0.06} fill={env.metal} />
         <path
@@ -632,7 +616,14 @@ export function Sink({ rect, env }: PieceProps) {
       <line x1={x + w * 0.5} y1={counterY + counterH} x2={x + w * 0.5} y2={bottom} />
       <rect x={x + w * 0.02} y={counterY} width={w * 0.96} height={counterH} fill={env.woodShade} />
       {/* Basin set into the worktop */}
-      <rect x={x + w * 0.2} y={counterY + 8} width={w * 0.52} height={counterH - 16} rx={8} fill={env.metal} />
+      <rect
+        x={x + w * 0.2}
+        y={counterY + counterH * 0.24}
+        width={w * 0.52}
+        height={counterH * 0.52}
+        rx={counterH * 0.24}
+        fill={env.metal}
+      />
       {/* Tap rising behind it */}
       <path
         d={`M${x + w * 0.5} ${counterY} l 0 ${-counterH * 1.9} q 0 ${-counterH * 0.65} ${w * 0.13} ${-counterH * 0.65} l 0 ${counterH * 0.65}`}
@@ -671,7 +662,7 @@ export function DiningTable({ rect, env, isNight }: PieceProps) {
     <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
       {/* Pendant over the table. The Kitchen's only lamp was the oven, which is
           a light behind glass and rightly a weak one, so the room had nothing
-          to see by after dark. Anchored at LAMPS["Dining Table"]. */}
+          to see by after dark. */}
       <line x1={x + w * 0.5} y1={y} x2={x + w * 0.5} y2={y + h * 0.09} />
       <path
         d={`M${x + w * 0.36} ${y + h * 0.16} l ${w * 0.28} 0 l ${-w * 0.06} ${-h * 0.07} l ${-w * 0.16} 0 Z`}
@@ -774,7 +765,7 @@ export function SideTable({ rect, env, isNight }: PieceProps) {
       <line x1={x + w * 0.2} y1={topY + h * 0.24} x2={x + w * 0.8} y2={topY + h * 0.24} />
       <circle cx={x + w * 0.5} cy={topY + h * 0.16} r={w * 0.04} fill={env.metal} />
 
-      {/* Lamp. Its pool is drawn above the night wash — see LAMPS. */}
+      {/* Lamp. */}
       <rect x={x + w * 0.46} y={topY - h * 0.14} width={w * 0.05} height={h * 0.14} fill={env.metal} />
       <path
         d={`M${x + w * 0.34} ${topY - h * 0.14} l ${w * 0.29} 0 l ${-w * 0.06} ${-h * 0.14} l ${-w * 0.17} 0 Z`}
