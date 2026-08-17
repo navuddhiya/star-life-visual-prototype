@@ -81,6 +81,9 @@
 .sl-scene {
   position: absolute;
   inset: 0;
+  /* Confine the lamp layer's screen blend to the scene, so it lightens the
+     room and never reaches the chrome or the page behind it. */
+  isolation: isolate;
 }
 
 .sl-scene-layer {
@@ -117,6 +120,17 @@
   position: absolute;
   border: 4px solid var(--furniture-shade);
   border-radius: 8px;
+}
+
+/* Lamplight sits above the night wash and adds to it rather than covering it,
+   which is what `screen` does and what light does. */
+.sl-lamp-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
 }
 
 /* Lighting and mood are overlays, never replacement layouts. */

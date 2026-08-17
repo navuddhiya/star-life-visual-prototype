@@ -37,6 +37,45 @@ export interface PieceProps {
 /** Outline weight in design pixels — anime line work reads at this scale. */
 const STROKE = 4;
 
+/** Where the floor plane begins, matching `.sl-floor` in the stylesheet. */
+export const FLOOR_Y = 734;
+
+/**
+ * Where a piece's lamp sits, as fractions of its own rectangle.
+ *
+ * Stated once, and read twice: the piece draws the fixture from these numbers
+ * and the lighting layer places the pool it casts from the same ones. The
+ * fixture and its light cannot drift apart, which is the mistake the Kitchen
+ * worktop already taught.
+ *
+ * The pool itself cannot be drawn here. Furniture is painted underneath the
+ * night wash, so a glow drawn inside a piece is darkened by the same overlay
+ * it is supposed to push back — which is exactly why the lamps read as dead.
+ * `RoomStage` draws these above the wash instead.
+ */
+export interface LampAnchor {
+  /** Centre of the light, as a fraction of the rect. */
+  fx: number;
+  fy: number;
+  /** Reach of the pool, as a fraction of the rect's width. */
+  reach: number;
+  /**
+   * Measure `fy` down from the Kitchen worktop rather than from the piece's
+   * own rectangle — for a fitting hung off the counter line instead of the
+   * grid row. Lower the worktop and its light follows.
+   */
+  fromCounter?: boolean;
+}
+
+export const LAMPS: Record<string, LampAnchor> = {
+  "Desk and Desk chair": { fx: 0.435, fy: 0.3, reach: 0.85 },
+  // A pendant is a ceiling light, so it reaches well past the table it hangs
+  // over; the hood is a task light and stays on the hob.
+  "Dining Table": { fx: 0.5, fy: 0.12, reach: 1.9 },
+  Stove: { fx: 0.5, fy: 0.4, reach: 0.95, fromCounter: true },
+  "Side Table": { fx: 0.485, fy: 0.32, reach: 1.5 },
+};
+
 // ---------------------------------------------------------------------------
 // Window: an aperture, with the exterior behind it and a curtain that breathes
 // ---------------------------------------------------------------------------
@@ -335,24 +374,16 @@ export function Desk({ rect, env, isNight }: PieceProps) {
         <line x1={x + w * 0.24} y1={topY - h * 0.03} x2={x + w * 0.24} y2={topY + h * 0.025} />
       </g>
 
-      {/* Lamp — the light source that carries the room at night */}
+      {/* Lamp. The pool it casts is drawn by the lighting layer, above the
+          night wash — see LAMPS. Here it is only the fixture, and a lit shade
+          so the object itself reads as switched on. */}
       <g>
         <rect x={x + w * 0.42} y={topY - h * 0.06} width={w * 0.03} height={h * 0.06} fill={env.metal} />
         <path
           d={`M${x + w * 0.36} ${topY - h * 0.06} l ${w * 0.135} 0 l ${-w * 0.03} ${-h * 0.09} l ${-w * 0.075} 0 Z`}
-          fill={env.pop}
+          fill={isNight ? "#FFE7B8" : env.pop}
         />
       </g>
-      {isNight && (
-        <circle
-          className="sl-lamp-glow"
-          cx={x + w * 0.435}
-          cy={topY - h * 0.04}
-          r={w * 0.3}
-          fill={env.lampGlow}
-          stroke="none"
-        />
-      )}
     </g>
   );
 }
@@ -518,15 +549,32 @@ export function Cupboard({ rect, env }: PieceProps) {
 /** How far the hob stands proud of the worktop. The oven starts below it. */
 export const STOVE_DEPTH = 98;
 
-export function Stove({ rect, env, counterY }: PieceProps) {
+export function Stove({ rect, env, isNight, counterY }: PieceProps) {
   const { x, width: w } = rect;
   // Fills from the worktop down to where the oven starts, so it does not float.
   const top = counterY ?? rect.y;
   const depth = STOVE_DEPTH;
   const ringR = w * 0.09;
+  const hoodY = top - 260;
 
   return (
     <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
+      {/* Extractor hood. The Kitchen had no ceiling fitting on this side of the
+          room, so after dark half of it went unlit while the hob was in use.
+          Hung off the worktop line, and carrying the task light for it. */}
+      <rect x={x + w * 0.41} y={hoodY - 190} width={w * 0.18} height={190} fill={env.metal} />
+      <path
+        d={`M${x + w * 0.14} ${hoodY} l ${w * 0.72} 0 l ${-w * 0.11} ${72} l ${-w * 0.5} 0 Z`}
+        fill={env.metal}
+      />
+      <rect
+        x={x + w * 0.29}
+        y={hoodY + 66}
+        width={w * 0.42}
+        height={14}
+        fill={isNight ? "#FFE7B8" : env.woodShade}
+        strokeWidth={STROKE * 0.6}
+      />
       <rect x={x + w * 0.02} y={top} width={w * 0.96} height={depth} fill={env.metal} />
       <circle cx={x + w * 0.28} cy={top + depth * 0.5} r={ringR} fill={env.woodShade} />
       <circle cx={x + w * 0.72} cy={top + depth * 0.5} r={ringR} fill={env.woodShade} />
@@ -621,12 +669,21 @@ export function Fridge({ rect, env }: PieceProps) {
 }
 
 /** Dining table with a bowl on it. */
-export function DiningTable({ rect, env }: PieceProps) {
+export function DiningTable({ rect, env, isNight }: PieceProps) {
   const { x, y, width: w, height: h } = rect;
   const topY = y + h * 0.38;
 
   return (
     <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
+      {/* Pendant over the table. The Kitchen's only lamp was the oven, which is
+          a light behind glass and rightly a weak one, so the room had nothing
+          to see by after dark. Anchored at LAMPS["Dining Table"]. */}
+      <line x1={x + w * 0.5} y1={y} x2={x + w * 0.5} y2={y + h * 0.09} />
+      <path
+        d={`M${x + w * 0.36} ${y + h * 0.16} l ${w * 0.28} 0 l ${-w * 0.06} ${-h * 0.07} l ${-w * 0.16} 0 Z`}
+        fill={isNight ? "#FFE7B8" : env.metal}
+      />
+
       <rect x={x + w * 0.02} y={topY} width={w * 0.96} height={h * 0.08} rx={h * 0.02} fill={env.wood} />
       <rect x={x + w * 0.12} y={topY + h * 0.08} width={w * 0.07} height={h * 0.44} fill={env.woodShade} />
       <rect x={x + w * 0.81} y={topY + h * 0.08} width={w * 0.07} height={h * 0.44} fill={env.woodShade} />
@@ -723,22 +780,12 @@ export function SideTable({ rect, env, isNight }: PieceProps) {
       <line x1={x + w * 0.2} y1={topY + h * 0.24} x2={x + w * 0.8} y2={topY + h * 0.24} />
       <circle cx={x + w * 0.5} cy={topY + h * 0.16} r={w * 0.04} fill={env.metal} />
 
-      {/* Lamp */}
+      {/* Lamp. Its pool is drawn above the night wash — see LAMPS. */}
       <rect x={x + w * 0.46} y={topY - h * 0.14} width={w * 0.05} height={h * 0.14} fill={env.metal} />
       <path
         d={`M${x + w * 0.34} ${topY - h * 0.14} l ${w * 0.29} 0 l ${-w * 0.06} ${-h * 0.14} l ${-w * 0.17} 0 Z`}
-        fill={env.pop}
+        fill={isNight ? "#FFE7B8" : env.pop}
       />
-      {isNight && (
-        <circle
-          className="sl-lamp-glow"
-          cx={x + w * 0.485}
-          cy={topY - h * 0.12}
-          r={w * 0.6}
-          fill={env.lampGlow}
-          stroke="none"
-        />
-      )}
       {/* A book, face down */}
       <rect x={x + w * 0.2} y={topY - h * 0.04} width={w * 0.18} height={h * 0.04} fill={env.fabric} strokeWidth={STROKE * 0.6} />
     </g>
