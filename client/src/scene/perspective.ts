@@ -98,6 +98,11 @@ export function project(rect: Rect, t: number): Rect {
   };
 }
 
+/** What a grid unit is worth vertically at this depth. */
+export function verticalAt(t: number): number {
+  return frameAt(t).scale * VERTICAL_SCALE;
+}
+
 /** A single grid y, projected. Used for the horizon behind the windows. */
 export function projectY(flatY: number, t: number): number {
   const frame = frameAt(t);

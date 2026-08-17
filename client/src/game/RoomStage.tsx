@@ -19,6 +19,9 @@
 import layoutJson from "../content/generated/layout.json";
 import type { DailyBundle } from "../domain/types";
 import type { EnvironmentTokens } from "../scene/environments";
+import { useEffect, useRef, useState } from "react";
+
+import { Character } from "../scene/character";
 import { FURNITURE, LAMPS } from "../scene/furniture";
 import {
   DESIGN_HEIGHT,
@@ -28,6 +31,7 @@ import {
   frameAt,
   project,
   roomPaths,
+  verticalAt,
   type Rect,
 } from "../scene/perspective";
 import type { Room } from "./useGame";
@@ -66,6 +70,54 @@ function tiltOf(label: string): string {
 
 /** Floorboards, as fractions across the room. They converge as they recede. */
 const BOARDS = [0.12, 0.25, 0.38, 0.5, 0.62, 0.75, 0.88];
+
+/**
+ * Where you stand, and how big you are.
+ *
+ * Far enough forward to be in front of the furniture and read as being in the
+ * room rather than against its wall. The height is in grid units — roughly two
+ * thirds of the room's own height, which is about right for a person — and gets
+ * projected like everything else.
+ */
+const CHARACTER_DEPTH = 0.58;
+const CHARACTER_HEIGHT = 640;
+
+/** Long enough to read as a walk, short enough not to make you wait. */
+const WALK_MS = 620;
+
+/**
+ * Whether she is walking, and which way she is facing.
+ *
+ * Facing has to be remembered rather than derived: it depends on the direction
+ * she last travelled, and once she arrives there is nothing left in the props
+ * to say which way that was. Changing room puts her back to neutral instead of
+ * having her stride across a room she was never in.
+ */
+function useWalk(x: number, room: Room): { walking: boolean; facing: 1 | -1 } {
+  const previous = useRef(x);
+  const [facing, setFacing] = useState<1 | -1>(1);
+  const [walking, setWalking] = useState(false);
+  const entered = useRef(room);
+
+  useEffect(() => {
+    if (entered.current !== room) {
+      entered.current = room;
+      previous.current = x;
+      setFacing(1);
+      setWalking(false);
+      return;
+    }
+    if (Math.abs(x - previous.current) < 1) return;
+
+    setFacing(x < previous.current ? -1 : 1);
+    previous.current = x;
+    setWalking(true);
+    const done = setTimeout(() => setWalking(false), WALK_MS);
+    return () => clearTimeout(done);
+  }, [x, room]);
+
+  return { walking, facing };
+}
 
 function centre(rect: Rect) {
   return {
@@ -109,6 +161,17 @@ export function RoomStage({
   const room3d = roomPaths();
   const back = frameAt(0);
   const front = frameAt(1);
+
+  // She walks to whatever you open, and stands in the middle of the room when
+  // nothing is open. Kept inside the walls at her own depth, so she never steps
+  // through one to reach a hotspot near the edge.
+  const here = frameAt(CHARACTER_DEPTH);
+  const tall = CHARACTER_HEIGHT * verticalAt(CHARACTER_DEPTH);
+  const openRect = openStation ? stations[openStation] : undefined;
+  const target = openRect ? project(openRect, depthOf(stationLabels[openStation!])) : null;
+  const wantX = target ? target.x + target.width / 2 : (here.x0 + here.x1) / 2;
+  const standX = Math.min(here.x1 - tall * 0.2, Math.max(here.x0 + tall * 0.2, wantX));
+  const { walking, facing } = useWalk(standX, room);
 
   // One hotspot per station, never a stack. Several actions can share a station
   // — the Bedroom puts most of them on the bed — so the hotspot carries a count
@@ -196,6 +259,16 @@ export function RoomStage({
             </g>
           );
         })}
+
+        {/* Last, because she stands in front of the furniture. */}
+        <Character
+          x={standX}
+          floorY={here.floorY}
+          height={tall}
+          walking={walking}
+          facing={facing}
+          env={env}
+        />
       </svg>
 
       <div className="sl-grain" />

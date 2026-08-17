@@ -894,6 +894,77 @@
 }
 
 
+/* ---------- The character ---------- */
+
+/* She slides rather than teleports. The transition is on the whole group; the
+   walk bob rides inside it on the legs, so arriving stops the bob without
+   interrupting the travel. */
+.sl-char {
+  transition: transform 620ms cubic-bezier(0.32, 0.08, 0.24, 1);
+}
+
+@keyframes sl-char-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.4px); }
+}
+
+/* Eyelids, not eyes: the blink is a fast squash near the end of a long cycle,
+   so it reads as involuntary rather than as a beat in an animation. */
+@keyframes sl-char-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.06); }
+}
+
+@keyframes sl-char-hair {
+  0%, 100% { transform: rotate(-1.1deg); }
+  50% { transform: rotate(1.4deg); }
+}
+
+@keyframes sl-char-step {
+  0%, 100% { transform: translateY(0); }
+  25%, 75% { transform: translateY(-3.5px); }
+}
+
+.sl-char-torso {
+  animation: sl-char-breathe 4.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.sl-char-eyes {
+  animation: sl-char-blink 6.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sl-char-hair {
+  animation: sl-char-hair 5.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center top;
+}
+
+.sl-char-hair-b {
+  animation-duration: 6.6s;
+  animation-direction: reverse;
+}
+
+.sl-char[data-walking="true"] .sl-char-legs {
+  animation: sl-char-step 300ms ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-char,
+  .sl-char-torso,
+  .sl-char-eyes,
+  .sl-char-hair,
+  .sl-char[data-walking="true"] .sl-char-legs {
+    animation: none;
+    transition: none;
+  }
+}
+
 /* Small movements only: curtains breathe, a plant leans, steam rises, a lamp
    settles. Nothing here rewards the player or asks to be looked at. */
 @keyframes sl-curtain { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(1.1deg); } }
