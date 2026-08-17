@@ -237,6 +237,17 @@ export function normalizeFamily(family: ContentFamily, rows: CsvRow[]): ContentC
         variationValid = false;
       }
 
+      /**
+       * The reading, per variation.
+       *
+       * `Why` is one line for the whole row, so it can only ever describe the
+       * placement — three different actions were being shown against it, and
+       * "you enjoy a good cheese" turned up under an action about berries.
+       * `Why_1..3` says what *this* action has to do with the placement.
+       * Rows that have not been rewritten yet fall back to the shared line.
+       */
+      const variationWhy = (row[`Why_${variationId}`] ?? "").trim() || why;
+
       let activityType: ActivityType | undefined;
       if (family === "bedroom") {
         if (!ACTIVITY_TYPES.includes(activityRaw)) {
@@ -266,7 +277,7 @@ export function normalizeFamily(family: ContentFamily, rows: CsvRow[]): ContentC
         mindDelta: mindDelta!,
         bodyDelta: bodyDelta!,
         soulDelta: soulDelta!,
-        why,
+        why: variationWhy,
         ...(customElement ? { customElement } : {}),
         ...(activityType ? { activityType } : {}),
         ...(neatnessDelta !== null ? { neatnessDelta } : {}),

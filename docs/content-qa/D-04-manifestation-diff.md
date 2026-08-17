@@ -6,7 +6,7 @@ Decision D-04 provisionally adopts `STAR_LIFE_MANIFESTATION_ACTIONS.csv` and req
 this row-level comparison against `STAR_LIFE_MANIFESTATION_COMPLETE.csv` before the
 catalog is considered published.
 
-**Differing fields:** 106
+**Differing fields:** 250
 **Placements only in `..._ACTIONS.csv`:** none
 **Placements only in `..._COMPLETE.csv`:** none
 
@@ -14,109 +14,253 @@ catalog is considered published.
 
 | Placement | Variation | Field | `..._ACTIONS.csv` | `..._COMPLETE.csv` |
 |---|---:|---|---|---|
-| Aries Rising | 2 | `Action_2` | Focus on confidence | Sit with fierce energy |
+| Aries Rising | 1 | `Action_1` | Write one first line | Journal bold goals |
+| Aries Rising | 2 | `Action_2` | Sit still four minutes | Sit with fierce energy |
 | Aries Rising | 2 | `Animation_Type_2` | meditating | sitting |
+| Aries Rising | 3 | `Action_3` | Open the window first | Gaze confidently forward |
 | Aries Rising | 3 | `Station_3` | window | mirror |
+| Taurus Rising | 1 | `Action_1` | Water the plant slowly | Arrange comfort items |
+| Taurus Rising | 2 | `Action_2` | Sink into the cushion | Meditate on stability |
 | Taurus Rising | 2 | `Animation_Type_2` | meditating | sitting |
+| Taurus Rising | 3 | `Action_3` | Meet your own eyes | Affirm your worth |
+| Gemini Rising | 1 | `Action_1` | Write before you speak | Write brilliant ideas |
+| Gemini Rising | 2 | `Action_2` | Sit without your phone | Connect via communication |
 | Gemini Rising | 2 | `Animation_Type_2` | on_phone | sitting |
+| Gemini Rising | 3 | `Action_3` | Reshelve one wrong book | Organize your thoughts |
+| Gemini Rising | 3 | `Animation_Type_3` | arranging | standing |
+| Cancer Rising | 1 | `Action_1` | Dust one kept thing | Create cozy sanctuary |
+| Cancer Rising | 2 | `Action_2` | Wrap the blanket round | Nurture your heart |
 | Cancer Rising | 2 | `Animation_Type_2` | meditating | sitting |
-| Scorpio Rising | 1 | `Action_1` | Focus on intensity | Sit with intensity |
+| Cancer Rising | 3 | `Action_3` | Say one true thing | Reflect on feelings |
+| Leo Rising | 1 | `Action_1` | Put one thing forward | Express creative gifts |
+| Leo Rising | 2 | `Action_2` | Practise one line aloud | Practice confident speech |
+| Leo Rising | 3 | `Action_3` | Drop your shoulders down | Admire your radiance |
+| Virgo Rising | 1 | `Action_1` | Straighten one shelf only | Organize your vision |
+| Virgo Rising | 2 | `Action_2` | Sit before you fix | Perfect your practice |
+| Virgo Rising | 3 | `Action_3` | Clear the desk first | Refine your details |
+| Libra Rising | 1 | `Action_1` | Even out one row | Arrange beautiful space |
+| Libra Rising | 2 | `Action_2` | Sit and want something | Seek harmonious balance |
+| Libra Rising | 3 | `Action_3` | Choose without asking anyone | Reflect on partnerships |
+| Scorpio Rising | 1 | `Action_1` | Sit with one question | Sit with intensity |
 | Scorpio Rising | 1 | `Animation_Type_1` | meditating | sitting |
+| Scorpio Rising | 2 | `Action_2` | Stay past the flinch | Explore hidden depths |
+| Scorpio Rising | 3 | `Action_3` | Watch without being seen | Gaze into mystery |
 | Scorpio Rising | 3 | `Station_3` | window | mirror |
+| Sagittarius Rising | 1 | `Action_1` | Find the furthest point | Gaze toward horizons |
 | Sagittarius Rising | 1 | `Station_1` | window | mirror |
-| Sagittarius Rising | 3 | `Action_3` | Focus on optimism | Sit with optimism |
+| Sagittarius Rising | 2 | `Action_2` | Write the whole plan | Write your adventure |
+| Sagittarius Rising | 3 | `Action_3` | Finish one page sitting | Sit with optimism |
 | Sagittarius Rising | 3 | `Animation_Type_3` | meditating | sitting |
-| Capricorn Rising | 3 | `Action_3` | Focus on discipline | Sit with discipline |
+| Capricorn Rising | 1 | `Action_1` | Write the first step | Write your blueprint |
+| Capricorn Rising | 2 | `Action_2` | Sort one shelf properly | Organize your climb |
+| Capricorn Rising | 3 | `Action_3` | Sit before it's finished | Sit with discipline |
 | Capricorn Rising | 3 | `Animation_Type_3` | meditating | sitting |
+| Aquarius Rising | 1 | `Action_1` | Shelve them by colour | Organize your vision |
+| Aquarius Rising | 2 | `Action_2` | Write the worse idea | Write innovative ideas |
+| Aquarius Rising | 3 | `Action_3` | Watch the street pass | Gaze at possibilities |
 | Aquarius Rising | 3 | `Station_3` | window | mirror |
-| Pisces Rising | 1 | `Action_1` | Focus on surrender | Sit with surrender |
+| Pisces Rising | 1 | `Action_1` | Draw the curtains first | Sit with surrender |
 | Pisces Rising | 1 | `Animation_Type_1` | meditating | sitting |
+| Pisces Rising | 2 | `Action_2` | Open the window alone | Gaze dreamily forward |
 | Pisces Rising | 2 | `Station_2` | window | mirror |
-| Jupiter in Aries | 3 | `Action_3` | Focus on fire | Sit with fire |
+| Pisces Rising | 3 | `Action_3` | Water the plants quietly | Arrange sacred space |
+| Jupiter in Aries | 1 | `Action_1` | Clear one unfinished thing | Launch bold project |
+| Jupiter in Aries | 2 | `Action_2` | Write one next action | Write courageous goals |
+| Jupiter in Aries | 3 | `Action_3` | Sit with the unfinished | Sit with fire |
 | Jupiter in Aries | 3 | `Animation_Type_3` | meditating | sitting |
-| Jupiter in Taurus | 2 | `Action_2` | Focus on gratitude | Sit with gratitude |
+| Jupiter in Taurus | 1 | `Action_1` | Take one thing off | Arrange prosperity items |
+| Jupiter in Taurus | 2 | `Action_2` | Sit among what's left | Sit with gratitude |
 | Jupiter in Taurus | 2 | `Animation_Type_2` | meditating | sitting |
-| Jupiter in Cancer | 3 | `Action_3` | Focus on care | Sit with care |
+| Jupiter in Taurus | 3 | `Action_3` | Dust the row properly | Organize abundance |
+| Jupiter in Gemini | 1 | `Action_1` | Answer one old question | Write multiple ideas |
+| Jupiter in Gemini | 2 | `Action_2` | Sit with one idea | Connect with curiosity |
+| Jupiter in Gemini | 3 | `Action_3` | Reread one marked page | Organize knowledge |
+| Jupiter in Cancer | 1 | `Action_1` | Water your own plant | Arrange comfort zone |
+| Jupiter in Cancer | 2 | `Action_2` | Put one gift out | Nurture your dreams |
+| Jupiter in Cancer | 3 | `Action_3` | Sit and refuse once | Sit with care |
 | Jupiter in Cancer | 3 | `Animation_Type_3` | meditating | sitting |
+| Jupiter in Leo | 1 | `Action_1` | Display one finished thing | Arrange creative display |
+| Jupiter in Leo | 2 | `Action_2` | Perform to the mirror | Practice bold expression |
+| Jupiter in Leo | 3 | `Action_3` | Watch nobody watch you | Gaze with pride |
 | Jupiter in Leo | 3 | `Station_3` | window | mirror |
-| Jupiter in Libra | 2 | `Action_2` | Focus on balance | Sit with balance |
+| Jupiter in Virgo | 1 | `Action_1` | Fix one small thing | Organize your service |
+| Jupiter in Virgo | 2 | `Action_2` | Sit with good enough | Perfect daily practice |
+| Jupiter in Virgo | 3 | `Action_3` | Write the method down | Write detailed plans |
+| Jupiter in Libra | 1 | `Action_1` | Arrange it your way | Arrange harmonious space |
+| Jupiter in Libra | 2 | `Action_2` | Sit and disagree quietly | Sit with balance |
 | Jupiter in Libra | 2 | `Animation_Type_2` | meditating | sitting |
+| Jupiter in Libra | 3 | `Action_3` | Watch one person pass | Gaze at beauty |
 | Jupiter in Libra | 3 | `Station_3` | window | mirror |
-| Jupiter in Scorpio | 1 | `Action_1` | Focus on intensity | Sit with intensity |
+| Jupiter in Scorpio | 1 | `Action_1` | Sit past the flinch | Sit with intensity |
 | Jupiter in Scorpio | 1 | `Animation_Type_1` | meditating | sitting |
+| Jupiter in Scorpio | 2 | `Action_2` | Name what you avoid | Explore transformation |
+| Jupiter in Scorpio | 3 | `Action_3` | Write the private page | Write about power |
+| Jupiter in Sagittarius | 1 | `Action_1` | Look past the street | Gaze toward adventure |
 | Jupiter in Sagittarius | 1 | `Station_1` | window | mirror |
-| Jupiter in Sagittarius | 3 | `Action_3` | Focus on faith | Sit with faith |
+| Jupiter in Sagittarius | 2 | `Action_2` | Write it, then check | Write expansive plans |
+| Jupiter in Sagittarius | 3 | `Action_3` | Stay put for once | Sit with faith |
 | Jupiter in Sagittarius | 3 | `Animation_Type_3` | meditating | sitting |
-| Jupiter in Capricorn | 3 | `Action_3` | Focus on authority | Sit with authority |
+| Jupiter in Capricorn | 1 | `Action_1` | Write the ten-year line | Write your legacy |
+| Jupiter in Capricorn | 2 | `Action_2` | Build one shelf right | Organize strategic plan |
+| Jupiter in Capricorn | 3 | `Action_3` | Rest without earning it | Sit with authority |
 | Jupiter in Capricorn | 3 | `Animation_Type_3` | meditating | sitting |
+| Jupiter in Aquarius | 1 | `Action_1` | Reorder it backwards | Organize visionary ideas |
+| Jupiter in Aquarius | 2 | `Action_2` | Write the unpopular view | Write revolutionary thoughts |
+| Jupiter in Aquarius | 3 | `Action_3` | Look for one oddity | Gaze at future |
 | Jupiter in Aquarius | 3 | `Station_3` | window | mirror |
-| Jupiter in Pisces | 1 | `Action_1` | Focus on surrender | Sit with surrender |
+| Jupiter in Pisces | 1 | `Action_1` | Sit and lose track | Sit with surrender |
 | Jupiter in Pisces | 1 | `Animation_Type_1` | meditating | sitting |
+| Jupiter in Pisces | 2 | `Action_2` | Watch the light change | Gaze with compassion |
 | Jupiter in Pisces | 2 | `Station_2` | window | mirror |
+| Jupiter in Pisces | 3 | `Action_3` | Pick one to give | Arrange sacred items |
+| Jupiter in 1st House | 1 | `Action_1` | Let the light in | Gaze with confidence |
 | Jupiter in 1st House | 1 | `Station_1` | window | mirror |
-| Jupiter in 1st House | 2 | `Action_2` | Focus on presence | Sit with presence |
+| Jupiter in 1st House | 2 | `Action_2` | Sit where you're visible | Sit with presence |
 | Jupiter in 1st House | 2 | `Animation_Type_2` | meditating | sitting |
-| Jupiter in 2nd House | 2 | `Action_2` | Focus on gratitude | Sit with gratitude |
+| Jupiter in 1st House | 3 | `Action_3` | Write your own name | Write about self |
+| Jupiter in 2nd House | 1 | `Action_1` | Clear one full shelf | Arrange abundance items |
+| Jupiter in 2nd House | 2 | `Action_2` | Sit owning nothing new | Sit with gratitude |
 | Jupiter in 2nd House | 2 | `Animation_Type_2` | meditating | sitting |
-| Jupiter in 4th House | 3 | `Action_3` | Focus on roots | Sit with roots |
+| Jupiter in 2nd House | 3 | `Action_3` | List what you own | Write prosperity goals |
+| Jupiter in 3rd House | 1 | `Action_1` | Write one message out | Write brilliant ideas |
+| Jupiter in 3rd House | 2 | `Action_2` | Sit through the pause | Connect with curiosity |
+| Jupiter in 3rd House | 3 | `Action_3` | Pull one book out | Organize thoughts |
+| Jupiter in 4th House | 1 | `Action_1` | Make one corner yours | Arrange home sanctuary |
+| Jupiter in 4th House | 2 | `Action_2` | Tend one growing thing | Nurture family bonds |
+| Jupiter in 4th House | 3 | `Action_3` | Sit in your house | Sit with roots |
 | Jupiter in 4th House | 3 | `Animation_Type_3` | meditating | sitting |
+| Jupiter in 5th House | 1 | `Action_1` | Get the paints out | Arrange creative space |
+| Jupiter in 5th House | 2 | `Action_2` | Pull a stupid face | Practice joyful expression |
+| Jupiter in 5th House | 3 | `Action_3` | Watch something for fun | Gaze with delight |
 | Jupiter in 5th House | 3 | `Station_3` | window | mirror |
-| Jupiter in 7th House | 2 | `Action_2` | Focus on openness | Sit with openness |
+| Jupiter in 6th House | 1 | `Action_1` | Do the boring shelf | Organize daily practice |
+| Jupiter in 6th House | 2 | `Action_2` | Take the same seat | Perfect your service |
+| Jupiter in 6th House | 3 | `Action_3` | Write today's small list | Write detailed plans |
+| Jupiter in 7th House | 1 | `Action_1` | Leave one space empty | Arrange partnership space |
+| Jupiter in 7th House | 2 | `Action_2` | Sit facing the door | Sit with openness |
 | Jupiter in 7th House | 2 | `Animation_Type_2` | meditating | sitting |
+| Jupiter in 7th House | 3 | `Action_3` | Watch for someone passing | Gaze with warmth |
 | Jupiter in 7th House | 3 | `Station_3` | window | mirror |
-| Jupiter in 8th House | 1 | `Action_1` | Focus on depth | Sit with depth |
+| Jupiter in 8th House | 1 | `Action_1` | Sit with one ending | Sit with depth |
 | Jupiter in 8th House | 1 | `Animation_Type_1` | meditating | sitting |
+| Jupiter in 8th House | 2 | `Action_2` | Name what you owe | Explore transformation |
+| Jupiter in 8th House | 3 | `Action_3` | Write what you'd keep | Write about power |
+| Jupiter in 9th House | 1 | `Action_1` | Look at the sky | Gaze toward horizons |
 | Jupiter in 9th House | 1 | `Station_1` | window | mirror |
-| Jupiter in 9th House | 3 | `Action_3` | Focus on faith | Sit with faith |
+| Jupiter in 9th House | 2 | `Action_2` | Write from far away | Write adventure plans |
+| Jupiter in 9th House | 3 | `Action_3` | Sit here on purpose | Sit with faith |
 | Jupiter in 9th House | 3 | `Animation_Type_3` | meditating | sitting |
-| Jupiter in 10th House | 3 | `Action_3` | Focus on authority | Sit with authority |
+| Jupiter in 10th House | 1 | `Action_1` | Write it for others | Write your vision |
+| Jupiter in 10th House | 2 | `Action_2` | Put the work out | Organize career goals |
+| Jupiter in 10th House | 3 | `Action_3` | Sit off the record | Sit with authority |
 | Jupiter in 10th House | 3 | `Animation_Type_3` | meditating | sitting |
+| Jupiter in 11th House | 1 | `Action_1` | Put out a gift | Organize community ideas |
+| Jupiter in 11th House | 2 | `Action_2` | Write to one person | Write collective vision |
+| Jupiter in 11th House | 3 | `Action_3` | Watch the crowd pass | Gaze at possibilities |
 | Jupiter in 11th House | 3 | `Station_3` | window | mirror |
-| Jupiter in 12th House | 1 | `Action_1` | Focus on surrender | Sit with surrender |
+| Jupiter in 12th House | 1 | `Action_1` | Sit in the quiet | Sit with surrender |
 | Jupiter in 12th House | 1 | `Animation_Type_1` | meditating | sitting |
+| Jupiter in 12th House | 2 | `Action_2` | Watch the day end | Gaze with compassion |
 | Jupiter in 12th House | 2 | `Station_2` | window | mirror |
-| Venus in Aries | 2 | `Action_2` | Focus on fire | Sit with fire |
+| Jupiter in 12th House | 3 | `Action_3` | Put one thing away | Arrange sacred space |
+| Venus in Aries | 1 | `Action_1` | Write what you want | Write passionate goals |
+| Venus in Aries | 2 | `Action_2` | Sit on the wanting | Sit with fire |
 | Venus in Aries | 2 | `Animation_Type_2` | meditating | sitting |
+| Venus in Aries | 3 | `Action_3` | Choose it right now | Gaze boldly forward |
 | Venus in Aries | 3 | `Station_3` | window | mirror |
-| Venus in Taurus | 2 | `Action_2` | Focus on pleasure | Sit with pleasure |
+| Venus in Taurus | 1 | `Action_1` | Handle one good thing | Arrange sensual items |
+| Venus in Taurus | 2 | `Action_2` | Sink in, no rush | Sit with pleasure |
 | Venus in Taurus | 2 | `Animation_Type_2` | meditating | sitting |
+| Venus in Taurus | 3 | `Action_3` | Look at one thing | Gaze at beauty |
 | Venus in Taurus | 3 | `Station_3` | window | mirror |
-| Venus in Cancer | 3 | `Action_3` | Focus on care | Sit with care |
+| Venus in Gemini | 1 | `Action_1` | Write two options down | Write witty charm |
+| Venus in Gemini | 2 | `Action_2` | Stay with one thing | Connect playfully |
+| Venus in Gemini | 3 | `Action_3` | Finish the started book | Organize ideas |
+| Venus in Cancer | 1 | `Action_1` | Hold one kept thing | Arrange cozy space |
+| Venus in Cancer | 2 | `Action_2` | Dust the given things | Nurture your heart |
+| Venus in Cancer | 3 | `Action_3` | Sit with one memory | Sit with care |
 | Venus in Cancer | 3 | `Animation_Type_3` | meditating | sitting |
+| Venus in Leo | 1 | `Action_1` | Front the best thing | Arrange radiant display |
+| Venus in Leo | 2 | `Action_2` | Look, and like it | Practice confident expression |
+| Venus in Leo | 3 | `Action_3` | Stand in full light | Gaze with pride |
 | Venus in Leo | 3 | `Station_3` | window | mirror |
-| Venus in Libra | 2 | `Action_2` | Focus on grace | Sit with grace |
+| Venus in Virgo | 1 | `Action_1` | Keep only the good | Organize service space |
+| Venus in Virgo | 2 | `Action_2` | Sit with a flaw | Perfect your presence |
+| Venus in Virgo | 3 | `Action_3` | Write one honest note | Write loving details |
+| Venus in Libra | 1 | `Action_1` | Centre the whole shelf | Arrange beautiful space |
+| Venus in Libra | 2 | `Action_2` | Sit in the middle | Sit with grace |
 | Venus in Libra | 2 | `Animation_Type_2` | meditating | sitting |
+| Venus in Libra | 3 | `Action_3` | Straighten the curtain | Gaze harmoniously |
 | Venus in Libra | 3 | `Station_3` | window | mirror |
-| Venus in Scorpio | 1 | `Action_1` | Focus on intensity | Sit with intensity |
+| Venus in Scorpio | 1 | `Action_1` | Sit with the wanting | Sit with intensity |
 | Venus in Scorpio | 1 | `Animation_Type_1` | meditating | sitting |
+| Venus in Scorpio | 2 | `Action_2` | Admit it out loud | Explore magnetic depths |
+| Venus in Scorpio | 3 | `Action_3` | Write the unsent thing | Write about desire |
+| Venus in Sagittarius | 1 | `Action_1` | Look at the distance | Gaze toward adventure |
 | Venus in Sagittarius | 1 | `Station_1` | window | mirror |
-| Venus in Sagittarius | 3 | `Action_3` | Focus on passion | Sit with passion |
+| Venus in Sagittarius | 2 | `Action_2` | Write why you left | Write expansive love |
+| Venus in Sagittarius | 3 | `Action_3` | Stay in this room | Sit with passion |
 | Venus in Sagittarius | 3 | `Animation_Type_3` | meditating | sitting |
-| Venus in Capricorn | 3 | `Action_3` | Focus on integrity | Sit with integrity |
+| Venus in Capricorn | 1 | `Action_1` | Write what lasts | Write lasting commitment |
+| Venus in Capricorn | 2 | `Action_2` | Keep the oldest thing | Organize relationship goals |
+| Venus in Capricorn | 3 | `Action_3` | Rest in the room | Sit with integrity |
 | Venus in Capricorn | 3 | `Animation_Type_3` | meditating | sitting |
+| Venus in Aquarius | 1 | `Action_1` | Front the odd one | Organize unique vision |
+| Venus in Aquarius | 2 | `Action_2` | Write the strange idea | Write unconventional ideas |
+| Venus in Aquarius | 3 | `Action_3` | Spot the odd thing | Gaze at possibilities |
 | Venus in Aquarius | 3 | `Station_3` | window | mirror |
-| Venus in Pisces | 1 | `Action_1` | Focus on compassion | Sit with compassion |
+| Venus in Pisces | 1 | `Action_1` | Sit with the feeling | Sit with compassion |
 | Venus in Pisces | 1 | `Animation_Type_1` | meditating | sitting |
+| Venus in Pisces | 2 | `Action_2` | Watch without wanting | Gaze with intuition |
 | Venus in Pisces | 2 | `Station_2` | window | mirror |
+| Venus in Pisces | 3 | `Action_3` | Touch one loved thing | Arrange sacred items |
+| Venus in 1st House | 1 | `Action_1` | Open the curtains wide | Gaze with magnetism |
 | Venus in 1st House | 1 | `Station_1` | window | mirror |
-| Venus in 1st House | 2 | `Action_2` | Focus on presence | Sit with presence |
+| Venus in 1st House | 2 | `Action_2` | Sit as you are | Sit with presence |
 | Venus in 1st House | 2 | `Animation_Type_2` | meditating | sitting |
-| Venus in 2nd House | 2 | `Action_2` | Focus on worthiness | Sit with worthiness |
+| Venus in 1st House | 3 | `Action_3` | Write what you like | Write about beauty |
+| Venus in 2nd House | 1 | `Action_1` | Remove one owned thing | Arrange valuable items |
+| Venus in 2nd House | 2 | `Action_2` | Sit and want less | Sit with worthiness |
 | Venus in 2nd House | 2 | `Animation_Type_2` | meditating | sitting |
-| Venus in 4th House | 3 | `Action_3` | Focus on warmth | Sit with warmth |
+| Venus in 2nd House | 3 | `Action_3` | List what you value | Write prosperity goals |
+| Venus in 3rd House | 1 | `Action_1` | Find the right word | Write charming words |
+| Venus in 3rd House | 2 | `Action_2` | Say it more kindly | Connect with wit |
+| Venus in 3rd House | 3 | `Action_3` | Read one page aloud | Organize ideas |
+| Venus in 4th House | 1 | `Action_1` | Set the room right | Arrange home beauty |
+| Venus in 4th House | 2 | `Action_2` | Water the house plant | Nurture family love |
+| Venus in 4th House | 3 | `Action_3` | Sit until it settles | Sit with warmth |
 | Venus in 4th House | 3 | `Animation_Type_3` | meditating | sitting |
+| Venus in 5th House | 1 | `Action_1` | Take the toy down | Arrange creative joy |
+| Venus in 5th House | 2 | `Action_2` | Practise a bad joke | Practice playful expression |
+| Venus in 5th House | 3 | `Action_3` | Watch with no plan | Gaze with delight |
 | Venus in 5th House | 3 | `Station_3` | window | mirror |
-| Venus in 7th House | 2 | `Action_2` | Focus on openness | Sit with openness |
+| Venus in 6th House | 1 | `Action_1` | Wipe the shelf down | Organize loving service |
+| Venus in 6th House | 2 | `Action_2` | Sit after the task | Perfect daily care |
+| Venus in 6th House | 3 | `Action_3` | Write the kind detail | Write kind details |
+| Venus in 7th House | 1 | `Action_1` | Keep one unshared thing | Arrange partnership beauty |
+| Venus in 7th House | 2 | `Action_2` | Choose the chair yourself | Sit with openness |
 | Venus in 7th House | 2 | `Animation_Type_2` | meditating | sitting |
+| Venus in 7th House | 3 | `Action_3` | Look without asking | Gaze with warmth |
 | Venus in 7th House | 3 | `Station_3` | window | mirror |
-| Venus in 8th House | 1 | `Action_1` | Focus on magnetic depth | Sit with magnetic depth |
+| Venus in 8th House | 1 | `Action_1` | Sit and want openly | Sit with magnetic depth |
 | Venus in 8th House | 1 | `Animation_Type_1` | meditating | sitting |
+| Venus in 8th House | 2 | `Action_2` | Name the real want | Explore intimate power |
+| Venus in 8th House | 3 | `Action_3` | Write it, keep it | Write about desire |
+| Venus in 9th House | 1 | `Action_1` | Look somewhere far off | Gaze toward adventure |
 | Venus in 9th House | 1 | `Station_1` | window | mirror |
-| Venus in 9th House | 3 | `Action_3` | Focus on faith | Sit with faith |
+| Venus in 9th House | 2 | `Action_2` | Write one new idea | Write expansive love |
+| Venus in 9th House | 3 | `Action_3` | Sit with what's near | Sit with faith |
 | Venus in 9th House | 3 | `Animation_Type_3` | meditating | sitting |
-| Venus in 10th House | 3 | `Action_3` | Focus on respect | Sit with respect |
+| Venus in 10th House | 1 | `Action_1` | Make it look right | Write public vision |
+| Venus in 10th House | 2 | `Action_2` | Show the finished work | Organize career love |
+| Venus in 10th House | 3 | `Action_3` | Stop before it's perfect | Sit with respect |
 | Venus in 10th House | 3 | `Animation_Type_3` | meditating | sitting |
+| Venus in 11th House | 1 | `Action_1` | Show what they gave | Organize tribe vision |
+| Venus in 11th House | 2 | `Action_2` | Write one recommendation | Write community love |
+| Venus in 11th House | 3 | `Action_3` | Watch for a friend | Gaze at connection |
 | Venus in 11th House | 3 | `Station_3` | window | mirror |
-| Venus in 12th House | 1 | `Action_1` | Focus on spiritual love | Sit with spiritual love |
+| Venus in 12th House | 1 | `Action_1` | Sit with it unsaid | Sit with spiritual love |
 | Venus in 12th House | 1 | `Animation_Type_1` | meditating | sitting |
+| Venus in 12th House | 2 | `Action_2` | Watch the light fade | Gaze with compassion |
 | Venus in 12th House | 2 | `Station_2` | window | mirror |
+| Venus in 12th House | 3 | `Action_3` | Keep one secret thing | Arrange sacred beauty |

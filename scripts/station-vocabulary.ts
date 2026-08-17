@@ -23,8 +23,8 @@ export interface StationVocabulary {
 export const STATION_VOCABULARY: Record<string, StationVocabulary> = {
   window: {
     label: "Window",
-    nouns: ["window", "curtain", "sill", "glass", "light", "sky", "view"],
-    verbs: ["open", "close", "draw", "wipe", "lean", "watch", "air"],
+    nouns: ["window", "curtain", "sill", "glass", "light", "sky", "view", "street", "distance", "outside", "far", "horizon"],
+    verbs: ["open", "close", "draw", "wipe", "lean", "watch", "air", "look", "stand"],
   },
   sofa_chair: {
     label: "Armchair",
@@ -43,8 +43,8 @@ export const STATION_VOCABULARY: Record<string, StationVocabulary> = {
   },
   mirror: {
     label: "Mirror",
-    nouns: ["mirror", "reflection", "glass"],
-    verbs: ["look", "meet", "wipe", "stand", "practise"],
+    nouns: ["mirror", "reflection", "glass", "face", "eyes", "smile", "shoulders", "yourself"],
+    verbs: ["look", "meet", "wipe", "stand", "practise", "say", "aloud"],
   },
   snack_cupboard: {
     label: "Cupboard",

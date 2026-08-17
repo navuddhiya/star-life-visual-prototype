@@ -44,6 +44,14 @@ const PHYSICAL = new Set([
   "stretch", "sweep", "taste", "tidy", "toast", "trim", "unpack", "walk", "wash", "water",
   "whisk", "wipe", "wrap", "write", "read", "draft", "sketch", "journal", "note", "record",
   "fluff", "smooth", "straighten", "hydrate", "snack", "nibble", "chew", "swap", "rearrange",
+  // Observable acts that a first pass wrongly filed as inner states. The test
+  // is whether someone watching could tell you had done it: sitting down in a
+  // chair passes, and it is the whole point of an action at an armchair.
+  "sit", "stand", "rest", "breathe", "stay", "watch", "look", "meet", "say", "name",
+  "admit", "choose", "keep", "wrap", "sink", "drop", "show", "practise", "practice",
+  "perform", "front", "display", "hold", "touch", "leave", "find", "spot", "answer",
+  "reread", "remove", "handle", "even", "tend", "get", "stop", "build", "reorder",
+  "reshelve", "shelve", "dust", "draw", "let", "put",
 ]);
 
 /** Verbs that name an inner state. Real, but not an activity you can start. */
@@ -54,8 +62,8 @@ const INTERIOR = new Set([
   "imagine", "invite", "know", "let", "manifest", "meditate", "muse", "notice", "nurture",
   "observe", "ponder", "recall", "receive", "reflect", "release", "remember", "rest",
   "savour", "savor", "sense", "settle", "surrender", "trust", "visualise", "visualize",
-  "welcome", "wonder", "enjoy", "relish", "appreciate", "breathe", "centre", "center",
-  "ground", "root", "soften", "still", "sit", "pause", "linger", "dwell", "seek",
+  "welcome", "wonder", "enjoy", "relish", "appreciate", "centre", "center",
+  "ground", "root", "soften", "linger", "dwell", "seek", "want", "desire", "long",
 ]);
 
 /**

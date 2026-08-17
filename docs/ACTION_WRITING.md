@@ -99,7 +99,7 @@ three sides rather than told one adjective three times.
   `ponder`, `envision`, `align` and `channel` are not activities. The audit
   lists the full set it rejects.
 - Name something at the station, or something you obviously do there.
-- The reading is second person, under fifteen words, and never repeats the
+- The reading is second person, fifteen words or fewer, and never repeats the
   title back.
 - No action should suit all twelve signs. If it would, it is not teaching a
   chart, it is decoration.
