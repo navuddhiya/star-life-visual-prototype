@@ -101,6 +101,15 @@ interface RoomLayout {
   /** The subset that actions attach to, for hotspots. */
   stations: Record<string, Rect>;
   /**
+   * The piece each station belongs to.
+   *
+   * The scene projects the room into perspective and needs a depth per
+   * hotspot, which is a property of the furniture rather than of the station.
+   * Emitting the link here keeps the depth table in one place instead of
+   * repeating the station-to-furniture mapping on the client.
+   */
+  stationLabels: Record<string, string>;
+  /**
    * The Kitchen's worktop line, in design pixels.
    *
    * The grid puts the Stove on one row and the Sink three rows lower, so
@@ -155,7 +164,7 @@ function buildLayout() {
   const layout: Record<string, RoomLayout> = {};
 
   for (const [room, [firstCol, lastCol]] of Object.entries(ROOM_COLUMNS)) {
-    layout[room] = { scenery: [], stations: {} };
+    layout[room] = { scenery: [], stations: {}, stationLabels: {} };
 
     // Every label the room contains, not only the ones actions attach to.
     // The Kitchen has a window above the sink and a chair by the table; the
@@ -181,6 +190,7 @@ function buildLayout() {
         continue;
       }
       layout[room]!.stations[station] = rect;
+      layout[room]!.stationLabels[station] = furnitureLabels[0]!;
     }
   }
 
@@ -203,22 +213,50 @@ function buildLayout() {
 
   // Stretching and pacing happen in open space. Local column 2 is clear in
   // rows 4-6, between the chair and the bed; below that is the side table.
+  // It runs down to the ground: open floor is floor, and a marker for it that
+  // stops three rows short hangs in mid-air once the room is projected.
   layout.bedroom!.stations.floor = {
     x: Math.round(2 * cellWidth),
     y: Math.round(4 * cellHeight),
     width: Math.round(1 * cellWidth),
-    height: Math.round(3 * cellHeight),
+    height: Math.round(10 * cellHeight) - Math.round(4 * cellHeight),
   };
 
   // The Kitchen worktop, taken from the top of the Stove row and then dropped
   // 15% of the way to the floor. At the row top the units stood nearly full
   // height and crowded the window above the sink.
   const stove = layout.kitchen!.scenery.find((s) => s.label === "Stove");
+  const oven = layout.kitchen!.scenery.find((s) => s.label === "Oven");
   const sink = layout.kitchen!.scenery.find((s) => s.label === "Sink");
   if (stove) {
-    const floorY = sink ? sink.rect.y + sink.rect.height : stove.rect.y + stove.rect.height;
-    const counterY = Math.round(stove.rect.y + (floorY - stove.rect.y) * 0.15);
+    const unitsBottom = sink ? sink.rect.y + sink.rect.height : stove.rect.y + stove.rect.height;
+    const counterY = Math.round(stove.rect.y + (unitsBottom - stove.rect.y) * 0.15);
     layout.kitchen!.counterY = counterY;
+
+    // Bake the worktop into the rectangles rather than leaving each piece to
+    // apply it while drawing.
+    //
+    // The grid puts the Stove on one row and the Sink three rows lower, so the
+    // pieces had to override their own rectangles to line up — and once the
+    // room is projected, a piece drawn somewhere other than its rectangle lands
+    // at the wrong depth. Correcting the rectangles fixes both: the drawings
+    // become honest, and the projection has something true to work from.
+    const STOVE_DEPTH = 98;
+    stove.rect = { ...stove.rect, y: counterY, height: STOVE_DEPTH };
+    if (oven) {
+      const top = counterY + STOVE_DEPTH;
+      oven.rect = { ...oven.rect, y: top, height: oven.rect.y + oven.rect.height - top };
+    }
+    if (sink) {
+      sink.rect = { ...sink.rect, y: counterY, height: sink.rect.y + sink.rect.height - counterY };
+      layout.kitchen!.stations.sink = { ...sink.rect };
+    }
+    layout.kitchen!.stations.stovetop = {
+      x: stove.rect.x,
+      y: counterY,
+      width: stove.rect.width,
+      height: (oven ? oven.rect.y + oven.rect.height : stove.rect.y + stove.rect.height) - counterY,
+    };
 
     // A window over a worktop stops at the worktop. The grid runs this one
     // down to 687 while the counter is at 491, so it was drawn through the
@@ -227,16 +265,26 @@ function buildLayout() {
     const window = layout.kitchen!.scenery.find((s) => s.label === "Window");
     if (window && window.rect.y + window.rect.height > counterY) {
       window.rect.height = Math.max(0, counterY - window.rect.y - 12);
+      if (layout.kitchen!.stations.window) layout.kitchen!.stations.window = { ...window.rect };
     }
   }
 
   // A fruit bowl sits on the dining table.
   const diningTable = layout.kitchen!.stations.dining_table;
-  if (diningTable) layout.kitchen!.stations.fruit_bowl = inside(diningTable, 0.3, 0.28, 0.42, 0.18);
+  if (diningTable) {
+    layout.kitchen!.stations.fruit_bowl = inside(diningTable, 0.3, 0.28, 0.42, 0.18);
+    layout.kitchen!.stationLabels.fruit_bowl = "Dining Table";
+  }
 
   // A bedroom mirror belongs to the dressing table, above its surface.
   const dressingTable = layout.bedroom!.stations.dressing_table;
-  if (dressingTable) layout.bedroom!.stations.mirror = inside(dressingTable, 0.2, 0.05, 0.6, 0.4);
+  if (dressingTable) {
+    layout.bedroom!.stations.mirror = inside(dressingTable, 0.2, 0.05, 0.6, 0.4);
+    layout.bedroom!.stationLabels.mirror = "Dressing Table";
+  }
+
+  // Open floor belongs to no piece; it is out where you would actually stand.
+  layout.bedroom!.stationLabels.floor = "Chair";
 
   return layout;
 }

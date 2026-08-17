@@ -15,6 +15,7 @@
 import type { ReactElement } from "react";
 
 import type { EnvironmentTokens } from "./environments";
+import { projectY, worldTransform } from "./perspective";
 
 export interface Rect {
   x: number;
@@ -30,8 +31,6 @@ export interface PieceProps {
   /** Some labels appear in more than one room and should not look the same:
       the grid calls both an armchair and a dining chair "Chair". */
   room: string;
-  /** The Kitchen worktop line, supplied by the layout so it is stated once. */
-  counterY?: number;
 }
 
 /** Outline weight in design pixels — anime line work reads at this scale. */
@@ -56,12 +55,6 @@ export interface LampAnchor {
   fy: number;
   /** Reach of the pool, as a fraction of the rect's width. */
   reach: number;
-  /**
-   * Measure `fy` down from the Kitchen worktop rather than from the piece's
-   * own rectangle — for a fitting hung off the counter line instead of the
-   * grid row. Lower the worktop and its light follows.
-   */
-  fromCounter?: boolean;
 }
 
 export const LAMPS: Record<string, LampAnchor> = {
@@ -69,7 +62,7 @@ export const LAMPS: Record<string, LampAnchor> = {
   // A pendant is a ceiling light, so it reaches well past the table it hangs
   // over; the hood is a task light and stays on the hob.
   "Dining Table": { fx: 0.5, fy: 0.12, reach: 1.9 },
-  Stove: { fx: 0.5, fy: 0.4, reach: 0.95, fromCounter: true },
+  Stove: { fx: 0.5, fy: 0.5, reach: 2.6 },
   "Side Table": { fx: 0.485, fy: 0.32, reach: 1.5 },
 };
 
@@ -99,6 +92,16 @@ const ROOM_INDEX: Record<string, number> = { hobby: 0, kitchen: 1, bedroom: 2 };
  * whole world keeps it continuous.
  */
 const WORLD_HORIZON = 430;
+
+/**
+ * The exterior's vertical extent, in grid coordinates.
+ *
+ * The view used to be measured against whichever aperture was drawing it, so
+ * a tree's height depended on the window it was seen through. It is a property
+ * of the world, so it is stated once here and every window sees the same one.
+ */
+const WORLD_TOP = 180;
+const WORLD_BOTTOM = 700;
 
 /** Stable pseudo-random in [0, 1), so the world does not reshuffle on render. */
 function noise(seed: number): number {
@@ -281,12 +284,12 @@ export function Window({ rect, env, isNight, room }: PieceProps) {
   const iy = y + inset;
   const iw = w - inset * 2;
   const ih = h - inset * 2;
-  const horizon = WORLD_HORIZON;
   const clip = `sl-win-${env.id}-${room}-${Math.round(x)}`;
 
-  // Each room is a 1920-wide slice of the same 5760-wide world, so shifting the
-  // scene back by the room's offset lands this window on its own part of it.
-  const worldShift = -(ROOM_INDEX[room] ?? 0) * 1920;
+  // The horizon lives in the world, not in this aperture, so it is projected
+  // the same way the room is. Clamped, because a short window (the Kitchen's
+  // stops at the worktop) can sit entirely above it.
+  const horizon = Math.max(iy, Math.min(iy + ih, projectY(WORLD_HORIZON, 0)));
 
   return (
     <g>
@@ -301,8 +304,10 @@ export function Window({ rect, env, isNight, room }: PieceProps) {
         <rect x={ix} y={iy} width={iw} height={ih} />
       </clipPath>
       <g clipPath={`url(#${clip})`}>
-        <g transform={`translate(${worldShift} 0)`}>
-          <WorldView horizon={horizon} top={iy} bottom={iy + ih} env={env} />
+        {/* Drawn in world coordinates and moved into the room by one
+            transform, so the landscape is continuous between windows. */}
+        <g transform={worldTransform(ROOM_INDEX[room] ?? 0)}>
+          <WorldView horizon={WORLD_HORIZON} top={WORLD_TOP} bottom={WORLD_BOTTOM} env={env} />
         </g>
 
         {/* Night is the same view, darker — not a different place.
@@ -543,32 +548,28 @@ export function Cupboard({ rect, env }: PieceProps) {
 }
 
 /** Hob with a pot, which is where the steam comes from. */
-/** How far the hob stands proud of the worktop. The oven starts below it. */
-export const STOVE_DEPTH = 98;
-
-export function Stove({ rect, env, isNight, counterY }: PieceProps) {
-  const { x, width: w } = rect;
-  // Fills from the worktop down to where the oven starts, so it does not float.
-  const top = counterY ?? rect.y;
-  const depth = STOVE_DEPTH;
+export function Stove({ rect, env, isNight }: PieceProps) {
+  const { x, y: top, width: w, height: depth } = rect;
+  // The rectangle is the hob itself — the layout applies the worktop line
+  // before the scene sees it, so nothing here has to second-guess its own box.
   const ringR = w * 0.09;
-  const hoodY = top - 260;
+  const hoodY = top - depth * 2.7;
 
   return (
     <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
       {/* Extractor hood. The Kitchen had no ceiling fitting on this side of the
           room, so after dark half of it went unlit while the hob was in use.
           Hung off the worktop line, and carrying the task light for it. */}
-      <rect x={x + w * 0.41} y={hoodY - 190} width={w * 0.18} height={190} fill={env.metal} />
+      <rect x={x + w * 0.41} y={hoodY - depth * 2} width={w * 0.18} height={depth * 2} fill={env.metal} />
       <path
-        d={`M${x + w * 0.14} ${hoodY} l ${w * 0.72} 0 l ${-w * 0.11} ${72} l ${-w * 0.5} 0 Z`}
+        d={`M${x + w * 0.14} ${hoodY} l ${w * 0.72} 0 l ${-w * 0.11} ${depth * 0.74} l ${-w * 0.5} 0 Z`}
         fill={env.metal}
       />
       <rect
         x={x + w * 0.29}
-        y={hoodY + 66}
+        y={hoodY + depth * 0.68}
         width={w * 0.42}
-        height={14}
+        height={depth * 0.14}
         fill={isNight ? "#FFE7B8" : env.woodShade}
         strokeWidth={STROKE * 0.6}
       />
@@ -577,26 +578,21 @@ export function Stove({ rect, env, isNight, counterY }: PieceProps) {
       <circle cx={x + w * 0.72} cy={top + depth * 0.5} r={ringR} fill={env.woodShade} />
 
       {/* Pot, sitting on the near ring rather than hovering over it */}
-      <rect x={x + w * 0.12} y={top - 66} width={w * 0.32} height={66} rx={w * 0.03} fill={env.pop} />
-      <rect x={x + w * 0.09} y={top - 82} width={w * 0.38} height={20} rx={8} fill={env.metal} />
+      <rect x={x + w * 0.12} y={top - depth * 0.68} width={w * 0.32} height={depth * 0.68} rx={w * 0.03} fill={env.pop} />
+      <rect x={x + w * 0.09} y={top - depth * 0.84} width={w * 0.38} height={depth * 0.2} rx={depth * 0.08} fill={env.metal} />
 
       <g className="sl-steam" stroke="#F2EDE4" strokeWidth={STROKE * 0.8} fill="none" strokeLinecap="round">
-        <path style={{ animationDelay: "0s" }} d={`M${x + w * 0.18} ${top - 92} q ${w * 0.04} -34 0 -68`} />
-        <path style={{ animationDelay: "1.3s" }} d={`M${x + w * 0.27} ${top - 92} q ${-w * 0.04} -38 0 -76`} />
-        <path style={{ animationDelay: "2.4s" }} d={`M${x + w * 0.36} ${top - 92} q ${w * 0.04} -30 0 -60`} />
+        <path style={{ animationDelay: "0s" }} d={`M${x + w * 0.18} ${top - depth * 0.94} q ${w * 0.04} ${-depth * 0.35} 0 ${-depth * 0.7}`} />
+        <path style={{ animationDelay: "1.3s" }} d={`M${x + w * 0.27} ${top - depth * 0.94} q ${-w * 0.04} ${-depth * 0.39} 0 ${-depth * 0.78}`} />
+        <path style={{ animationDelay: "2.4s" }} d={`M${x + w * 0.36} ${top - depth * 0.94} q ${w * 0.04} ${-depth * 0.31} 0 ${-depth * 0.62}`} />
       </g>
     </g>
   );
 }
 
 /** Oven below the hob, glowing when the room is dark. */
-export function Oven({ rect, env, isNight, counterY }: PieceProps) {
-  const { x, width: w } = rect;
-  // Starts under the hob rather than at its own grid row. Lowering the worktop
-  // moved the hob down over the oven's row; anchoring to the hob keeps the
-  // stack tight whatever the worktop line ends up being.
-  const top = Math.max(rect.y, (counterY ?? rect.y) + STOVE_DEPTH);
-  const h = rect.y + rect.height - top;
+export function Oven({ rect, env, isNight }: PieceProps) {
+  const { x, y: top, width: w, height: h } = rect;
 
   return (
     <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
@@ -622,11 +618,12 @@ export function Oven({ rect, env, isNight, counterY }: PieceProps) {
 }
 
 /** Sink under the window, sharing the worktop line with the hob. */
-export function Sink({ rect, env, counterY: worktop }: PieceProps) {
+export function Sink({ rect, env }: PieceProps) {
   const { x, y, width: w, height: h } = rect;
-  const counterY = worktop ?? y;
+  // The rectangle now starts at the worktop, so the counter is simply its top.
+  const counterY = y;
   const bottom = y + h;
-  const counterH = 40;
+  const counterH = h * 0.14;
 
   return (
     <g stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round">
@@ -638,7 +635,7 @@ export function Sink({ rect, env, counterY: worktop }: PieceProps) {
       <rect x={x + w * 0.2} y={counterY + 8} width={w * 0.52} height={counterH - 16} rx={8} fill={env.metal} />
       {/* Tap rising behind it */}
       <path
-        d={`M${x + w * 0.5} ${counterY} l 0 -76 q 0 -26 ${w * 0.13} -26 l 0 26`}
+        d={`M${x + w * 0.5} ${counterY} l 0 ${-counterH * 1.9} q 0 ${-counterH * 0.65} ${w * 0.13} ${-counterH * 0.65} l 0 ${counterH * 0.65}`}
         fill="none"
         stroke={env.metal}
         strokeWidth={STROKE * 1.6}

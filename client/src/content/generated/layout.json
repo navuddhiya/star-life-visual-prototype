@@ -93,6 +93,13 @@
         "width": 320,
         "height": 785
       }
+    },
+    "stationLabels": {
+      "window": "Window",
+      "sofa_chair": "Chair",
+      "hobby_shelf": "Shelfs",
+      "desk": "Desk and Desk chair",
+      "mirror": "Mirror"
     }
   },
   "kitchen": {
@@ -141,9 +148,9 @@
         "label": "Oven",
         "rect": {
           "x": 320,
-          "y": 589,
+          "y": 663,
           "width": 320,
-          "height": 393
+          "height": 319
         },
         "isWindow": false
       },
@@ -151,9 +158,9 @@
         "label": "Sink",
         "rect": {
           "x": 640,
-          "y": 687,
+          "y": 565,
           "width": 320,
-          "height": 295
+          "height": 417
         },
         "isWindow": false
       },
@@ -161,7 +168,7 @@
         "label": "Stove",
         "rect": {
           "x": 320,
-          "y": 491,
+          "y": 565,
           "width": 320,
           "height": 98
         },
@@ -187,15 +194,15 @@
       },
       "stovetop": {
         "x": 320,
-        "y": 491,
+        "y": 565,
         "width": 320,
-        "height": 491
+        "height": 417
       },
       "sink": {
         "x": 640,
-        "y": 687,
+        "y": 565,
         "width": 320,
-        "height": 295
+        "height": 417
       },
       "fridge": {
         "x": 960,
@@ -215,6 +222,14 @@
         "width": 134,
         "height": 106
       }
+    },
+    "stationLabels": {
+      "snack_cupboard": "Cupboard",
+      "stovetop": "Stove",
+      "sink": "Sink",
+      "fridge": "Fridge",
+      "dining_table": "Dining Table",
+      "fruit_bowl": "Dining Table"
     },
     "counterY": 565
   },
@@ -316,7 +331,7 @@
         "x": 640,
         "y": 393,
         "width": 320,
-        "height": 295
+        "height": 589
       },
       "mirror": {
         "x": 64,
@@ -324,6 +339,15 @@
         "width": 192,
         "height": 236
       }
+    },
+    "stationLabels": {
+      "bed": "Bed",
+      "dressing_table": "Dressing Table",
+      "nightstand": "Side Table",
+      "closet": "Dresser",
+      "window": "Window",
+      "mirror": "Dressing Table",
+      "floor": "Chair"
     }
   }
 }
