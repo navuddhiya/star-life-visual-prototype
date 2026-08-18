@@ -23,6 +23,7 @@ import {
   promptFor,
   type Transit,
 } from "../domain/transits";
+import type { SelfCheck } from "../domain/selfcheck";
 import type { ChartProfile } from "../domain/types";
 import type { JournalEntry } from "../persistence/repository";
 
@@ -145,16 +146,83 @@ function TransitPanel({
   );
 }
 
+const SELF_LABELS: Array<{ key: keyof SelfCheck; label: string }> = [
+  { key: "mind", label: "Mind" },
+  { key: "body", label: "Body" },
+  { key: "soul", label: "Soul" },
+];
+
+const STEP_WORDS = ["Empty", "Low", "Steady", "Good", "Full"];
+
+/**
+ * Once a day, before anything else: your own read.
+ *
+ * Asked here rather than on opening the app, because the journal is already
+ * the reflective moment and a second daily ritual is one too many. It nudges
+ * the tracked stats towards what you said rather than replacing them, so a
+ * week of play and one honest answer both count.
+ */
+function SelfCheckStep({ onDone }: { onDone: (check: SelfCheck) => void }) {
+  const [check, setCheck] = useState<SelfCheck>({ mind: 3, body: 3, soul: 3 });
+
+  return (
+    <div className="sl-selfcheck">
+      <h3 className="sl-transit-head">How are you today?</h3>
+      <p className="sl-transit-note">
+        Your own reading, before the sky gets a word in. It moves your three a little.
+      </p>
+
+      {SELF_LABELS.map(({ key, label }) => (
+        <div key={key} className="sl-selfcheck-row">
+          <span className="sl-selfcheck-label">{label}</span>
+          <div className="sl-selfcheck-steps" role="group" aria-label={label}>
+            {[1, 2, 3, 4, 5].map((step) => (
+              <button
+                key={step}
+                type="button"
+                data-on={check[key] >= step}
+                aria-label={`${label}: ${STEP_WORDS[step - 1]}`}
+                aria-pressed={check[key] === step}
+                onClick={() => setCheck((current) => ({ ...current, [key]: step }))}
+              />
+            ))}
+          </div>
+          <span className="sl-selfcheck-word">{STEP_WORDS[check[key] - 1]}</span>
+        </div>
+      ))}
+
+      <div className="sl-transit-actions">
+        <button type="button" className="sl-do" onClick={() => onDone(check)}>
+          That's me today
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export interface JournalProps {
   chart: ChartProfile;
   journal: JournalEntry[];
   notes: Record<string, string>;
+  /** True on the first opening of the day. */
+  askSelfCheck: boolean;
+  onSelfCheck: (check: SelfCheck) => void;
   onWrite: (transit: Transit, text: string) => void;
   onNote: (key: string, text: string) => void;
   onClose: () => void;
 }
 
-export function Journal({ chart, journal, notes, onWrite, onNote, onClose }: JournalProps) {
+export function Journal({
+  chart,
+  journal,
+  notes,
+  askSelfCheck,
+  onSelfCheck,
+  onWrite,
+  onNote,
+  onClose,
+}: JournalProps) {
+  const [checking, setChecking] = useState(askSelfCheck);
   // Fixed for the life of the panel, so the sky does not shift under a
   // half-written entry.
   const now = useMemo(() => new Date(), []);
@@ -181,7 +249,18 @@ export function Journal({ chart, journal, notes, onWrite, onNote, onClose }: Jou
         </button>
       </div>
 
-      {tab === "today" && (
+      {checking && (
+        <div className="sl-sheet-body">
+          <SelfCheckStep
+            onDone={(check) => {
+              onSelfCheck(check);
+              setChecking(false);
+            }}
+          />
+        </div>
+      )}
+
+      {!checking && tab === "today" && (
         <div className="sl-sheet-body">
           {transits.length === 0 && (
             <p className="sl-transit-note">
@@ -222,7 +301,7 @@ export function Journal({ chart, journal, notes, onWrite, onNote, onClose }: Jou
         </div>
       )}
 
-      {tab === "past" && (
+      {!checking && tab === "past" && (
         <div className="sl-sheet-body">
           {journal.length === 0 && <p className="sl-transit-note">Nothing written yet.</p>}
           <ul className="sl-history">

@@ -8,6 +8,9 @@
 import { BookOpen, ImageOff, ImagePlus, Moon, Sun } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { needsSelfCheck } from "../domain/selfcheck";
+import { localDate } from "../domain/state";
+
 import { bearing } from "../domain/bearing";
 import { describeAbsence } from "../domain/daylight";
 import { currentNeed, NEED_LABEL } from "../domain/needs";
@@ -69,6 +72,7 @@ export function GameShell() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
   const [artError, setArtError] = useState<string | null>(null);
+  const artInput = useRef<HTMLInputElement>(null);
   const care = useCareMoment(game.lastResult);
 
   /**
@@ -143,6 +147,8 @@ export function GameShell() {
           care={care}
           neatness={neatnessFor(record.chart).band}
           wallArt={record.wallArt?.[room]}
+          onPickArt={() => artInput.current?.click()}
+          onOpenJournal={() => setJournalOpen(true)}
           openStation={openStation}
           onSelectStation={(station) => {
             game.dismissResult();
@@ -206,22 +212,17 @@ export function GameShell() {
             <BookOpen size={17} />
           </button>
 
-          {/* Hangs a picture in the room you are standing in. A label wrapping
-              a hidden input, because a styled file input is not a thing. */}
-          <label className="sl-utility" title={`Hang a picture in the ${ROOM_LABEL[room]}`}>
+          {/* A plain button that opens the one file input below, rather than a
+              label wrapping its own. One input, one owner, and nothing else on
+              the page can activate it by association. */}
+          <button
+            type="button"
+            className="sl-utility"
+            onClick={() => artInput.current?.click()}
+            aria-label={`Hang a picture in the ${ROOM_LABEL[room]}`}
+          >
             <ImagePlus size={17} />
-            <span className="sl-visually-hidden">Hang a picture in the {ROOM_LABEL[room]}</span>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={async (event) => {
-                const file = event.target.files?.[0];
-                event.target.value = "";
-                if (!file) return;
-                setArtError(await game.hangArt(room, file));
-              }}
-            />
-          </label>
+          </button>
 
           {record.wallArt?.[room] && (
             <button
@@ -249,11 +250,28 @@ export function GameShell() {
           </button>
         </footer>
 
+        {/* The only file input in the app, driven from the button in the dock
+            and from the picture on the wall. */}
+        <input
+          ref={artInput}
+          type="file"
+          accept="image/*"
+          className="sl-visually-hidden"
+          onChange={async (event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (!file) return;
+            setArtError(await game.hangArt(room, file));
+          }}
+        />
+
         {journalOpen && (
           <Journal
             chart={resolveChart(record.chart)}
             journal={record.journal ?? []}
             notes={record.transitNotes ?? {}}
+            askSelfCheck={needsSelfCheck(record.state, localDate(Date.now(), record.timeZone))}
+            onSelfCheck={game.recordSelfCheck}
             onWrite={game.writeEntry}
             onNote={game.noteOccurrence}
             onClose={() => setJournalOpen(false)}

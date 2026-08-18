@@ -37,6 +37,15 @@ export interface PieceProps {
 const STROKE = 4;
 
 /**
+ * Where the journal lies on the desk, as fractions of the desk's rectangle.
+ *
+ * Stated here because the scene needs to put a tap target over it: the journal
+ * on the desk is how you open the journal, and an object that acts as a button
+ * has to be one. The drawing's own detail sits inside this box.
+ */
+export const DESK_JOURNAL = { fx: 0.07, fy: 0.28, fw: 0.32, fh: 0.13 };
+
+/**
  * Lamps here are fixtures, not light sources.
  *
  * Each one showed its shade lit and cast a pool on the room, and the pools were
@@ -355,10 +364,68 @@ export function Desk({ rect, env, isNight }: PieceProps) {
       {/* Top */}
       <rect x={x + w * 0.04} y={topY} width={w * 0.92} height={topH} fill={env.wood} />
 
-      {/* Journal, open */}
-      <g strokeWidth={STROKE * 0.6}>
-        <path d={`M${x + w * 0.14} ${topY} l ${w * 0.1} ${-h * 0.03} l ${w * 0.1} ${h * 0.03} l ${-w * 0.1} ${h * 0.025} Z`} fill="#F2EDE4" />
-        <line x1={x + w * 0.24} y1={topY - h * 0.03} x2={x + w * 0.24} y2={topY + h * 0.025} />
+      {/* The journal, and it is the way into the journal — so it has to look
+          like somewhere you write rather than a white lozenge. Two open pages
+          with a spine between them, ruled lines, a ribbon, and a pen resting
+          across the corner. Bigger than it was, because it is a target. */}
+      <g strokeWidth={STROKE * 0.55}>
+        {/* Left page, right page, and the spine they meet at. */}
+        <path
+          d={`M${x + w * 0.09} ${topY - h * 0.005} l ${w * 0.13} ${-h * 0.042} l 0 ${h * 0.05} l ${-w * 0.13} ${h * 0.042} Z`}
+          fill="#F6F1E6"
+        />
+        <path
+          d={`M${x + w * 0.22} ${topY - h * 0.047} l ${w * 0.13} ${h * 0.042} l 0 ${h * 0.05} l ${-w * 0.13} ${-h * 0.042} Z`}
+          fill="#EDE6D6"
+        />
+        <line
+          x1={x + w * 0.22}
+          y1={topY - h * 0.047}
+          x2={x + w * 0.22}
+          y2={topY + h * 0.003}
+          stroke={env.woodShade}
+        />
+
+        {/* Ruled lines, following the tilt of each page. */}
+        <g stroke={env.line} strokeWidth={STROKE * 0.3} opacity="0.4">
+          {[0.012, 0.024, 0.036].map((offset) => (
+            <g key={offset}>
+              <line
+                x1={x + w * 0.115}
+                y1={topY - h * (0.02 - offset)}
+                x2={x + w * 0.205}
+                y2={topY - h * (0.049 - offset)}
+              />
+              <line
+                x1={x + w * 0.235}
+                y1={topY - h * (0.049 - offset)}
+                x2={x + w * 0.325}
+                y2={topY - h * (0.02 - offset)}
+              />
+            </g>
+          ))}
+        </g>
+
+        {/* Ribbon marker, hanging out of the spine. */}
+        <path
+          d={`M${x + w * 0.222} ${topY - h * 0.004} l ${w * 0.012} ${h * 0.004} l 0 ${h * 0.026} l ${-w * 0.012} ${-h * 0.006} Z`}
+          fill={env.pop}
+          stroke="none"
+        />
+
+        {/* Pen, resting across the corner. */}
+        <g stroke={env.line} strokeWidth={STROKE * 0.4}>
+          <line
+            x1={x + w * 0.3}
+            y1={topY + h * 0.016}
+            x2={x + w * 0.375}
+            y2={topY - h * 0.008}
+            stroke={env.metal}
+            strokeWidth={STROKE * 0.9}
+            strokeLinecap="round"
+          />
+          <circle cx={x + w * 0.3} cy={topY + h * 0.016} r={w * 0.006} fill={env.line} stroke="none" />
+        </g>
       </g>
 
       {/* Lamp. The fixture and a lit shade, so the object reads as switched

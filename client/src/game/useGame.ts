@@ -15,6 +15,7 @@ import { resolveChart, type ChartInput } from "../domain/chart";
 import { absenceSince, isNightAt, type Absence } from "../domain/daylight";
 import { executeAction, transitionSleepState, type ExecuteResult } from "../domain/execute";
 import { deriveNeatness } from "../domain/neatness";
+import { applySelfCheck, needsSelfCheck, type SelfCheck } from "../domain/selfcheck";
 import { applyElapsedTime, createInitialState, hasVisibleChange, localDate } from "../domain/state";
 import type { DailyBundle, GameState, Player } from "../domain/types";
 import { createIndexedDbRepository } from "../persistence/indexeddb";
@@ -70,6 +71,8 @@ export interface Game {
   hangArt: (room: Room, file: File) => Promise<string | null>;
   /** Take it down again and go back to the environment's own piece. */
   clearArt: (room: Room) => void;
+  /** Today's own read on how you are. */
+  recordSelfCheck: (check: SelfCheck) => void;
   setRoom: (room: Room) => void;
   start: (player: NewPlayer) => Promise<void>;
   perform: (actionId: string) => Promise<void>;
@@ -435,6 +438,20 @@ export function useGame(): Game {
     [persist],
   );
 
+  const recordSelfCheck = useCallback(
+    (check: SelfCheck) => {
+      setRecord((current) => {
+        if (!current) return current;
+        const today = localDate(Date.now(), current.timeZone);
+        if (!needsSelfCheck(current.state, today)) return current;
+        const updated = { ...current, state: applySelfCheck(current.state, check, today) };
+        persist(updated);
+        return updated;
+      });
+    },
+    [persist],
+  );
+
   return {
     status,
     record,
@@ -448,6 +465,7 @@ export function useGame(): Game {
     noteOccurrence,
     hangArt,
     clearArt,
+    recordSelfCheck,
     setRoom,
     start,
     perform,

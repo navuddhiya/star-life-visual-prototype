@@ -75,6 +75,13 @@ export interface GameState {
   lastEnergyAt: number;
   /** Epoch ms of the last completed action; drives the mood time penalty. */
   lastInteractionAt: number;
+  /**
+   * Local date of the last self-check, so it is asked once a day.
+   *
+   * A date rather than a timestamp: the question is "have you answered today",
+   * and a timestamp would ask again at whatever hour the last one landed.
+   */
+  lastSelfCheckOn?: string;
 }
 
 // --- Bundles ----------------------------------------------------------------

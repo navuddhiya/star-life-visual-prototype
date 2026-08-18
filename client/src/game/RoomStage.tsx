@@ -25,8 +25,8 @@ import type { Bearing } from "../domain/bearing";
 import type { NeatnessBand } from "../domain/neatness";
 import { Character } from "../scene/character";
 import { Clutter } from "../scene/clutter";
-import { WallArt } from "../scene/wallart";
-import { FURNITURE } from "../scene/furniture";
+import { artFrame, WallArt } from "../scene/wallart";
+import { DESK_JOURNAL, FURNITURE } from "../scene/furniture";
 import {
   DESIGN_HEIGHT,
   DESIGN_WIDTH,
@@ -136,6 +136,39 @@ function centre(rect: Rect) {
   };
 }
 
+/**
+ * A transparent tap target over something drawn in the scene.
+ *
+ * The scene SVG does not take pointer events, so anything in it that is meant
+ * to be tappable needs a real element over it. Guessing at pass-through was
+ * how the picture and the journal both ended up opening the file picker.
+ */
+function SceneTarget({
+  rect,
+  label,
+  onClick,
+}: {
+  rect: Rect;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="sl-scene-target"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      style={{
+        left: `${(rect.x / DESIGN_WIDTH) * 100}%`,
+        top: `${(rect.y / DESIGN_HEIGHT) * 100}%`,
+        width: `${(rect.width / DESIGN_WIDTH) * 100}%`,
+        height: `${(rect.height / DESIGN_HEIGHT) * 100}%`,
+      }}
+    />
+  );
+}
+
 export interface RoomStageProps {
   room: Room;
   env: EnvironmentTokens;
@@ -150,6 +183,10 @@ export interface RoomStageProps {
   neatness: NeatnessBand;
   /** A picture the player hung here, if they have. */
   wallArt?: string;
+  /** Tapping the picture on the wall. */
+  onPickArt: () => void;
+  /** Tapping the journal on the desk. */
+  onOpenJournal: () => void;
   openStation: string | null;
   onSelectStation: (stationId: string) => void;
 }
@@ -164,6 +201,8 @@ export function RoomStage({
   care,
   neatness,
   wallArt,
+  onPickArt,
+  onOpenJournal,
   openStation,
   onSelectStation,
 }: RoomStageProps) {
@@ -183,6 +222,23 @@ export function RoomStage({
   const room3d = roomPaths();
   const back = frameAt(0);
   const front = frameAt(1);
+
+  const artBox = artFrame(room);
+
+  // The journal lies on the desk, so its target is derived from the desk's own
+  // projected box rather than from a second set of coordinates.
+  const desk = scenery.find((piece) => piece.label === "Desk and Desk chair");
+  const journalBox = desk
+    ? (() => {
+        const box = project(desk.rect, depthOf(desk.label));
+        return {
+          x: box.x + box.width * DESK_JOURNAL.fx,
+          y: box.y + box.height * DESK_JOURNAL.fy,
+          width: box.width * DESK_JOURNAL.fw,
+          height: box.height * DESK_JOURNAL.fh,
+        };
+      })()
+    : null;
 
   // She walks to whatever you open, and stands in the middle of the room when
   // nothing is open. Kept inside the walls at her own depth, so she never steps
@@ -379,6 +435,10 @@ export function RoomStage({
       <div className="sl-light sl-scene-layer" style={{ background: isNight ? env.nightLight : env.dayLight }} />
 
       <div className="sl-mood-layer sl-scene-layer" style={{ background: moodTint }} />
+
+      {/* Things in the room that are their own way in. */}
+      {artBox && <SceneTarget rect={artBox} label="Change the picture" onClick={onPickArt} />}
+      {journalBox && <SceneTarget rect={journalBox} label="Open your journal" onClick={onOpenJournal} />}
 
       {[...byStation.entries()].map(([station, entry]) => {
         const flat = stations[station];
