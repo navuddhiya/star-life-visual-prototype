@@ -1,42 +1,22 @@
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+/**
+ * The app is one screen.
+ *
+ * It arrived on a template: a router with two routes, a toast host nothing
+ * ever called, a tooltip provider the game does not use, and a light theme it
+ * overrides on the first line of its own stylesheet. All of that pulled a
+ * component library and a router into the bundle to serve a 404 page that
+ * cannot be reached, because there is nowhere else to go.
+ *
+ * There is a room, and an error boundary in case the room fails.
+ */
+
 import ErrorBoundary from "./components/ErrorBoundary";
-import { ThemeProvider } from "./contexts/ThemeContext";
-import Home from "./pages/Home";
+import { GameShell } from "./game/GameShell";
 
-
-function Router() {
-  return (
-    <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
-      <Route component={NotFound} />
-    </Switch>
-  );
-}
-
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
-
-function App() {
+export default function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
-      </ThemeProvider>
+      <GameShell />
     </ErrorBoundary>
   );
 }
-
-export default App;

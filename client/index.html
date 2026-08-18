@@ -5,22 +5,34 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <title>Star Life — Visual Layout Prototype</title>    
-    <!-- THIS IS THE START OF A COMMENT BLOCK, BLOCK TO BE DELETED: Google Fonts here, example:
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    THIS IS THE END OF A COMMENT BLOCK, BLOCK TO BE DELETED -->
+      content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover" />
+
+    <title>Star Life</title>
+    <meta
+      name="description"
+      content="Your chart, turned into a few small things to do each day." />
+
+    <!-- Matches the chrome, so the status bar does not sit in a strip of white
+         above a dark room. -->
+    <meta name="theme-color" content="#2a2c26" />
+
+    <!-- iOS ignores the manifest's icons and its display mode, and wants to be
+         told both here. -->
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Star Life" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+
+    <!-- The template shipped an analytics beacon here. Onboarding tells the
+         player nothing leaves this device, and ADR-0001 commits Phase 1 to
+         having no server at all, so a script phoning home on every load was
+         contradicting both. -->
   </head>
 
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script
-      defer
-      src="%VITE_ANALYTICS_ENDPOINT%/umami"
-      data-website-id="%VITE_ANALYTICS_WEBSITE_ID%"></script>
   </body>
 
 </html>
