@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { bearing } from "../domain/bearing";
 import { ENVIRONMENTS } from "../scene/environments";
 import { ActionBubble, MoodRail, ResourceRail, RoomNavigator } from "./parts";
-import { RoomStage, stationAnchor, stationLabel } from "./RoomStage";
+import { PANEL_VARS, RoomStage, stationAnchor, stationLabel } from "./RoomStage";
 import { Onboarding } from "./Onboarding";
 import { SettingsPanel } from "./SettingsPanel";
 import { ROOM_LABEL, useGame } from "./useGame";
@@ -101,7 +101,7 @@ export function GameShell() {
         <span>The rooms are wider than they are tall.</span>
       </div>
 
-      <div className="sl-stage">
+      <div className="sl-stage" style={PANEL_VARS}>
         <RoomStage
           room={room}
           env={env}

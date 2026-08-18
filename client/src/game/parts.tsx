@@ -263,7 +263,7 @@ export function ActionBubble({
   anchor,
   onPerform,
   onClose,
-}: ActionCardProps & { anchor: { side: "left" | "right" } }) {
+}: ActionCardProps & { anchor: { side: "left" | "right"; panelY: number } }) {
   const bubble = useRef<HTMLDivElement>(null);
   const key = items.map((i) => i.action.id).join();
 
@@ -284,6 +284,7 @@ export function ActionBubble({
       data-side={anchor.side}
       ref={bubble}
       tabIndex={-1}
+      style={{ ["--panel-y" as string]: `${anchor.panelY}%` }}
       aria-label={`${stationName}, ${items.length} action${items.length === 1 ? "" : "s"}`}
     >
       <div className="sl-bubble-head">

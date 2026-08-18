@@ -63,6 +63,22 @@ function tiltOf(label: string): string {
 const BOARDS = [0.12, 0.25, 0.38, 0.5, 0.62, 0.75, 0.88];
 
 /**
+ * The action panel, as a percentage of the stage.
+ *
+ * Stated here and handed to CSS rather than written in both, because the
+ * leader line has to start exactly at the panel's inner edge. Two copies of a
+ * number that must agree is how the hob ended up floating above the worktop.
+ */
+export const PANEL_WIDTH = 33;
+export const PANEL_GAP = 1.6;
+
+/** For the stage element, so the stylesheet and the leader use one source. */
+export const PANEL_VARS = {
+  "--panel-w": `${PANEL_WIDTH}%`,
+  "--panel-gap": `${PANEL_GAP}%`,
+} as React.CSSProperties;
+
+/**
  * Where you stand, and how big you are.
  *
  * Far enough forward to be in front of the furniture and read as being in the
@@ -170,6 +186,23 @@ export function RoomStage({
   const standX = Math.min(here.x1 - tall * 0.2, Math.max(here.x0 + tall * 0.2, wantX));
   const { walking, facing } = useWalk(standX, room);
 
+  // The leader's geometry, in design coordinates so it can be drawn inside the
+  // scene. The panel edge comes from the same constants the stylesheet is
+  // given, so the line begins exactly where the panel ends.
+  const open = openStation ? stationAnchor(room, openStation) : null;
+  const leader = open && {
+    edge:
+      ((open.side === "left" ? PANEL_GAP + PANEL_WIDTH : 100 - PANEL_GAP - PANEL_WIDTH) / 100) *
+      DESIGN_WIDTH,
+    elbow:
+      ((open.side === "left" ? PANEL_GAP + PANEL_WIDTH + 2.4 : 100 - PANEL_GAP - PANEL_WIDTH - 2.4) /
+        100) *
+      DESIGN_WIDTH,
+    panelY: (open.panelY / 100) * DESIGN_HEIGHT,
+    x: (open.x / 100) * DESIGN_WIDTH,
+    y: (open.y / 100) * DESIGN_HEIGHT,
+  };
+
   // One hotspot per station, never a stack. Several actions can share a station
   // — the Bedroom puts most of them on the bed — so the hotspot carries a count
   // and the bubble lists them all.
@@ -256,6 +289,25 @@ export function RoomStage({
             </g>
           );
         })}
+
+        {/* The leader, from the action panel back to the hotspot it belongs to.
+            Docking the panel to the edge cost it its tail, and with it the only
+            thing saying which object these actions came from.
+
+            Drawn here, before the character, so it passes behind her — a line
+            across the room is acceptable, a line across her face is not. */}
+        {leader && (
+          <g stroke={env.line} fill="none" opacity="0.9">
+            <path
+              d={`M${leader.edge} ${leader.panelY} H${leader.elbow} L${leader.x} ${leader.y}`}
+              stroke="var(--ochre)"
+              strokeWidth={3}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            <circle cx={leader.x} cy={leader.y} r={7} fill="var(--ochre)" stroke="none" />
+          </g>
+        )}
 
         {/* Last, because she stands in front of the furniture. */}
         <Character
@@ -362,11 +414,29 @@ export function stationsIn(room: Room): string[] {
  * The side is the one the station is *not* on. She walks to whatever you open,
  * so the station's half of the room is the half she will be standing in.
  */
-export function stationAnchor(room: Room, station: string): { side: "left" | "right" } | null {
+export interface StationAnchor {
+  side: "left" | "right";
+  /** Hotspot centre, in stage percentages. */
+  x: number;
+  y: number;
+  /**
+   * Where the panel's own centre sits.
+   *
+   * It follows the hotspot's height rather than staying at 50%, so the leader
+   * between them runs nearly level. A panel fixed to the middle meant the line
+   * to a window or a wardrobe crossed the whole room on a diagonal.
+   */
+  panelY: number;
+}
+
+export function stationAnchor(room: Room, station: string): StationAnchor | null {
   const flat = layout[room]?.stations?.[station];
   if (!flat) return null;
   const rect = project(flat, depthOf(layout[room]?.stationLabels?.[station]));
-  return { side: rect.x + rect.width / 2 > DESIGN_WIDTH / 2 ? "left" : "right" };
+  const x = ((rect.x + rect.width / 2) / DESIGN_WIDTH) * 100;
+  const y = ((rect.y + rect.height / 2) / DESIGN_HEIGHT) * 100;
+  // Clear of the top capsules and the bottom dock whatever the hotspot's height.
+  return { side: x > 50 ? "left" : "right", x, y, panelY: Math.min(68, Math.max(34, y)) };
 }
 
 /** Human-readable station name, for the bubble header. */

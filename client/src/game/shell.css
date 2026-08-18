@@ -41,8 +41,13 @@
   --accent: var(--ochre);
   --accent-edge: var(--ochre);
 
-  /* Depth is a shape, not a shade: a solid offset lip, never a blur. */
-  --lip: 4px;
+  /* Depth is a shape, not a shade: a solid offset lip, never a blur.
+     The lip has to be *darker* than the surface it sits under. It was
+     `--chrome-line`, which is lighter than `--chrome-bg`, so every control had
+     a highlight beneath it instead of a shadow — which is most of why the
+     chrome read as a web page rather than as something to press. */
+  --lip: 5px;
+  --lip-shade: rgba(0, 0, 0, 0.36);
 
   /* One rounded family, differentiated by weight. No serifs, never above 600. */
   --font-display: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN",
@@ -50,8 +55,15 @@
   --font-body: var(--font-display);
 
   --rail-height: 58px;
-  --radius: 16px;
-  --radius-sm: 12px;
+  --radius: 18px;
+  --radius-sm: 13px;
+
+  /* The action panel's share of the stage is set on `.sl-stage` from
+     RoomStage.tsx, which also draws the leader line back to the hotspot and
+     therefore has to know where this panel's inner edge falls. These are the
+     fallbacks if that ever fails to arrive. */
+  --panel-w: 33%;
+  --panel-gap: 1.6%;
 }
 
 .sl-root {
@@ -161,50 +173,56 @@
 
 /* ---------- Floating chrome ---------- */
 
-/* Compact islands over a full-bleed scene, as in the reference. */
+/* Compact islands over a full-bleed scene, as in the reference.
+   The lip is solid and sits under the whole capsule, so the chrome reads as
+   pieces resting on the room rather than as panels drawn onto it. */
 .sl-capsule {
   position: absolute;
-  top: 10px;
+  top: 11px;
   display: flex;
   align-items: center;
   gap: 10px;
   background: var(--chrome-bg);
   border-radius: 999px;
-  box-shadow: 0 var(--lip) 0 var(--chrome-line);
-  padding: 6px 12px 6px 6px;
+  box-shadow: 0 var(--lip) 0 rgba(0, 0, 0, 0.34);
+  padding: 7px 14px 7px 7px;
   z-index: 20;
 }
 
-.sl-capsule-left { left: 10px; }
-.sl-capsule-right { right: 10px; padding: 5px 10px; gap: 12px; }
+.sl-capsule-left { left: 11px; }
+.sl-capsule-right { right: 11px; padding: 6px 12px; gap: 13px; }
 
+/* A socket, not a link. Every tappable thing in the chrome is a filled shape
+   with a lip under it that gives way when pressed. */
 .sl-mark {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   flex: none;
   display: grid;
   place-items: center;
   border: 0;
   border-radius: 999px;
   background: var(--chrome-raised);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
   color: var(--ochre);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1;
   cursor: pointer;
+  transition: transform 70ms ease-out, box-shadow 70ms ease-out;
 }
 
-.sl-mark:active { transform: translateY(1px); }
+.sl-mark:active { transform: translateY(2px); box-shadow: none; }
 .sl-mark:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
 
-.sl-energy { display: flex; align-items: center; gap: 8px; }
+.sl-energy { display: flex; align-items: center; gap: 9px; }
 
 /* One segment per point of the cap. */
 .sl-blocks { display: flex; gap: 2px; }
 
 .sl-blocks span {
   width: 4px;
-  height: 14px;
-  border-radius: 1.5px;
+  height: 17px;
+  border-radius: 2px;
   background: var(--chrome-line);
 }
 
@@ -257,15 +275,16 @@
 .sl-room-card {
   background: var(--chrome-bg);
   border-radius: var(--radius);
-  box-shadow: 0 var(--lip) 0 var(--chrome-line);
-  padding: 8px 14px;
+  box-shadow: 0 var(--lip) 0 var(--lip-shade);
+  padding: 9px 15px;
 }
 
 .sl-room-name {
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.15;
 }
 
 .sl-room-count { font-size: 11px; color: var(--ink-faint); }
@@ -277,7 +296,7 @@
   margin: 0 auto;
   background: var(--chrome-bg);
   border-radius: 999px;
-  box-shadow: 0 var(--lip) 0 var(--chrome-line);
+  box-shadow: 0 var(--lip) 0 var(--lip-shade);
   padding: 7px 14px;
 }
 
@@ -314,20 +333,21 @@
 
 /* Round icon buttons, as in the reference's bottom dock. */
 .sl-utility {
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
   background: var(--chrome-bg);
   border: 0;
-  border-radius: 999px;
-  box-shadow: 0 var(--lip) 0 var(--chrome-line);
-  color: var(--ink-muted);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 var(--lip) 0 var(--lip-shade);
+  color: var(--ochre);
   font-size: 15px;
   cursor: pointer;
+  transition: transform 70ms ease-out, box-shadow 70ms ease-out;
 }
 
-.sl-utility:active { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--chrome-line); }
+.sl-utility:active { transform: translateY(var(--lip)); box-shadow: none; }
 .sl-utility:focus-visible { outline: 2px solid var(--ochre); outline-offset: 3px; }
 /* ---------- Room navigator ---------- */
 
@@ -335,24 +355,25 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   display: grid;
   place-items: center;
-  background: var(--chrome-raised);
-  color: var(--ink);
+  background: var(--chrome-bg);
+  color: var(--ochre);
   border: 0;
   border-radius: var(--radius-sm);
-  box-shadow: 0 var(--lip) 0 var(--chrome-line);
+  box-shadow: 0 var(--lip) 0 var(--lip-shade);
   cursor: pointer;
   font-size: 20px;
   line-height: 1;
+  transition: transform 70ms ease-out, box-shadow 70ms ease-out;
 }
 
 /* Pressing moves the control down onto its lip — the signature interaction. */
 .sl-nav:not([disabled]):active {
   transform: translateY(calc(-50% + var(--lip)));
-  box-shadow: 0 0 0 var(--chrome-line);
+  box-shadow: none;
 }
 
 .sl-nav[disabled] { opacity: 0.28; cursor: default; box-shadow: none; }
@@ -369,27 +390,35 @@
    the panel lands on the half of the room she is not in. */
 .sl-bubble {
   position: absolute;
-  top: 50%;
+  /* Follows the hotspot's height, so the leader between them runs level. */
+  top: var(--panel-y, 50%);
   transform: translateY(-50%);
-  width: min(322px, 40vw);
-  max-height: calc(100% - 150px);
+  /* A share of the stage, not a pixel width. Everything else in the scene is
+     stage-relative, and the leader line that reaches back to the hotspot has
+     to start at this panel's edge — one coordinate space, or the line misses. */
+  width: var(--panel-w);
+  max-height: calc(100% - 148px);
   overflow-y: auto;
   background: var(--chrome-raised);
   border-radius: var(--radius);
-  box-shadow: 0 var(--lip) 0 var(--chrome-line);
-  padding: 10px 12px 12px;
+  box-shadow: 0 var(--lip) 0 rgba(0, 0, 0, 0.34);
+  padding: 11px 12px 13px;
   z-index: 30;
 }
 
 .sl-bubble[data-side="left"] {
-  left: 12px;
+  left: var(--panel-gap);
   animation: sl-bubble-in-left 200ms ease-out;
 }
 
 .sl-bubble[data-side="right"] {
-  right: 12px;
+  right: var(--panel-gap);
   animation: sl-bubble-in-right 200ms ease-out;
 }
+
+/* The leader line back to the hotspot is drawn inside the scene rather than
+   over it — see RoomStage — so that it passes behind the character. A line
+   across the room is acceptable; a line across her face is not. */
 
 /* In from its own edge, so the panel reads as having come from that side. */
 @keyframes sl-bubble-in-left {
@@ -422,41 +451,80 @@
 
 .sl-actions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 
-.sl-action[data-done="true"] { opacity: 0.5; }
+/* Each action is a tile, not a row in a list.
+   A separator line between text rows is a document; a raised card with its own
+   edge is a thing you press. The reference game never shows a bare list. */
+.sl-action {
+  background: var(--chrome-bg);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 var(--lip) 0 rgba(0, 0, 0, 0.28);
+  padding: 9px 10px 10px;
+}
 
-.sl-action + .sl-action { border-top: 1px solid var(--chrome-line); padding-top: 8px; }
+.sl-action[data-done="true"] { opacity: 0.45; box-shadow: none; }
 
-.sl-action-line { display: flex; align-items: center; gap: 8px; }
+.sl-action-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "title title" "cost do";
+  align-items: center;
+  gap: 9px 8px;
+}
 
-.sl-action-title { font-size: 15px; font-weight: 500; line-height: 1.25; flex: 1; }
+/* The title gets the full width and a line to itself. Squeezed between a
+   question mark, a cost and a button it wrapped to two words a line. */
+.sl-action-title {
+  grid-area: title;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.sl-why {
+  grid-area: cost;
+  justify-self: start;
+}
 
 .sl-why-mark {
-  flex: none;
-  width: 21px;
-  height: 21px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
   border-radius: 999px;
   border: 0;
-  background: var(--chrome-bg);
+  background: var(--chrome-raised);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
   color: var(--ochre);
   font-family: var(--font-display);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
 }
 
+.sl-why-mark:active { transform: translateY(2px); box-shadow: none; }
 .sl-why-mark:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+.sl-action[data-why="true"] .sl-why-mark { background: var(--ochre); color: var(--chrome-bg); }
 
-/* Energy reads as lightning, as it did in the reference. */
+/* Energy reads as lightning, as it did in the reference — but as a badge you
+   can see at a glance rather than as text beside a title. */
 .sl-bolt {
+  grid-area: cost;
+  justify-self: start;
+  margin-left: 38px;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
+  padding: 5px 9px 5px 7px;
+  border-radius: 999px;
+  background: var(--chrome-raised);
   color: var(--ochre);
   font-family: var(--font-display);
   font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 /* The reading, on hover or tap. Absolutely positioned so showing it never
@@ -494,21 +562,31 @@
 
 .sl-why-text { display: block; font-size: 13px; line-height: 1.45; color: var(--ink-muted); }
 
+/* The one thing on screen you are meant to press. It should look pressable
+   from across the room and give way under the thumb. */
 .sl-do {
-  flex: none;
+  grid-area: do;
+  min-height: 38px;
+  min-width: 84px;
   background: var(--ochre);
   color: #38332c;
   border: 0;
-  border-radius: var(--radius-sm);
-  box-shadow: 0 3px 0 #a97f37;
-  padding: 6px 13px;
+  border-radius: 999px;
+  box-shadow: 0 var(--lip) 0 #a2782f;
+  padding: 0 18px;
   font-family: var(--font-display);
   font-size: 13px;
   font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   cursor: pointer;
+  transition: transform 70ms ease-out, box-shadow 70ms ease-out;
 }
 
-.sl-do:not([disabled]):active { transform: translateY(3px); box-shadow: 0 0 0 #a97f37; }
+.sl-do:not([disabled]):active {
+  transform: translateY(var(--lip));
+  box-shadow: 0 0 0 #a2782f;
+}
 
 .sl-do[disabled] {
   background: var(--chrome-line);
@@ -519,20 +597,27 @@
 
 .sl-do:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-.sl-refusal { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-muted); }
+.sl-refusal { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-muted); }
 
 .sl-bubble-close {
   position: absolute;
-  top: 7px;
-  right: 9px;
-  background: none;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: var(--chrome-bg);
   border: 0;
-  color: var(--ink-faint);
-  font-size: 14px;
+  border-radius: 999px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+  color: var(--ink-muted);
+  font-size: 13px;
   line-height: 1;
   cursor: pointer;
 }
 
+.sl-bubble-close:active { transform: translateY(2px); box-shadow: none; }
 .sl-bubble-close:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
 /* ---------- Onboarding ---------- */
 
@@ -796,7 +881,7 @@
   color: var(--ink);
   border: 0;
   border-radius: var(--radius-sm);
-  box-shadow: 0 var(--lip) 0 var(--chrome-line);
+  box-shadow: 0 var(--lip) 0 var(--lip-shade);
   padding: 10px 16px;
   font-family: var(--font-display);
   font-size: 14px;
@@ -806,7 +891,7 @@
 
 .sl-panel-button:active {
   transform: translateY(var(--lip));
-  box-shadow: 0 0 0 var(--chrome-line);
+  box-shadow: none;
 }
 
 .sl-panel-button:focus-visible { outline: 3px solid var(--ochre); outline-offset: 3px; }
