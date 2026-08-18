@@ -352,28 +352,21 @@ export function stationsIn(room: Room): string[] {
 }
 
 /**
- * Where the bubble goes: on the hotspot, not on the furniture.
+ * Which side of the stage the action panel docks to.
  *
- * It used to anchor to the top edge of the station's rectangle while the
- * hotspot sat at the centre — on the fridge, which is 785 design pixels tall,
- * that put the bubble a third of a screen away from the thing it belonged to.
+ * It used to hang directly off its hotspot, which put it over the middle of
+ * the screen — exactly where the character stands, so opening anything hid
+ * her completely. The reference game keeps the character clear and puts the
+ * panel at the edge, so this does too.
  *
- * `below` flips it under the hotspot when there is no room above, so a bubble
- * on the window or the cupboard is never clipped by the top of the stage.
+ * The side is the one the station is *not* on. She walks to whatever you open,
+ * so the station's half of the room is the half she will be standing in.
  */
-export function stationAnchor(
-  room: Room,
-  station: string,
-): { left: string; top: string; below: boolean } | null {
+export function stationAnchor(room: Room, station: string): { side: "left" | "right" } | null {
   const flat = layout[room]?.stations?.[station];
   if (!flat) return null;
   const rect = project(flat, depthOf(layout[room]?.stationLabels?.[station]));
-  const centreY = ((rect.y + rect.height / 2) / DESIGN_HEIGHT) * 100;
-  return {
-    left: `${((rect.x + rect.width / 2) / DESIGN_WIDTH) * 100}%`,
-    top: `${centreY}%`,
-    below: centreY < 34,
-  };
+  return { side: rect.x + rect.width / 2 > DESIGN_WIDTH / 2 ? "left" : "right" };
 }
 
 /** Human-readable station name, for the bubble header. */

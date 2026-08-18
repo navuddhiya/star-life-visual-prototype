@@ -9,7 +9,7 @@
  */
 
 import { Brain, ChevronLeft, ChevronRight, Dumbbell, Heart, Zap } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { BundleItem, DailyBundle } from "../domain/types";
 import { ENERGY_CAP, ENERGY_REGEN_INTERVAL_MS, type GameState } from "../domain/types";
@@ -263,11 +263,9 @@ export function ActionBubble({
   anchor,
   onPerform,
   onClose,
-}: ActionCardProps & { anchor: { left: string; top: string; below: boolean } }) {
+}: ActionCardProps & { anchor: { side: "left" | "right" } }) {
   const bubble = useRef<HTMLDivElement>(null);
   const key = items.map((i) => i.action.id).join();
-  const [shift, setShift] = useState(0);
-  const [flip, setFlip] = useState(false);
 
   useEffect(() => {
     bubble.current?.focus();
@@ -278,51 +276,14 @@ export function ActionBubble({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose, key]);
 
-  /**
-   * Keep the bubble inside the stage.
-   *
-   * It is centred on its hotspot, so one on the window at the far left or the
-   * wardrobe at the far right hung off the edge and part of it could not be
-   * read. Measured after layout rather than guessed, because the width depends
-   * on the longest action title and the height on how many actions the station
-   * holds. The tail shifts back by the same amount so it still points at the
-   * hotspot it belongs to.
-   */
-  useLayoutEffect(() => {
-    const node = bubble.current;
-    const stage = node?.closest(".sl-stage");
-    if (!node || !stage) return;
-
-    setShift(0);
-    setFlip(false);
-
-    // Measure with no correction applied, then work out what it needs.
-    requestAnimationFrame(() => {
-      const box = node.getBoundingClientRect();
-      const bounds = stage.getBoundingClientRect();
-      const margin = 10;
-
-      let dx = 0;
-      if (box.left < bounds.left + margin) dx = bounds.left + margin - box.left;
-      else if (box.right > bounds.right - margin) dx = bounds.right - margin - box.right;
-
-      // A tall bubble above a mid-height hotspot can still clear the top; if it
-      // cannot, put it underneath instead.
-      const overflowsTop = box.top < bounds.top + margin;
-      setShift(dx);
-      setFlip(overflowsTop && !anchor.below);
-    });
-  }, [key, anchor.left, anchor.top, anchor.below]);
-
   const remaining = items.filter((i) => i.completedAt === null).length;
 
   return (
     <div
       className="sl-bubble"
-      data-below={anchor.below || flip}
+      data-side={anchor.side}
       ref={bubble}
       tabIndex={-1}
-      style={{ left: anchor.left, top: anchor.top, ["--shift" as string]: `${shift}px` }}
       aria-label={`${stationName}, ${items.length} action${items.length === 1 ? "" : "s"}`}
     >
       <div className="sl-bubble-head">

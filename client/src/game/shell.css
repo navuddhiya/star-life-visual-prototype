@@ -362,39 +362,44 @@
 
 /* ---------- Action bubble ---------- */
 
-/* Attached to the object it happens at, the way the reference game did it. */
+/* Docked to the edge, the way the reference game does it.
+   It used to hang off its own hotspot, which put it over the middle of the
+   stage — exactly where the character stands, so opening anything hid her.
+   The side is chosen away from the station, and she walks to the station, so
+   the panel lands on the half of the room she is not in. */
 .sl-bubble {
   position: absolute;
-  /* The anchor is the hotspot centre, so clear its radius plus the tail.
-     `--shift` is set from JS when the bubble would hang off the edge of the
-     stage; it is zero for every bubble that already fits. */
-  transform: translate(calc(-50% + var(--shift, 0px)), calc(-100% - 36px));
-  width: max-content;
-  max-width: min(330px, 66vw);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(322px, 40vw);
+  max-height: calc(100% - 150px);
+  overflow-y: auto;
   background: var(--chrome-raised);
   border-radius: var(--radius);
   box-shadow: 0 var(--lip) 0 var(--chrome-line);
   padding: 10px 12px 12px;
   z-index: 30;
-  animation: sl-bubble-in 190ms ease-out;
 }
 
-/* The tail. A solid triangle, no blur, pointing down at the station. */
-.sl-bubble::after {
-  content: "";
-  position: absolute;
-  /* Cancel the shift, so a nudged bubble still points at its own hotspot. */
-  left: calc(50% - var(--shift, 0px));
-  bottom: calc(-8px - var(--lip));
-  transform: translateX(-50%);
-  border-left: 9px solid transparent;
-  border-right: 9px solid transparent;
-  border-top: 9px solid var(--chrome-line);
+.sl-bubble[data-side="left"] {
+  left: 12px;
+  animation: sl-bubble-in-left 200ms ease-out;
 }
 
-@keyframes sl-bubble-in {
-  from { transform: translate(calc(-50% + var(--shift, 0px)), calc(-100% - 4px)); opacity: 0; }
-  to { transform: translate(calc(-50% + var(--shift, 0px)), calc(-100% - 36px)); opacity: 1; }
+.sl-bubble[data-side="right"] {
+  right: 12px;
+  animation: sl-bubble-in-right 200ms ease-out;
+}
+
+/* In from its own edge, so the panel reads as having come from that side. */
+@keyframes sl-bubble-in-left {
+  from { transform: translate(-16px, -50%); opacity: 0; }
+  to { transform: translate(0, -50%); opacity: 1; }
+}
+
+@keyframes sl-bubble-in-right {
+  from { transform: translate(16px, -50%); opacity: 0; }
+  to { transform: translate(0, -50%); opacity: 1; }
 }
 
 .sl-bubble-head {
@@ -839,25 +844,19 @@
   line-height: 1;
 }
 
-.sl-hotspot[data-open="true"] { animation: none; box-shadow: 0 0 0 3px var(--ink); }
-/* ---------- Bubble placement ---------- */
-
-/* No room above the hotspot: hang the bubble underneath and flip its tail. */
-.sl-bubble[data-below="true"] {
-  transform: translate(calc(-50% + var(--shift, 0px)), 36px);
-  animation-name: sl-bubble-in-below;
+/* The lit hotspot is now the only thing tying the docked panel to the object
+   it belongs to, since a panel at the edge has no tail to point with. It has
+   to be unmistakable. */
+.sl-hotspot[data-open="true"] {
+  animation: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--ink);
 }
 
-.sl-bubble[data-below="true"]::after {
-  bottom: auto;
-  top: calc(-8px - var(--lip));
-  border-top: 0;
-  border-bottom: 9px solid var(--chrome-raised);
-}
-
-@keyframes sl-bubble-in-below {
-  from { transform: translate(calc(-50% + var(--shift, 0px)), 26px); opacity: 0; }
-  to { transform: translate(calc(-50% + var(--shift, 0px)), 36px); opacity: 1; }
+.sl-hotspot[data-open="true"]::before {
+  background: var(--ink);
+  width: 46%;
+  height: 46%;
 }
 
 /* ---------- Why tooltip visibility ---------- */
@@ -867,11 +866,6 @@
 
 
 
-/* A long reading must not push the bubble off the top of the stage. */
-.sl-bubble {
-  max-height: 64vh;
-  overflow-y: auto;
-}
 
 /* ---------- Scene surfaces and ambient motion ---------- */
 
