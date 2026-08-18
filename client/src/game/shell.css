@@ -364,6 +364,13 @@
 /* The clock is the default; an override should look like one. */
 .sl-utility[data-override="true"] { color: var(--ink-faint); }
 
+/* One of the utility controls is a file picker wearing a label, since a file
+   input cannot be styled. It has to sit and press like the buttons beside it. */
+label.sl-utility { cursor: pointer; }
+label.sl-utility input[type="file"] { display: none; }
+label.sl-utility:active { transform: translateY(var(--lip)); box-shadow: none; }
+label.sl-utility:focus-within { outline: 2px solid var(--ochre); outline-offset: 3px; }
+
 /* ---------- Journal ---------- */
 
 /* A sheet rather than a bubble: this is reading and writing, not tapping, and

@@ -25,6 +25,7 @@ import type { Bearing } from "../domain/bearing";
 import type { NeatnessBand } from "../domain/neatness";
 import { Character } from "../scene/character";
 import { Clutter } from "../scene/clutter";
+import { WallArt } from "../scene/wallart";
 import { FURNITURE } from "../scene/furniture";
 import {
   DESIGN_HEIGHT,
@@ -147,6 +148,8 @@ export interface RoomStageProps {
   care: { mind: number; body: number; soul: number; key: number } | null;
   /** How the Bedroom is kept, from the chart. Ignored in the other rooms. */
   neatness: NeatnessBand;
+  /** A picture the player hung here, if they have. */
+  wallArt?: string;
   openStation: string | null;
   onSelectStation: (stationId: string) => void;
 }
@@ -160,6 +163,7 @@ export function RoomStage({
   bearing,
   care,
   neatness,
+  wallArt,
   openStation,
   onSelectStation,
 }: RoomStageProps) {
@@ -277,6 +281,9 @@ export function RoomStage({
           opacity="0.35"
           strokeLinejoin="round"
         />
+
+        {/* On the wall, so before anything standing in front of it. */}
+        <WallArt room={room} env={env} custom={wallArt} />
 
         {pieces.map(({ label, rect, t }) => {
           const Piece = FURNITURE[label];

@@ -66,6 +66,10 @@ export interface Game {
   writeEntry: (transit: Transit, text: string) => void;
   /** Note what was happening the last time this transit ran. */
   noteOccurrence: (key: string, text: string) => void;
+  /** Hang a picture in a room. Resolves to an error message, or null. */
+  hangArt: (room: Room, file: File) => Promise<string | null>;
+  /** Take it down again and go back to the environment's own piece. */
+  clearArt: (room: Room) => void;
   setRoom: (room: Room) => void;
   start: (player: NewPlayer) => Promise<void>;
   perform: (actionId: string) => Promise<void>;
@@ -374,6 +378,63 @@ export function useGame(): Game {
     [persist],
   );
 
+  /**
+   * A picture goes into the record as a data URI.
+   *
+   * It rides along with export and import that way, which is the only backup a
+   * local-first app has — a picture held somewhere else would quietly not be
+   * in the file the player saved.
+   *
+   * Scaled down first. A phone photograph is several megabytes, three of them
+   * would make every save rewrite that much, and the frame it lands in is a
+   * few hundred pixels across.
+   */
+  const hangArt = useCallback(
+    async (target: Room, file: File): Promise<string | null> => {
+      if (!file.type.startsWith("image/")) return "That file is not an image.";
+
+      try {
+        const bitmap = await createImageBitmap(file);
+        const longest = Math.max(bitmap.width, bitmap.height);
+        const scale = Math.min(1, 720 / longest);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+
+        const context = canvas.getContext("2d");
+        if (!context) return "This browser will not let us resize the image.";
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close();
+
+        const dataUri = canvas.toDataURL("image/webp", 0.82);
+        setRecord((current) => {
+          if (!current) return current;
+          const updated = { ...current, wallArt: { ...(current.wallArt ?? {}), [target]: dataUri } };
+          persist(updated);
+          return updated;
+        });
+        return null;
+      } catch {
+        return "That image could not be read.";
+      }
+    },
+    [persist],
+  );
+
+  const clearArt = useCallback(
+    (target: Room) => {
+      setRecord((current) => {
+        if (!current) return current;
+        const wallArt = { ...(current.wallArt ?? {}) };
+        delete wallArt[target];
+        const updated = { ...current, wallArt };
+        persist(updated);
+        return updated;
+      });
+    },
+    [persist],
+  );
+
   return {
     status,
     record,
@@ -385,6 +446,8 @@ export function useGame(): Game {
     dismissAway: () => setAway(null),
     writeEntry,
     noteOccurrence,
+    hangArt,
+    clearArt,
     setRoom,
     start,
     perform,

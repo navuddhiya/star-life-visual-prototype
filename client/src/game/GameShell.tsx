@@ -5,7 +5,7 @@
  * State lives in `useGame`; this file only arranges it.
  */
 
-import { BookOpen, Moon, Sun } from "lucide-react";
+import { BookOpen, ImageOff, ImagePlus, Moon, Sun } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { bearing } from "../domain/bearing";
@@ -68,6 +68,7 @@ export function GameShell() {
   const [openStation, setOpenStation] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
+  const [artError, setArtError] = useState<string | null>(null);
   const care = useCareMoment(game.lastResult);
 
   /**
@@ -141,6 +142,7 @@ export function GameShell() {
           bearing={bearing(record.state, Date.now())}
           care={care}
           neatness={neatnessFor(record.chart).band}
+          wallArt={record.wallArt?.[room]}
           openStation={openStation}
           onSelectStation={(station) => {
             game.dismissResult();
@@ -163,6 +165,13 @@ export function GameShell() {
         {/* Back after a while. Said once, plainly, and gone the moment they do
             anything — the point is that the absence was noticed, not that it
             has to be answered for. */}
+        {artError && (
+          <button type="button" className="sl-return" onClick={() => setArtError(null)}>
+            <span className="sl-return-line">That picture would not hang</span>
+            <span className="sl-return-sub">{artError}</span>
+          </button>
+        )}
+
         {game.away && (
           <button type="button" className="sl-return" onClick={game.dismissAway}>
             <span className="sl-return-line">{describeAbsence(game.away)}</span>
@@ -196,6 +205,34 @@ export function GameShell() {
           >
             <BookOpen size={17} />
           </button>
+
+          {/* Hangs a picture in the room you are standing in. A label wrapping
+              a hidden input, because a styled file input is not a thing. */}
+          <label className="sl-utility" title={`Hang a picture in the ${ROOM_LABEL[room]}`}>
+            <ImagePlus size={17} />
+            <span className="sl-visually-hidden">Hang a picture in the {ROOM_LABEL[room]}</span>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={async (event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (!file) return;
+                setArtError(await game.hangArt(room, file));
+              }}
+            />
+          </label>
+
+          {record.wallArt?.[room] && (
+            <button
+              type="button"
+              className="sl-utility"
+              onClick={() => game.clearArt(room)}
+              aria-label="Take the picture down"
+            >
+              <ImageOff size={17} />
+            </button>
+          )}
 
           <button
             type="button"
