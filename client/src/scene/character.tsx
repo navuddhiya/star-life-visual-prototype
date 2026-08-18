@@ -18,7 +18,7 @@
 import type { Appearance } from "../domain/appearance";
 import type { Bearing } from "../domain/bearing";
 import type { EnvironmentTokens } from "./environments";
-import { hairAt, lift, outfitAt, shade, skinAt } from "./palette";
+import { eyeAt, hairAt, lift, outfitAt, shade, skinAt } from "./palette";
 import { Outfit, proportions } from "./outfit";
 
 /**
@@ -148,6 +148,7 @@ function Figure({
   const SKIN_SHADE = shade(SKIN);
   const HAIR = hairAt(look.hairColour);
   const HAIR_LIFT = lift(HAIR);
+  const EYE = eyeAt(look.eyeColour);
 
   // Build widens the body without moving where it stands: everything grows
   // about the centre line, so a solid figure and a slight one share a spine.
@@ -245,13 +246,35 @@ function Figure({
           fill={HAIR_LIFT}
         />
 
-        {/* Face. Two dots and a line is enough at this size; more detail reads
-            as noise once she is 380px tall on a 1080 stage. */}
+        {/* The eye was one solid dark shape, which is fine until it has a
+            colour — an iris with nothing inside it reads as a flat dot and the
+            colour never registers. Iris, then pupil at just over half its
+            width, then the highlight. Dark eyes still read as dark; the pupil
+            simply stops being visible, which is what dark eyes do. */}
         <g className="sl-char-eyes">
-          <ellipse cx={50 - eyeGap} cy={41} rx={eyeRx} ry={eyeRy} fill={LINE} stroke="none" />
-          <ellipse cx={50 + eyeGap} cy={41} rx={eyeRx} ry={eyeRy} fill={LINE} stroke="none" />
-          <circle cx={50 - eyeGap + 1.2} cy={39.3} r={1.25} fill="#F6F1E8" stroke="none" />
-          <circle cx={50 + eyeGap + 1.2} cy={39.3} r={1.25} fill="#F6F1E8" stroke="none" />
+          {[-1, 1].map((side) => (
+            <g key={side}>
+              <ellipse cx={50 + eyeGap * side} cy={41} rx={eyeRx} ry={eyeRy} fill={EYE} stroke="none" />
+              <ellipse
+                cx={50 + eyeGap * side}
+                cy={41}
+                rx={eyeRx * 0.56}
+                ry={eyeRy * 0.62}
+                fill={LINE}
+                stroke="none"
+              />
+              <ellipse
+                cx={50 + eyeGap * side}
+                cy={41}
+                rx={eyeRx}
+                ry={eyeRy}
+                fill="none"
+                stroke={LINE}
+                strokeWidth={INK * 0.5}
+              />
+              <circle cx={50 + eyeGap * side + 1.2} cy={39.3} r={1.25} fill="#F6F1E8" stroke="none" />
+            </g>
+          ))}
           {/* Lids, in skin rather than a shrunken eye — that is what tiredness
               looks like, and the gaze stays where it was. */}
           {lidHeight > 0.4 && (

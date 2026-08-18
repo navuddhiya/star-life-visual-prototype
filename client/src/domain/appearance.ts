@@ -75,6 +75,7 @@ export interface Appearance {
   /** Indices into the ladders in `scene/palette`. The player's own choice. */
   skinTone: number;
   hairColour: number;
+  eyeColour: number;
   /** Asked at the start, never derived. */
   presentation: Presentation;
   /** Which of the four, defaulting to whatever Venus suggests. */
@@ -86,7 +87,7 @@ export interface Appearance {
 /** The parts of `Appearance` the chart actually decides. */
 export type DerivedAppearance = Omit<
   Appearance,
-  "skinTone" | "hairColour" | "presentation" | "outfitMain" | "outfitAccent"
+  "skinTone" | "hairColour" | "eyeColour" | "presentation" | "outfitMain" | "outfitAccent"
 >;
 
 /** Traditional rulerships. No modern rulers: Uranus, Neptune and Pluto sit out. */
@@ -235,6 +236,7 @@ export function rulerSignOf(chart: ChartInput): ZodiacSign | null {
 export const DEFAULT_CHOICES = {
   skinTone: 3,
   hairColour: 0,
+  eyeColour: 0,
   presentation: "feminine" as Presentation,
   outfitMain: 2,
   outfitAccent: 5,

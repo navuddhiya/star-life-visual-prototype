@@ -22,7 +22,7 @@ import {
 import type { ZodiacSign } from "../content/types";
 import { CharacterPreview } from "../scene/character";
 import type { EnvironmentTokens } from "../scene/environments";
-import { HAIR_COLOURS, OUTFIT_COLOURS, SKIN_TONES } from "../scene/palette";
+import { EYE_COLOURS, HAIR_COLOURS, OUTFIT_COLOURS, SKIN_TONES } from "../scene/palette";
 
 const SLIDERS: Array<{ key: keyof Appearance; label: string; low: string; high: string }> = [
   { key: "height", label: "Stature", low: "Short", high: "Tall" },
@@ -242,6 +242,22 @@ export function Mirror({ rising, rulerSign, venusSign, look, env, onChange, onRe
                 data-on={look.hairColour === index}
                 aria-label={`Hair colour ${index + 1} of ${HAIR_COLOURS.length}`}
                 onClick={() => onChange({ hairColour: index })}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="sl-mirror-row">
+          <span className="sl-mirror-label">Eyes</span>
+          <div className="sl-swatches">
+            {EYE_COLOURS.map((colour, index) => (
+              <button
+                key={colour}
+                type="button"
+                style={{ background: colour }}
+                data-on={look.eyeColour === index}
+                aria-label={`Eye colour ${index + 1} of ${EYE_COLOURS.length}`}
+                onClick={() => onChange({ eyeColour: index })}
               />
             ))}
           </div>

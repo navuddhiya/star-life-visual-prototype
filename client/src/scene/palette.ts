@@ -17,14 +17,59 @@ export const SKIN_TONES = [
   "#4A2C1B",
 ] as const;
 
+/**
+ * Hair, the ones that grow and the ones that come out of a bottle.
+ *
+ * Naturals first so the ladder still reads as a ladder, then the dyed ones.
+ * Both halves are equally real to whoever is choosing — plenty of people have
+ * teal hair, and an app that offered eight browns and stopped would be making
+ * a claim about who it was drawn for.
+ */
 export const HAIR_COLOURS = [
+  // Grown.
   "#241A16",
   "#3E2A1E",
   "#6B4A2E",
   "#A0603A",
+  "#B5462A",
   "#C9A05A",
+  "#E3C98F",
   "#8E8C86",
+  "#DCD8CE",
+  // Dyed.
   "#2A2E48",
+  "#8B1E3F",
+  "#A8342E",
+  "#C4552A",
+  "#6E3F8F",
+  "#C05A9E",
+  "#E08AB4",
+  "#2E7F86",
+  "#3A5FBF",
+  "#4E8F4A",
+] as const;
+
+/**
+ * Eyes. Same principle, and the same order: the ones people are born with,
+ * then the ones people put in.
+ */
+export const EYE_COLOURS = [
+  // Born.
+  "#3A2418",
+  "#6B4423",
+  "#8C6A3F",
+  "#8A8B5C",
+  "#5E7F52",
+  "#4E7FA8",
+  "#7E8F96",
+  "#2C2C30",
+  // Otherwise.
+  "#7A4FA8",
+  "#2E8F8A",
+  "#C4923A",
+  "#B84A6A",
+  "#B0B7BE",
+  "#A83030",
 ] as const;
 
 /**
@@ -51,6 +96,7 @@ const clampIndex = (index: number, length: number) => Math.max(0, Math.min(lengt
 export const skinAt = (index: number) => SKIN_TONES[clampIndex(index, SKIN_TONES.length)]!;
 export const hairAt = (index: number) => HAIR_COLOURS[clampIndex(index, HAIR_COLOURS.length)]!;
 export const outfitAt = (index: number) => OUTFIT_COLOURS[clampIndex(index, OUTFIT_COLOURS.length)]!;
+export const eyeAt = (index: number) => EYE_COLOURS[clampIndex(index, EYE_COLOURS.length)]!;
 
 /** Mix a hex colour towards another. `amount` 0 leaves it, 1 replaces it. */
 export function mix(hex: string, towards: string, amount: number): string {

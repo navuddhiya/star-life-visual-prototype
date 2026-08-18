@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { ZODIAC_SIGNS } from "../content/types";
+import { EYE_COLOURS, HAIR_COLOURS } from "../scene/palette";
 import {
   appearanceFor,
+  DEFAULT_CHOICES,
   deriveAppearance,
   elementOf,
   rulerSignOf,
@@ -186,6 +188,18 @@ describe("what the chart does not decide", () => {
     const b = appearanceFor({ ...chart, rising: "Pisces", venus: "Cancer" });
     expect(a.skinTone).toBe(b.skinTone);
     expect(a.hairColour).toBe(b.hairColour);
+    expect(a.eyeColour).toBe(b.eyeColour);
+  });
+
+  it("offers hair and eyes beyond the ones people are born with", () => {
+    // Both ladders start with the naturals and carry on. An app that offered
+    // eight browns and stopped would be making a claim about who it was drawn
+    // for; plenty of people have teal hair.
+    expect(HAIR_COLOURS.length).toBeGreaterThan(12);
+    expect(EYE_COLOURS.length).toBeGreaterThan(10);
+    // The default is the first of each, so the ladders must stay in this order.
+    expect(HAIR_COLOURS[DEFAULT_CHOICES.hairColour]).toBe("#241A16");
+    expect(EYE_COLOURS[DEFAULT_CHOICES.eyeColour]).toBe("#3A2418");
   });
 
   it("does not derive presentation", () => {
