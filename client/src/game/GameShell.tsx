@@ -8,6 +8,7 @@
 import { BookOpen, ImageOff, ImagePlus, Moon, Sun } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { appearanceFor, rulerSignOf, type Appearance } from "../domain/appearance";
 import { needsSelfCheck } from "../domain/selfcheck";
 import { localDate } from "../domain/state";
 
@@ -17,6 +18,7 @@ import { currentNeed, NEED_LABEL } from "../domain/needs";
 import { ENVIRONMENTS } from "../scene/environments";
 import { resolveChart } from "../domain/chart";
 import { Journal } from "./Journal";
+import { Mirror } from "./Mirror";
 import { ActionBubble, MoodRail, ResourceRail, RoomNavigator } from "./parts";
 import { PANEL_VARS, RoomStage, stationAnchor, stationLabel } from "./RoomStage";
 import { Onboarding } from "./Onboarding";
@@ -71,6 +73,7 @@ export function GameShell() {
   const [openStation, setOpenStation] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
+  const [mirrorOpen, setMirrorOpen] = useState(false);
   const [artError, setArtError] = useState<string | null>(null);
   const artInput = useRef<HTMLInputElement>(null);
   const care = useCareMoment(game.lastResult);
@@ -116,6 +119,13 @@ export function GameShell() {
 
   const outstanding = bundle?.items.filter((item) => item.completedAt === null).length ?? 0;
 
+  // Who she is. The ruler of the rising sign is looked up in the chart the
+  // player gave; Leo rising asks for the Sun, which this model never collects,
+  // so it comes back null and the derivation reads as undiluted Leo.
+  const rising = record.chart.rising;
+  const rulerSign = rulerSignOf(record.chart);
+  const look = appearanceFor(rising, rulerSign, record.appearance as Partial<Appearance> | undefined);
+
   // What is asking, and which way to go for it. Null most of the time — a
   // marker that is always on is not a signal, it is decoration.
   const need = currentNeed(record.state, catalog);
@@ -149,6 +159,8 @@ export function GameShell() {
           wallArt={record.wallArt?.[room]}
           onPickArt={() => artInput.current?.click()}
           onOpenJournal={() => setJournalOpen(true)}
+          onOpenMirror={() => setMirrorOpen(true)}
+          look={look}
           openStation={openStation}
           onSelectStation={(station) => {
             game.dismissResult();
@@ -275,6 +287,17 @@ export function GameShell() {
             onWrite={game.writeEntry}
             onNote={game.noteOccurrence}
             onClose={() => setJournalOpen(false)}
+          />
+        )}
+
+        {mirrorOpen && (
+          <Mirror
+            rising={rising}
+            rulerSign={rulerSign}
+            look={look}
+            onChange={game.changeAppearance}
+            onReset={game.resetAppearance}
+            onClose={() => setMirrorOpen(false)}
           />
         )}
 

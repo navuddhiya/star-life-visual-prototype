@@ -14,6 +14,7 @@ import { ensureDailyBundle } from "../domain/bundle";
 import { resolveChart, type ChartInput } from "../domain/chart";
 import { absenceSince, isNightAt, type Absence } from "../domain/daylight";
 import { executeAction, transitionSleepState, type ExecuteResult } from "../domain/execute";
+import type { Appearance } from "../domain/appearance";
 import { deriveNeatness } from "../domain/neatness";
 import { applySelfCheck, needsSelfCheck, type SelfCheck } from "../domain/selfcheck";
 import { applyElapsedTime, createInitialState, hasVisibleChange, localDate } from "../domain/state";
@@ -73,6 +74,10 @@ export interface Game {
   clearArt: (room: Room) => void;
   /** Today's own read on how you are. */
   recordSelfCheck: (check: SelfCheck) => void;
+  /** Disagree with the chart about how you look. */
+  changeAppearance: (change: Partial<Appearance>) => void;
+  /** Take it all back and follow the chart again. */
+  resetAppearance: () => void;
   setRoom: (room: Room) => void;
   start: (player: NewPlayer) => Promise<void>;
   perform: (actionId: string) => Promise<void>;
@@ -443,6 +448,33 @@ export function useGame(): Game {
     [persist],
   );
 
+  const changeAppearance = useCallback(
+    (change: Partial<Appearance>) => {
+      setRecord((current) => {
+        if (!current) return current;
+        // Only what was actually changed is kept, so a field left alone goes on
+        // following the chart rather than being frozen at whatever it was the
+        // first time the mirror opened.
+        const updated = {
+          ...current,
+          appearance: { ...(current.appearance ?? {}), ...change } as Record<string, number | string>,
+        };
+        persist(updated);
+        return updated;
+      });
+    },
+    [persist],
+  );
+
+  const resetAppearance = useCallback(() => {
+    setRecord((current) => {
+      if (!current) return current;
+      const updated = { ...current, appearance: undefined };
+      persist(updated);
+      return updated;
+    });
+  }, [persist]);
+
   return {
     status,
     record,
@@ -457,6 +489,8 @@ export function useGame(): Game {
     hangArt,
     clearArt,
     recordSelfCheck,
+    changeAppearance,
+    resetAppearance,
     setRoom,
     start,
     perform,

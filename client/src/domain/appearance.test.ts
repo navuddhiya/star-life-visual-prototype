@@ -1,0 +1,168 @@
+import { describe, expect, it } from "vitest";
+
+import { ZODIAC_SIGNS } from "../content/types";
+import {
+  appearanceFor,
+  deriveAppearance,
+  elementOf,
+  rulerSignOf,
+  TRADITIONAL_RULER,
+  type DerivedAppearance,
+} from "./appearance";
+
+describe("traditional rulerships", () => {
+  it("gives every sign a ruler", () => {
+    for (const sign of ZODIAC_SIGNS) expect(TRADITIONAL_RULER[sign]).toBeTruthy();
+  });
+
+  it("uses only the seven visible planets", () => {
+    // Traditional means traditional: no Uranus on Aquarius, no Neptune on
+    // Pisces, no Pluto on Scorpio.
+    const rulers = new Set(Object.values(TRADITIONAL_RULER));
+    expect([...rulers].sort()).toEqual(["jupiter", "mars", "mercury", "moon", "saturn", "sun", "venus"]);
+  });
+
+  it("gives each of the five wandering planets two signs, and the lights one each", () => {
+    const counts = new Map<string, number>();
+    for (const sign of ZODIAC_SIGNS) {
+      counts.set(TRADITIONAL_RULER[sign], (counts.get(TRADITIONAL_RULER[sign]) ?? 0) + 1);
+    }
+    expect(counts.get("sun")).toBe(1);
+    expect(counts.get("moon")).toBe(1);
+    for (const planet of ["mercury", "venus", "mars", "jupiter", "saturn"]) {
+      expect(counts.get(planet), planet).toBe(2);
+    }
+  });
+});
+
+describe("elements", () => {
+  it("runs fire, earth, air, water from Aries", () => {
+    expect(elementOf("Aries")).toBe("fire");
+    expect(elementOf("Taurus")).toBe("earth");
+    expect(elementOf("Gemini")).toBe("air");
+    expect(elementOf("Cancer")).toBe("water");
+    expect(elementOf("Sagittarius")).toBe("fire");
+    expect(elementOf("Pisces")).toBe("water");
+  });
+});
+
+describe("what the chart suggests", () => {
+  const keys: Array<keyof Omit<DerivedAppearance, "hairTexture">> = [
+    "height",
+    "build",
+    "faceLength",
+    "features",
+    "hairLength",
+  ];
+
+  it("stays in range for all 144 combinations", () => {
+    for (const rising of ZODIAC_SIGNS) {
+      for (const rulerSign of ZODIAC_SIGNS) {
+        const look = deriveAppearance(rising, rulerSign);
+        for (const key of keys) {
+          expect(look[key], `${rising} / ruler in ${rulerSign} / ${key}`).toBeGreaterThanOrEqual(0);
+          expect(look[key], `${rising} / ruler in ${rulerSign} / ${key}`).toBeLessThanOrEqual(1);
+        }
+        expect(["straight", "wavy", "curly"]).toContain(look.hairTexture);
+      }
+    }
+  });
+
+  it("keeps the classical readings the sources actually give", () => {
+    // Sanity against the doctrine rather than against my arithmetic: these are
+    // the descriptions the tables were built from, so if a number is edited
+    // carelessly this is what notices.
+    const tallest = ZODIAC_SIGNS.map((s) => [s, deriveAppearance(s, s).height] as const).sort(
+      (a, b) => b[1] - a[1],
+    );
+    expect(tallest[0]![0]).toBe("Sagittarius");
+    expect(["Cancer", "Pisces", "Capricorn"]).toContain(tallest[tallest.length - 1]![0]);
+
+    // Capricorn "lean and dry", Taurus "thick and full".
+    expect(deriveAppearance("Capricorn", "Capricorn").build).toBeLessThan(
+      deriveAppearance("Taurus", "Taurus").build,
+    );
+    // Capricorn's narrow chin against Cancer's round face.
+    expect(deriveAppearance("Capricorn", "Capricorn").faceLength).toBeGreaterThan(
+      deriveAppearance("Cancer", "Cancer").faceLength,
+    );
+    // Aries sharp, Pisces soft.
+    expect(deriveAppearance("Aries", "Aries").features).toBeGreaterThan(
+      deriveAppearance("Pisces", "Pisces").features,
+    );
+  });
+
+  it("lets the ruler's placement actually change the result", () => {
+    // Otherwise this is twelve looks wearing a hundred and forty-four labels.
+    const different = ZODIAC_SIGNS.filter((rising) => {
+      const looks = new Set(
+        ZODIAC_SIGNS.map((rulerSign) => JSON.stringify(deriveAppearance(rising, rulerSign))),
+      );
+      return looks.size >= 4;
+    });
+    expect(different).toHaveLength(12);
+  });
+
+  it("moves in the direction the element says", () => {
+    // Air lengthens and lightens; earth shortens and solidifies.
+    const air = deriveAppearance("Aries", "Gemini");
+    const earth = deriveAppearance("Aries", "Taurus");
+    expect(air.height).toBeGreaterThan(earth.height);
+    expect(earth.build).toBeGreaterThan(air.build);
+  });
+
+  it("falls back to the rising sign when the ruler's placement is unknown", () => {
+    // Leo is ruled by the Sun, which this chart model never collects.
+    expect(deriveAppearance("Leo", null)).toEqual(deriveAppearance("Leo", "Leo"));
+  });
+});
+
+describe("finding the ruler's placement", () => {
+  const chart = {
+    rising: "Sagittarius",
+    moon: "Libra",
+    mercury: "Cancer",
+    venus: "Taurus",
+    mars: "Virgo",
+    jupiter: "Libra",
+    saturn: "Pisces",
+    neptune: "Capricorn",
+  } as const;
+
+  it("reads the ruler of the rising sign out of the chart", () => {
+    // Sagittarius is ruled by Jupiter, which this chart puts in Libra.
+    expect(rulerSignOf(chart)).toBe("Libra");
+  });
+
+  it("follows the rulership rather than the rising sign", () => {
+    expect(rulerSignOf({ ...chart, rising: "Aries" })).toBe("Virgo");
+    expect(rulerSignOf({ ...chart, rising: "Taurus" })).toBe("Taurus");
+    expect(rulerSignOf({ ...chart, rising: "Cancer" })).toBe("Libra");
+    expect(rulerSignOf({ ...chart, rising: "Aquarius" })).toBe("Pisces");
+  });
+
+  it("has nothing to read for Leo rising", () => {
+    // Leo is ruled by the Sun, and this app never asks for a Sun sign. Every
+    // Leo ascendant lands here, so it is a case rather than an oddity.
+    expect(rulerSignOf({ ...chart, rising: "Leo" })).toBeNull();
+  });
+});
+
+describe("colouring", () => {
+  it("is not derived from the chart", () => {
+    // The classical sources describe complexion, but they were describing the
+    // people in front of them. Structure survives that translation; colour
+    // does not, and assigning skin tone by birth chart would be indefensible.
+    const a = appearanceFor("Aries", "Aries");
+    const b = appearanceFor("Pisces", "Cancer");
+    expect(a.skinTone).toBe(b.skinTone);
+    expect(a.hairColour).toBe(b.hairColour);
+  });
+
+  it("takes whatever the player chose over the default", () => {
+    const chosen = appearanceFor("Aries", "Aries", { skinTone: 6, hairColour: 2, height: 0.9 });
+    expect(chosen.skinTone).toBe(6);
+    expect(chosen.hairColour).toBe(2);
+    expect(chosen.height).toBe(0.9);
+  });
+});

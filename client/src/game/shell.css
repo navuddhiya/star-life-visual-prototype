@@ -412,6 +412,82 @@
 .sl-scene-target:active { background: rgba(217, 165, 78, 0.18); }
 .sl-scene-target:focus-visible { outline: 3px solid var(--ochre); outline-offset: 2px; }
 
+/* ---------- The mirror ---------- */
+
+.sl-mirror-title { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.04em; }
+
+.sl-mirror-row { margin-bottom: 14px; }
+
+.sl-mirror-head { display: flex; align-items: baseline; gap: 9px; margin-bottom: 5px; }
+
+.sl-mirror-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 5px;
+}
+
+/* Only shown once a slider disagrees with the chart, and it says what the
+   chart said — so the derivation stays findable instead of being a starting
+   point you can only get back to by resetting everything. */
+.sl-mirror-revert {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--ochre);
+  font-family: var(--font-display);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sl-mirror-track { display: flex; align-items: center; gap: 10px; }
+.sl-mirror-track span { font-size: 11px; color: var(--ink-faint); width: 54px; }
+.sl-mirror-track span:last-child { text-align: right; }
+
+.sl-mirror-track input[type="range"] {
+  flex: 1;
+  accent-color: var(--ochre);
+  height: 26px;
+}
+
+.sl-mirror-choices { display: flex; gap: 6px; }
+
+.sl-mirror-choices button {
+  flex: 1;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 9px 0;
+  background: var(--chrome-raised);
+  box-shadow: 0 2px 0 var(--lip-shade);
+  color: var(--ink-muted);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.sl-mirror-choices button[data-on="true"] { background: var(--ochre); color: #38332c; }
+
+.sl-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Ordered, unlabelled, and nothing named. */
+.sl-swatches button {
+  width: 34px;
+  height: 34px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  box-shadow: 0 2px 0 var(--lip-shade);
+  cursor: pointer;
+}
+
+.sl-swatches button[data-on="true"] { border-color: var(--ink); }
+.sl-swatches button:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+
 /* ---------- The daily self-check ---------- */
 
 .sl-selfcheck-row {

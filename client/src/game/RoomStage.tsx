@@ -21,6 +21,7 @@ import type { DailyBundle } from "../domain/types";
 import type { EnvironmentTokens } from "../scene/environments";
 import { useEffect, useRef, useState } from "react";
 
+import type { Appearance } from "../domain/appearance";
 import type { Bearing } from "../domain/bearing";
 import type { NeatnessBand } from "../domain/neatness";
 import { Character } from "../scene/character";
@@ -187,6 +188,10 @@ export interface RoomStageProps {
   onPickArt: () => void;
   /** Tapping the journal on the desk. */
   onOpenJournal: () => void;
+  /** Tapping the mirror. */
+  onOpenMirror: () => void;
+  /** Who she is. */
+  look: Appearance;
   openStation: string | null;
   onSelectStation: (stationId: string) => void;
 }
@@ -203,6 +208,8 @@ export function RoomStage({
   wallArt,
   onPickArt,
   onOpenJournal,
+  onOpenMirror,
+  look,
   openStation,
   onSelectStation,
 }: RoomStageProps) {
@@ -227,6 +234,14 @@ export function RoomStage({
 
   // The journal lies on the desk, so its target is derived from the desk's own
   // projected box rather than from a second set of coordinates.
+  const mirror = scenery.find((piece) => piece.label === "Mirror");
+  const mirrorBox = mirror
+    ? (() => {
+        const box = project(mirror.rect, depthOf(mirror.label));
+        return { x: box.x, y: box.y, width: box.width, height: box.height * 0.45 };
+      })()
+    : null;
+
   const desk = scenery.find((piece) => piece.label === "Desk and Desk chair");
   const journalBox = desk
     ? (() => {
@@ -391,6 +406,7 @@ export function RoomStage({
           env={env}
           bearing={bearing}
           reacting={care !== null}
+          look={look}
         />
 
         {/* What the action gave, floating off her.
@@ -436,9 +452,12 @@ export function RoomStage({
 
       <div className="sl-mood-layer sl-scene-layer" style={{ background: moodTint }} />
 
-      {/* Things in the room that are their own way in. */}
+      {/* Things in the room that are their own way in. The mirror is a station
+          as well, so its target sits on the upper half of the glass and leaves
+          the hotspot below it alone. */}
       {artBox && <SceneTarget rect={artBox} label="Change the picture" onClick={onPickArt} />}
       {journalBox && <SceneTarget rect={journalBox} label="Open your journal" onClick={onOpenJournal} />}
+      {mirrorBox && <SceneTarget rect={mirrorBox} label="Change how you look" onClick={onOpenMirror} />}
 
       {[...byStation.entries()].map(([station, entry]) => {
         const flat = stations[station];

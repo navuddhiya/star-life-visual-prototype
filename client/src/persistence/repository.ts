@@ -79,6 +79,14 @@ export interface PlayerRecord {
    * carry it, which is the only backup a local-first app has.
    */
   wallArt?: Partial<Record<string, string>>;
+  /**
+   * Anything changed at the mirror.
+   *
+   * Only what was actually changed, so a field left alone keeps following the
+   * chart. Storing a whole appearance would freeze the derivation the moment
+   * the mirror was first opened.
+   */
+  appearance?: Record<string, number | string>;
   createdAt: number;
   /** Schema version, so a future migration can detect an old record. */
   version: number;
