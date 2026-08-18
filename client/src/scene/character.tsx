@@ -15,6 +15,7 @@
  * it rewards you, and all of it stops under `prefers-reduced-motion`.
  */
 
+import type { Bearing } from "../domain/bearing";
 import type { EnvironmentTokens } from "./environments";
 
 /**
@@ -41,7 +42,21 @@ const BOX_HEIGHT = 240;
 /** Line weight inside the local box; scaled with her. */
 const INK = 1.7;
 
-function Figure({ env }: { env: EnvironmentTokens }) {
+function Figure({ env, bearing }: { env: EnvironmentTokens; bearing: Bearing }) {
+  // Posture. A few pixels of drop and a degree of lean is enough — at this
+  // size, more reads as injured rather than tired.
+  const drop = bearing.slump * 7;
+  const lean = bearing.slump * 2.4;
+
+  // Eyelids come down over the eye rather than the eye shrinking, which is what
+  // tiredness actually looks like and keeps the gaze where it was.
+  const lidHeight = bearing.weariness * 7.2;
+
+  // In SVG a positive control-point offset curves the line downward, so a
+  // smile is a positive number here and a downturn a negative one.
+  const mouthCurve = 0.6 + bearing.cheer * 3.4;
+  const browTilt = bearing.cheer * 1.6;
+
   return (
     <g stroke={LINE} strokeWidth={INK} strokeLinejoin="round" strokeLinecap="round">
       {/* Legs and shoes first — everything else overlaps them. */}
@@ -52,8 +67,14 @@ function Figure({ env }: { env: EnvironmentTokens }) {
         <rect x={50.5} y={228} width={11} height={9} rx={3.2} fill={HAIR} />
       </g>
 
-      {/* Torso, breathing. The skirt takes the room's own colour. */}
-      <g className="sl-char-torso">
+      {/* Torso, breathing. The skirt takes the room's own colour.
+          Everything above the legs carries the posture, so the drop and the
+          lean are applied once here rather than to each part. */}
+      <g
+        className="sl-char-torso"
+        style={{ animationDuration: `${bearing.breathSeconds}s` }}
+        transform={`translate(0 ${drop}) rotate(${lean} 50 186)`}
+      >
         <path d={`M34 138 L66 138 L73 186 L27 186 Z`} fill={env.pop} />
         <path d={`M27 186 L73 186 L71.5 179 L28.5 179 Z`} fill={env.fabricShade} opacity="0.55" stroke="none" />
         <rect x={34} y={72} width={32} height={68} rx={11} fill={CLOTH} />
@@ -83,12 +104,20 @@ function Figure({ env }: { env: EnvironmentTokens }) {
           <ellipse cx={58.5} cy={41} rx={3.6} ry={4.6} fill={LINE} stroke="none" />
           <circle cx={42.7} cy={39.3} r={1.25} fill="#F6F1E8" stroke="none" />
           <circle cx={59.7} cy={39.3} r={1.25} fill="#F6F1E8" stroke="none" />
+          {/* Lids, in skin rather than a shrunken eye — that is what tiredness
+              looks like, and the gaze stays where it was. */}
+          {lidHeight > 0.4 && (
+            <g fill={SKIN} stroke="none">
+              <rect x={37.6} y={36.2} width={7.8} height={lidHeight} rx={1.4} />
+              <rect x={54.6} y={36.2} width={7.8} height={lidHeight} rx={1.4} />
+            </g>
+          )}
         </g>
-        <path d={`M37 32.5 q4.5 -3 9 -0.5`} fill="none" strokeWidth={INK * 1.1} />
-        <path d={`M54 32 q4.5 -2.5 9 0.5`} fill="none" strokeWidth={INK * 1.1} />
-        <path d={`M46.5 51 q3.5 3.5 7 0`} fill="none" strokeWidth={INK * 1.1} />
-        <ellipse cx={34.5} cy={46} rx={3.6} ry={2.2} fill="#C98F7A" opacity="0.45" stroke="none" />
-        <ellipse cx={65.5} cy={46} rx={3.6} ry={2.2} fill="#C98F7A" opacity="0.45" stroke="none" />
+        <path d={`M37 32.5 q4.5 ${-3 - browTilt} 9 ${-0.5 - browTilt * 0.4}`} fill="none" strokeWidth={INK * 1.1} />
+        <path d={`M54 32 q4.5 ${-2.5 - browTilt} 9 ${0.5 + browTilt * 0.4}`} fill="none" strokeWidth={INK * 1.1} />
+        <path d={`M46.5 51 q3.5 ${mouthCurve} 7 0`} fill="none" strokeWidth={INK * 1.1} />
+        <ellipse cx={34.5} cy={46} rx={3.6} ry={2.2} fill="#C98F7A" opacity={0.2 + Math.max(0, bearing.cheer) * 0.35} stroke="none" />
+        <ellipse cx={65.5} cy={46} rx={3.6} ry={2.2} fill="#C98F7A" opacity={0.2 + Math.max(0, bearing.cheer) * 0.35} stroke="none" />
       </g>
     </g>
   );
@@ -105,9 +134,22 @@ export interface CharacterProps {
   /** -1 faces left, 1 faces right. */
   facing: 1 | -1;
   env: EnvironmentTokens;
+  /** How she is doing, from `domain/bearing`. */
+  bearing: Bearing;
+  /** Set for a moment after an action lands, so the care is visible. */
+  reacting: boolean;
 }
 
-export function Character({ x, floorY, height, walking, facing, env }: CharacterProps) {
+export function Character({
+  x,
+  floorY,
+  height,
+  walking,
+  facing,
+  env,
+  bearing,
+  reacting,
+}: CharacterProps) {
   const scale = height / BOX_HEIGHT;
   const width = BOX_WIDTH * scale;
 
@@ -115,6 +157,7 @@ export function Character({ x, floorY, height, walking, facing, env }: Character
     <g
       className="sl-char"
       data-walking={walking}
+      data-reacting={reacting}
       style={{
         transform: `translate(${x - width / 2}px, ${floorY - height}px) scale(${scale * facing}, ${scale})`,
         transformOrigin: facing === -1 ? `${width / 2}px 0px` : "0px 0px",
@@ -125,7 +168,7 @@ export function Character({ x, floorY, height, walking, facing, env }: Character
           ellipse only — hard contact shadows were tried across the whole room
           and fought the flat illustration. */}
       <ellipse cx={BOX_WIDTH / 2} cy={BOX_HEIGHT - 2} rx={26} ry={5.5} fill={LINE} opacity="0.13" />
-      <Figure env={env} />
+      <Figure env={env} bearing={bearing} />
     </g>
   );
 }

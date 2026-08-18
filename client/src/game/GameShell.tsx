@@ -6,8 +6,9 @@
  */
 
 import { Moon, Sun } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { bearing } from "../domain/bearing";
 import { ENVIRONMENTS } from "../scene/environments";
 import { ActionBubble, MoodRail, ResourceRail, RoomNavigator } from "./parts";
 import { RoomStage, stationAnchor, stationLabel } from "./RoomStage";
@@ -16,11 +17,49 @@ import { SettingsPanel } from "./SettingsPanel";
 import { ROOM_LABEL, useGame } from "./useGame";
 import "./shell.css";
 
+/** Long enough to read the numbers rise, short enough not to be a cutscene. */
+const REACTION_MS = 1500;
+
+/**
+ * The moment after an action lands.
+ *
+ * Doing something changed three numbers silently, which is the least
+ * Tamagotchi thing possible — the whole point of caring for something is
+ * watching it respond. This holds the last successful action's effect for long
+ * enough to be seen, then lets go.
+ */
+function useCareMoment(result: ReturnType<typeof useGame>["lastResult"]) {
+  const [moment, setMoment] = useState<{ mind: number; body: number; soul: number; key: number } | null>(null);
+  const seen = useRef<unknown>(null);
+
+  useEffect(() => {
+    if (!result?.ok || result === seen.current) return;
+    seen.current = result;
+
+    // What actually changed, not what the action offered. At Mind 95 a +17
+    // action gives you 5, and the rings would disagree with the number that
+    // just floated past if this used the catalog value.
+    const { before, after } = result.event;
+    setMoment({
+      mind: Math.round(after.mind - before.mind),
+      body: Math.round(after.body - before.body),
+      soul: Math.round(after.soul - before.soul),
+      // A fresh key restarts the animation when two actions land in a row.
+      key: Date.now(),
+    });
+    const done = setTimeout(() => setMoment(null), REACTION_MS);
+    return () => clearTimeout(done);
+  }, [result]);
+
+  return moment;
+}
+
 export function GameShell() {
   const game = useGame();
   const [openStation, setOpenStation] = useState<string | null>(null);
   const [isNight, setIsNight] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
+  const care = useCareMoment(game.lastResult);
 
   if (game.status === "loading") {
     return (
@@ -69,6 +108,8 @@ export function GameShell() {
           bundle={bundle}
           isNight={isNight}
           mood={record.state.mood}
+          bearing={bearing(record.state, Date.now())}
+          care={care}
           openStation={openStation}
           onSelectStation={(station) => {
             game.dismissResult();

@@ -21,6 +21,7 @@ import type { DailyBundle } from "../domain/types";
 import type { EnvironmentTokens } from "../scene/environments";
 import { useEffect, useRef, useState } from "react";
 
+import type { Bearing } from "../domain/bearing";
 import { Character } from "../scene/character";
 import { FURNITURE } from "../scene/furniture";
 import {
@@ -122,6 +123,10 @@ export interface RoomStageProps {
   bundle: DailyBundle | null;
   isNight: boolean;
   mood: number;
+  /** How the character is doing, from `domain/bearing`. */
+  bearing: Bearing;
+  /** The last action's effect, while it is still worth showing. */
+  care: { mind: number; body: number; soul: number; key: number } | null;
   openStation: string | null;
   onSelectStation: (stationId: string) => void;
 }
@@ -132,6 +137,8 @@ export function RoomStage({
   bundle,
   isNight,
   mood,
+  bearing,
+  care,
   openStation,
   onSelectStation,
 }: RoomStageProps) {
@@ -258,7 +265,39 @@ export function RoomStage({
           walking={walking}
           facing={facing}
           env={env}
+          bearing={bearing}
+          reacting={care !== null}
         />
+
+        {/* What the action gave, floating off her.
+            Only the stats that actually moved, and only for a moment — a
+            permanent readout is what the rings are for. */}
+        {care && (
+          <g key={care.key} className="sl-care">
+            {[
+              { label: "Mind", value: care.mind },
+              { label: "Body", value: care.body },
+              { label: "Soul", value: care.soul },
+            ]
+              .filter((stat) => stat.value !== 0)
+              .map((stat, index) => (
+                <text
+                  key={stat.label}
+                  x={standX + tall * 0.26}
+                  y={here.floorY - tall * (0.72 + index * 0.11)}
+                  fill="var(--ochre)"
+                  stroke="none"
+                  fontFamily="var(--font-display)"
+                  fontSize={tall * 0.085}
+                  fontWeight={600}
+                  style={{ animationDelay: `${index * 90}ms` }}
+                >
+                  {stat.value > 0 ? "+" : ""}
+                  {stat.value} {stat.label}
+                </text>
+              ))}
+          </g>
+        )}
       </svg>
 
       <div className="sl-grain" />
