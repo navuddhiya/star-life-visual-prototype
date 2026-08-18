@@ -49,49 +49,84 @@ const INK = 1.7;
  * single interpolated outline reads as none of them.
  */
 function BackHair({ length, texture, colour }: { length: number; texture: string; colour: string }) {
-  const drop = 44 + length * 92;
+  const drop = 46 + length * 96;
+  // It widens as it falls, and it has to clear the shoulders or there is
+  // nothing to see: behind the body, only what is wider than the outfit shows.
+  const flare = 3 + length * 13;
+  const left = 23 - flare;
+  const right = 77 + flare;
+
+  // A solid mass. The first version carved a notch out of the middle for the
+  // face and neck, which is right for hair drawn in front — behind the body
+  // it left two thin strips that the clothes covered completely.
+  const crown = "M23 46 q0 -36 27 -36 q27 0 27 36";
 
   if (texture === "curly") {
-    // A stack of overlapping rounds, widening as it falls.
-    const bunches = Math.max(2, Math.round(2 + length * 4));
+    const bunches = Math.max(2, Math.round(2 + length * 5));
     return (
       <g fill={colour} stroke="none">
-        <path d={`M23 44 q0 -34 27 -34 q27 0 27 34 q0 22 -4 34 l-46 0 q-4 -12 -4 -34 Z`} />
+        <path d={`${crown} L${right} ${drop} L${left} ${drop} Z`} />
         {Array.from({ length: bunches }, (_, index) => {
-          const t = (index + 1) / bunches;
-          const y = 62 + (drop - 62) * t;
-          const spread = 24 + t * 8;
+          const t = (index + 0.5) / bunches;
+          const y = 52 + (drop - 52) * t;
+          const spread = 27 + flare * t;
+          const r = 11 + t * 4;
           return (
             <g key={index}>
-              <circle cx={50 - spread} cy={y} r={11 + t * 3} />
-              <circle cx={50 + spread} cy={y} r={11 + t * 3} />
+              <circle cx={50 - spread} cy={y} r={r} />
+              <circle cx={50 + spread} cy={y} r={r} />
             </g>
           );
         })}
+        <circle cx={50 - flare * 0.4} cy={drop} r={9 + length * 4} />
+        <circle cx={50 + flare * 0.4} cy={drop} r={9 + length * 4} />
       </g>
     );
   }
 
   if (texture === "wavy") {
-    const wave = 7;
+    // The same mass with a scalloped hem and a waisted edge.
+    const w = 5 + length * 4;
     return (
       <path
         fill={colour}
         stroke="none"
-        d={`M23 44 q0 -34 27 -34 q27 0 27 34
-            q${wave} 18 ${-wave} 34 q${-wave} 16 ${wave} 30 q${wave} 14 ${-wave * 0.6} ${drop - 108}
-            q-8 -26 -27 -26 q-19 0 -27 26
-            q${-wave * 0.6} ${-(drop - 108)} ${wave} -30 q${-wave} -14 ${wave} -30 q${-wave} -16 ${-wave} -34 Z`}
+        d={`${crown}
+            q${w} ${(drop - 46) * 0.4} ${flare} ${drop - 46}
+            q-9 7 -18 0 q-9 -7 -18 0 q-9 7 -18 0
+            q${-w + flare} ${-(drop - 46)} ${-flare} ${-(drop - 46)} Z`}
       />
     );
   }
 
+  return <path fill={colour} stroke="none" d={`${crown} L${right} ${drop} L${left} ${drop} Z`} />;
+}
+
+/**
+ * The strands that come over the shoulder.
+ *
+ * Drawn after the clothes, unlike the mass behind her. Hair that is entirely
+ * behind the body reads as a wig on a stand; two locks in front are what says
+ * it belongs to her. Only once it is long enough to reach.
+ */
+function FrontLocks({
+  length,
+  colour,
+  shoulder,
+}: {
+  length: number;
+  colour: string;
+  shoulder: number;
+}) {
+  if (length < 0.34) return null;
+  const fall = 74 + (length - 0.34) * 90;
+  const x = shoulder * 0.82;
+
   return (
-    <path
-      fill={colour}
-      stroke="none"
-      d={`M23 44 q0 -34 27 -34 q27 0 27 34 l3 ${drop - 44} l-9 4 q-6 -28 -21 -28 q-15 0 -21 28 l-9 -4 Z`}
-    />
+    <g fill={colour} stroke="none">
+      <path d={`M${50 - x - 7} 62 q-3 ${fall - 62} 2 ${fall - 60} q5 -3 3 -${fall - 66} Z`} />
+      <path d={`M${50 + x + 7} 62 q3 ${fall - 62} -2 ${fall - 60} q-5 -3 -3 -${fall - 66} Z`} />
+    </g>
   );
 }
 
@@ -183,6 +218,9 @@ function Figure({
         {/* Arms, resting against the sides of whatever shoulders she has. */}
         <rect x={50 - shoulder - limb + 1} y={80} width={limb} height={56} rx={limb / 2} fill={SKIN_SHADE} />
         <rect x={50 + shoulder - 1} y={80} width={limb} height={56} rx={limb / 2} fill={SKIN} />
+
+        {/* Over the shoulders, in front of the clothes. */}
+        <FrontLocks length={look.hairLength} colour={HAIR} shoulder={shoulder} />
 
         {/* Neck and head. */}
         <rect x={45} y={chin - 18} width={10} height={20} fill={SKIN_SHADE} />
