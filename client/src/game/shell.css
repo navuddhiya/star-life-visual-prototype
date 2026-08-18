@@ -289,6 +289,81 @@
 
 .sl-room-count { font-size: 11px; color: var(--ink-faint); }
 
+/* What is asking. Ochre because it is the accent, not because it is a warning
+   — nothing in this app is a warning. */
+.sl-room-need {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ochre);
+}
+
+/* A dot on the way to a room that would help. It appears rarely, which is the
+   only reason it means anything. */
+.sl-nav[data-wanted="true"]::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--ochre);
+  box-shadow: 0 0 0 2px var(--chrome-bg);
+  animation: sl-breathe-dot 2.4s ease-in-out infinite;
+}
+
+@keyframes sl-breathe-dot {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* Said once, on return. A button because dismissing it is the only thing it
+   does, and a thing you tap should be a thing you can tab to. */
+.sl-return {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: block;
+  text-align: center;
+  padding: 13px 22px 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--chrome-bg);
+  box-shadow: 0 var(--lip) 0 var(--lip-shade);
+  color: var(--ink);
+  font-family: var(--font-display);
+  cursor: pointer;
+  z-index: 35;
+  animation: sl-return-in 260ms ease-out;
+}
+
+.sl-return:active { transform: translate(-50%, calc(-50% + var(--lip))); box-shadow: none; }
+.sl-return:focus-visible { outline: 3px solid var(--ochre); outline-offset: 3px; }
+
+.sl-return-line {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.sl-return-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+@keyframes sl-return-in {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+/* The clock is the default; an override should look like one. */
+.sl-utility[data-override="true"] { color: var(--ink-faint); }
+
 .sl-mood {
   display: flex;
   align-items: center;

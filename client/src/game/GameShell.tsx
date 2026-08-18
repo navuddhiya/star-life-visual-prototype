@@ -9,16 +9,23 @@ import { Moon, Sun } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { bearing } from "../domain/bearing";
+import { describeAbsence } from "../domain/daylight";
+import { currentNeed, NEED_LABEL } from "../domain/needs";
 import { ENVIRONMENTS } from "../scene/environments";
 import { ActionBubble, MoodRail, ResourceRail, RoomNavigator } from "./parts";
 import { PANEL_VARS, RoomStage, stationAnchor, stationLabel } from "./RoomStage";
 import { Onboarding } from "./Onboarding";
 import { SettingsPanel } from "./SettingsPanel";
-import { ROOM_LABEL, useGame } from "./useGame";
+import { catalog, neatnessFor, ROOM_FAMILY, ROOM_LABEL, ROOMS, useGame } from "./useGame";
 import "./shell.css";
 
 /** Long enough to read the numbers rise, short enough not to be a cutscene. */
 const REACTION_MS = 1500;
+
+/** The inverse of ROOM_FAMILY, for turning a need back into a direction. */
+const FAMILY_ROOM = Object.fromEntries(
+  Object.entries(ROOM_FAMILY).map(([room, family]) => [family, room]),
+) as Record<string, (typeof ROOMS)[number]>;
 
 /**
  * The moment after an action lands.
@@ -57,9 +64,18 @@ function useCareMoment(result: ReturnType<typeof useGame>["lastResult"]) {
 export function GameShell() {
   const game = useGame();
   const [openStation, setOpenStation] = useState<string | null>(null);
-  const [isNight, setIsNight] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const care = useCareMoment(game.lastResult);
+
+  /**
+   * Night comes from the clock. The button overrides it, and says so.
+   *
+   * It used to be the only source, which made the hour a preference. Keeping a
+   * manual override matters for looking at the room you are not currently in —
+   * but the default has to be the truth, or the app is not running on your day.
+   */
+  const [override, setOverride] = useState<boolean | null>(null);
+  const isNight = override ?? game.clockIsNight;
 
   if (game.status === "loading") {
     return (
@@ -92,6 +108,17 @@ export function GameShell() {
 
   const outstanding = bundle?.items.filter((item) => item.completedAt === null).length ?? 0;
 
+  // What is asking, and which way to go for it. Null most of the time — a
+  // marker that is always on is not a signal, it is decoration.
+  const need = currentNeed(record.state, catalog);
+  const wantedRoom = need ? FAMILY_ROOM[need.family] : null;
+  const towards =
+    wantedRoom && wantedRoom !== room
+      ? ROOMS.indexOf(wantedRoom) > ROOMS.indexOf(room)
+        ? "next"
+        : "prev"
+      : null;
+
   return (
     // The chrome accent is constant: BRAND.md caps the palette at three colours,
     // so environments change the room rather than the HUD.
@@ -110,6 +137,7 @@ export function GameShell() {
           mood={record.state.mood}
           bearing={bearing(record.state, Date.now())}
           care={care}
+          neatness={neatnessFor(record.chart).band}
           openStation={openStation}
           onSelectStation={(station) => {
             game.dismissResult();
@@ -122,11 +150,22 @@ export function GameShell() {
         <ResourceRail state={record.state} onOpenPanel={() => setPanelOpen(true)} />
         <RoomNavigator
           room={room}
+          towards={towards}
           onChange={(next) => {
             setOpenStation(null);
             game.setRoom(next);
           }}
         />
+
+        {/* Back after a while. Said once, plainly, and gone the moment they do
+            anything — the point is that the absence was noticed, not that it
+            has to be answered for. */}
+        {game.away && (
+          <button type="button" className="sl-return" onClick={game.dismissAway}>
+            <span className="sl-return-line">{describeAbsence(game.away)}</span>
+            <span className="sl-return-sub">Everything kept going without you.</span>
+          </button>
+        )}
 
         <footer className="sl-dock">
           <div className="sl-room-card">
@@ -135,16 +174,27 @@ export function GameShell() {
               {outstanding === 0 ? "all done today" : `${outstanding} to do`}
               {room === "bedroom" && ` · ${record.state.sleepState}`}
             </div>
+            {need && wantedRoom && (
+              <div className="sl-room-need">
+                {NEED_LABEL[need.stat]} is low
+                {wantedRoom === room ? " — you're in the right room" : ` · try the ${ROOM_LABEL[wantedRoom]}`}
+              </div>
+            )}
           </div>
 
           <MoodRail mood={record.state.mood} />
 
+          {/* Two presses and you are back on the clock: override, then auto. */}
           <button
             type="button"
             className="sl-utility"
-            onClick={() => setIsNight((night) => !night)}
-            aria-pressed={isNight}
-            aria-label={isNight ? "Switch to day" : "Switch to night"}
+            data-override={override !== null}
+            onClick={() => setOverride((current) => (current === null ? !game.clockIsNight : null))}
+            aria-label={
+              override === null
+                ? `Following your clock — currently ${isNight ? "night" : "day"}. Tap to hold the other.`
+                : "Holding a preview. Tap to follow your clock again."
+            }
           >
             {isNight ? <Moon size={17} /> : <Sun size={17} />}
           </button>

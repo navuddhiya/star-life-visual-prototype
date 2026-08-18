@@ -146,13 +146,23 @@ export function MoodRail({ mood }: { mood: number }) {
   );
 }
 
-export function RoomNavigator({ room, onChange }: { room: Room; onChange: (room: Room) => void }) {
+export function RoomNavigator({
+  room,
+  towards,
+  onChange,
+}: {
+  room: Room;
+  /** The way to a room that would help, if there is one worth pointing at. */
+  towards?: "prev" | "next" | null;
+  onChange: (room: Room) => void;
+}) {
   const index = ROOMS.indexOf(room);
   return (
     <>
       <button
         type="button"
         className="sl-nav sl-nav-prev"
+        data-wanted={towards === "prev"}
         disabled={index === 0}
         onClick={() => onChange(ROOMS[index - 1]!)}
         aria-label={index === 0 ? "No room to the left" : `Go to ${ROOM_LABEL[ROOMS[index - 1]!]}`}
@@ -162,6 +172,7 @@ export function RoomNavigator({ room, onChange }: { room: Room; onChange: (room:
       <button
         type="button"
         className="sl-nav sl-nav-next"
+        data-wanted={towards === "next"}
         disabled={index === ROOMS.length - 1}
         onClick={() => onChange(ROOMS[index + 1]!)}
         aria-label={index === ROOMS.length - 1 ? "No room to the right" : `Go to ${ROOM_LABEL[ROOMS[index + 1]!]}`}

@@ -22,7 +22,9 @@ import type { EnvironmentTokens } from "../scene/environments";
 import { useEffect, useRef, useState } from "react";
 
 import type { Bearing } from "../domain/bearing";
+import type { NeatnessBand } from "../domain/neatness";
 import { Character } from "../scene/character";
+import { Clutter } from "../scene/clutter";
 import { FURNITURE } from "../scene/furniture";
 import {
   DESIGN_HEIGHT,
@@ -143,6 +145,8 @@ export interface RoomStageProps {
   bearing: Bearing;
   /** The last action's effect, while it is still worth showing. */
   care: { mind: number; body: number; soul: number; key: number } | null;
+  /** How the Bedroom is kept, from the chart. Ignored in the other rooms. */
+  neatness: NeatnessBand;
   openStation: string | null;
   onSelectStation: (stationId: string) => void;
 }
@@ -155,6 +159,7 @@ export function RoomStage({
   mood,
   bearing,
   care,
+  neatness,
   openStation,
   onSelectStation,
 }: RoomStageProps) {
@@ -289,6 +294,10 @@ export function RoomStage({
             </g>
           );
         })}
+
+        {/* How the room is kept. Chart-derived, so it is a portrait rather than
+            a verdict on how you have been playing. */}
+        {room === "bedroom" && <Clutter band={neatness} env={env} />}
 
         {/* The leader, from the action panel back to the hotspot it belongs to.
             Docking the panel to the edge cost it its tail, and with it the only

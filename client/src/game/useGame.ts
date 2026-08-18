@@ -12,6 +12,7 @@ import catalogJson from "../content/generated/catalog.json";
 import type { ContentAction, ContentFamily } from "../content/types";
 import { ensureDailyBundle } from "../domain/bundle";
 import { resolveChart, type ChartInput } from "../domain/chart";
+import { absenceSince, isNightAt, type Absence } from "../domain/daylight";
 import { executeAction, transitionSleepState, type ExecuteResult } from "../domain/execute";
 import { deriveNeatness } from "../domain/neatness";
 import { applyElapsedTime, createInitialState, hasVisibleChange, localDate } from "../domain/state";
@@ -54,6 +55,12 @@ export interface Game {
   bundle: DailyBundle | null;
   /** Set for a moment after an action, so the UI can explain a refusal. */
   lastResult: ExecuteResult | null;
+  /** Night where the player is, from their clock rather than a switch. */
+  clockIsNight: boolean;
+  /** How long they were away, if it was long enough to be worth saying. */
+  away: Absence | null;
+  /** Stop mentioning the absence — they are plainly back. */
+  dismissAway: () => void;
   setRoom: (room: Room) => void;
   start: (player: NewPlayer) => Promise<void>;
   perform: (actionId: string) => Promise<void>;
@@ -126,6 +133,29 @@ export function useGame(): Game {
     const id = setInterval(() => setToday(Date.now()), 60_000);
     return () => clearInterval(id);
   }, []);
+
+  /**
+   * Night follows the clock, not a switch.
+   *
+   * The same minute tick carries it, so dusk arrives in a session left open
+   * rather than waiting for a reload — which is the point of it being real.
+   */
+  const clockIsNight = record ? isNightAt(today, record.timeZone) : false;
+
+  /**
+   * How long they were gone, measured once when the record loads.
+   *
+   * It has to be captured before anything touches `lastInteractionAt`, or the
+   * first action of the session erases the evidence of the absence it followed.
+   */
+  const [away, setAway] = useState<Absence | null>(null);
+  const measuredAway = useRef(false);
+  useEffect(() => {
+    if (!record || measuredAway.current) return;
+    measuredAway.current = true;
+    const gap = absenceSince(record.state.lastInteractionAt, Date.now());
+    setAway(gap.noticeable ? gap : null);
+  }, [record]);
 
   const player: Player | null = useMemo(() => {
     if (!record) return null;
@@ -300,6 +330,9 @@ export function useGame(): Game {
     room,
     bundle,
     lastResult,
+    clockIsNight,
+    away,
+    dismissAway: () => setAway(null),
     setRoom,
     start,
     perform,
