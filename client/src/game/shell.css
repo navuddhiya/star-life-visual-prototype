@@ -490,6 +490,14 @@
 
 .sl-mirror-choices button[data-on="true"] { background: var(--ochre); color: #38332c; }
 
+/* Three choices side by side in onboarding, same shape as the environments. */
+.sl-presentations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
 .sl-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* Ordered, unlabelled, and nothing named. */

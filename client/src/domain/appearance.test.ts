@@ -148,21 +148,72 @@ describe("finding the ruler's placement", () => {
   });
 });
 
-describe("colouring", () => {
-  it("is not derived from the chart", () => {
+describe("what Venus is wearing", () => {
+  it("takes the cut from the element Venus sits in", () => {
+    expect(deriveAppearance("Aries", "Aries", "Leo").outfitCut).toBe("simple");
+    expect(deriveAppearance("Aries", "Aries", "Taurus").outfitCut).toBe("layered");
+    expect(deriveAppearance("Aries", "Aries", "Libra").outfitCut).toBe("structured");
+    expect(deriveAppearance("Aries", "Aries", "Pisces").outfitCut).toBe("flowing");
+  });
+
+  it("falls back to the rising sign with no Venus", () => {
+    expect(deriveAppearance("Cancer", "Cancer", null).outfitCut).toBe("flowing");
+  });
+
+  it("offers all four across the zodiac", () => {
+    const cuts = new Set(ZODIAC_SIGNS.map((venus) => deriveAppearance("Aries", "Aries", venus).outfitCut));
+    expect([...cuts].sort()).toEqual(["flowing", "layered", "simple", "structured"]);
+  });
+});
+
+describe("what the chart does not decide", () => {
+  const chart = {
+    rising: "Aries",
+    moon: "Libra",
+    mercury: "Cancer",
+    venus: "Taurus",
+    mars: "Virgo",
+    jupiter: "Libra",
+    saturn: "Pisces",
+    neptune: "Capricorn",
+  } as const;
+
+  it("does not derive colouring", () => {
     // The classical sources describe complexion, but they were describing the
     // people in front of them. Structure survives that translation; colour
     // does not, and assigning skin tone by birth chart would be indefensible.
-    const a = appearanceFor("Aries", "Aries");
-    const b = appearanceFor("Pisces", "Cancer");
+    const a = appearanceFor(chart);
+    const b = appearanceFor({ ...chart, rising: "Pisces", venus: "Cancer" });
     expect(a.skinTone).toBe(b.skinTone);
     expect(a.hairColour).toBe(b.hairColour);
   });
 
+  it("does not derive presentation", () => {
+    // A birth chart does not know anyone's gender, and a rule that claimed to
+    // would be inventing one. It is asked for during setup instead.
+    const looks = ZODIAC_SIGNS.map((rising) => appearanceFor({ ...chart, rising }).presentation);
+    expect(new Set(looks).size).toBe(1);
+  });
+
+  it("does not derive the outfit's colours, only its cut", () => {
+    const a = appearanceFor(chart);
+    const b = appearanceFor({ ...chart, venus: "Leo" });
+    expect(a.outfitMain).toBe(b.outfitMain);
+    expect(a.outfitAccent).toBe(b.outfitAccent);
+    expect(a.outfitCut).not.toBe(b.outfitCut);
+  });
+
   it("takes whatever the player chose over the default", () => {
-    const chosen = appearanceFor("Aries", "Aries", { skinTone: 6, hairColour: 2, height: 0.9 });
+    const chosen = appearanceFor(chart, {
+      skinTone: 6,
+      hairColour: 2,
+      height: 0.9,
+      presentation: "masculine",
+      outfitCut: "flowing",
+    });
     expect(chosen.skinTone).toBe(6);
-    expect(chosen.hairColour).toBe(2);
+    expect(chosen.presentation).toBe("masculine");
+    expect(chosen.outfitCut).toBe("flowing");
     expect(chosen.height).toBe(0.9);
   });
 });

@@ -32,6 +32,34 @@ import type { ZodiacSign } from "../content/types";
 
 export type HairTexture = "straight" | "wavy" | "curly";
 
+/**
+ * How the figure is built.
+ *
+ * Asked, never derived. A birth chart does not know anyone's gender, and any
+ * rule that claimed to would be inventing one. It sets the silhouette — the
+ * ratio of shoulder to hip — and which cut of each outfit is drawn.
+ */
+export const PRESENTATIONS = ["feminine", "neutral", "masculine"] as const;
+export type Presentation = (typeof PRESENTATIONS)[number];
+
+/**
+ * The four cuts, which are Venus's four elements wearing clothes.
+ *
+ * Venus is the significator of taste, so the cut follows the element she sits
+ * in: fire wants the striking uncomplicated thing, earth wants weight and
+ * layers, air wants structure and detail, water wants something that moves.
+ * Every presentation has all four; they are drawn differently for each.
+ */
+export const OUTFIT_CUTS = ["simple", "layered", "structured", "flowing"] as const;
+export type OutfitCut = (typeof OUTFIT_CUTS)[number];
+
+const CUT_BY_ELEMENT: Record<string, OutfitCut> = {
+  fire: "simple",
+  earth: "layered",
+  air: "structured",
+  water: "flowing",
+};
+
 export interface Appearance {
   /** 0 short, 1 tall. */
   height: number;
@@ -47,10 +75,19 @@ export interface Appearance {
   /** Indices into the ladders in `scene/palette`. The player's own choice. */
   skinTone: number;
   hairColour: number;
+  /** Asked at the start, never derived. */
+  presentation: Presentation;
+  /** Which of the four, defaulting to whatever Venus suggests. */
+  outfitCut: OutfitCut;
+  outfitMain: number;
+  outfitAccent: number;
 }
 
-/** The only thing on `Appearance` the chart does not decide. */
-export type DerivedAppearance = Omit<Appearance, "skinTone" | "hairColour">;
+/** The parts of `Appearance` the chart actually decides. */
+export type DerivedAppearance = Omit<
+  Appearance,
+  "skinTone" | "hairColour" | "presentation" | "outfitMain" | "outfitAccent"
+>;
 
 /** Traditional rulerships. No modern rulers: Uranus, Neptune and Pluto sit out. */
 export const TRADITIONAL_RULER: Record<ZodiacSign, RulerKey> = {
@@ -77,7 +114,9 @@ export type RulerKey = "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter"
  * "lean and dry, narrow chin", Pisces "short and fleshy, soft", Taurus "short,
  * thick neck, full lips, dark curling hair", and so on.
  */
-const RISING_FORM: Record<ZodiacSign, DerivedAppearance> = {
+type RisingForm = Omit<DerivedAppearance, "outfitCut">;
+
+const RISING_FORM: Record<ZodiacSign, RisingForm> = {
   Aries: { height: 0.55, build: 0.38, faceLength: 0.68, features: 0.85, hairLength: 0.25, hairTexture: "straight" },
   Taurus: { height: 0.34, build: 0.74, faceLength: 0.26, features: 0.28, hairLength: 0.5, hairTexture: "curly" },
   Gemini: { height: 0.78, build: 0.3, faceLength: 0.6, features: 0.58, hairLength: 0.42, hairTexture: "straight" },
@@ -93,7 +132,7 @@ const RISING_FORM: Record<ZodiacSign, DerivedAppearance> = {
 };
 
 /** What the ruling planet does to that form, wherever it happens to be. */
-const RULER_SIGNATURE: Record<RulerKey, Partial<DerivedAppearance>> = {
+const RULER_SIGNATURE: Record<RulerKey, Partial<RisingForm>> = {
   sun: { height: 0.05, build: 0.06, features: 0.04, hairLength: 0.06 },
   moon: { build: 0.08, faceLength: -0.12, features: -0.12 },
   mercury: { height: 0.06, build: -0.09, features: 0.08, hairLength: -0.04 },
@@ -104,7 +143,7 @@ const RULER_SIGNATURE: Record<RulerKey, Partial<DerivedAppearance>> = {
 };
 
 /** And the temperament of the element the ruler is sitting in. */
-const ELEMENT_TEMPER: Record<string, Partial<DerivedAppearance>> = {
+const ELEMENT_TEMPER: Record<string, Partial<RisingForm>> = {
   fire: { height: 0.06, build: -0.04, features: 0.08 },
   earth: { height: -0.06, build: 0.11, features: -0.02 },
   air: { height: 0.11, build: -0.07, faceLength: 0.04 },
@@ -145,13 +184,17 @@ function textureFor(rising: ZodiacSign, rulerSign: ZodiacSign): HairTexture {
  * the rising sign, which is the right answer when there is nothing to dilute it
  * with.
  */
-export function deriveAppearance(rising: ZodiacSign, rulerSign: ZodiacSign | null): DerivedAppearance {
+export function deriveAppearance(
+  rising: ZodiacSign,
+  rulerSign: ZodiacSign | null,
+  venusSign?: ZodiacSign | null,
+): DerivedAppearance {
   const base = RISING_FORM[rising];
   const where = rulerSign ?? rising;
   const ruler = RULER_SIGNATURE[TRADITIONAL_RULER[rising]];
   const temper = ELEMENT_TEMPER[elementOf(where)]!;
 
-  const blend = (key: keyof Omit<DerivedAppearance, "hairTexture">) =>
+  const blend = (key: keyof Omit<DerivedAppearance, "hairTexture" | "outfitCut">) =>
     clamp(base[key] + (ruler[key] ?? 0) + (temper[key] ?? 0), 0, 1);
 
   return {
@@ -161,6 +204,9 @@ export function deriveAppearance(rising: ZodiacSign, rulerSign: ZodiacSign | nul
     features: blend("features"),
     hairLength: blend("hairLength"),
     hairTexture: textureFor(rising, where),
+    // Venus dresses her. With no Venus placement the rising sign stands in,
+    // which is the same fallback the rest of the derivation uses.
+    outfitCut: CUT_BY_ELEMENT[elementOf(venusSign ?? rising)]!,
   };
 }
 
@@ -178,14 +224,30 @@ export function rulerSignOf(chart: ChartInput): ZodiacSign | null {
   return chart[ruler] ?? null;
 }
 
-/** Colouring the chart has no business deciding. See the note at the top. */
-export const DEFAULT_COLOURING = { skinTone: 3, hairColour: 0 };
+/**
+ * Everything the chart has no business deciding.
+ *
+ * Colouring, for the reason at the top of this file. Presentation, because a
+ * birth chart does not know anyone's gender and a rule that claimed to would
+ * be inventing one — it is asked during setup. And the outfit's colours, which
+ * are taste rather than fate; only its cut comes from Venus.
+ */
+export const DEFAULT_CHOICES = {
+  skinTone: 3,
+  hairColour: 0,
+  presentation: "feminine" as Presentation,
+  outfitMain: 2,
+  outfitAccent: 5,
+};
 
 /** A full appearance: the chart's suggestion, with anything the player changed. */
 export function appearanceFor(
-  rising: ZodiacSign,
-  rulerSign: ZodiacSign | null,
+  chart: ChartInput,
   chosen?: Partial<Appearance>,
 ): Appearance {
-  return { ...deriveAppearance(rising, rulerSign), ...DEFAULT_COLOURING, ...chosen };
+  return {
+    ...deriveAppearance(chart.rising, rulerSignOf(chart), chart.venus),
+    ...DEFAULT_CHOICES,
+    ...chosen,
+  };
 }

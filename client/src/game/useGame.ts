@@ -14,7 +14,7 @@ import { ensureDailyBundle } from "../domain/bundle";
 import { resolveChart, type ChartInput } from "../domain/chart";
 import { absenceSince, isNightAt, type Absence } from "../domain/daylight";
 import { executeAction, transitionSleepState, type ExecuteResult } from "../domain/execute";
-import type { Appearance } from "../domain/appearance";
+import type { Appearance, Presentation } from "../domain/appearance";
 import { deriveNeatness } from "../domain/neatness";
 import { applySelfCheck, needsSelfCheck, type SelfCheck } from "../domain/selfcheck";
 import { applyElapsedTime, createInitialState, hasVisibleChange, localDate } from "../domain/state";
@@ -49,6 +49,8 @@ export interface NewPlayer {
   displayName: string;
   chart: ChartInput;
   environment: EnvironmentKey;
+  /** How the figure is built. The chart cannot say, so it is asked. */
+  presentation: Presentation;
 }
 
 export interface Game {
@@ -244,6 +246,8 @@ export function useGame(): Game {
         environment: fresh.environment,
         state: createInitialState(now),
         bundles: {},
+        // The one appearance choice made before the mirror exists.
+        appearance: { presentation: fresh.presentation },
         createdAt: now,
         version: RECORD_VERSION,
       };

@@ -18,7 +18,8 @@
 import type { Appearance } from "../domain/appearance";
 import type { Bearing } from "../domain/bearing";
 import type { EnvironmentTokens } from "./environments";
-import { hairAt, lift, shade, skinAt } from "./palette";
+import { hairAt, lift, outfitAt, shade, skinAt } from "./palette";
+import { Outfit, proportions } from "./outfit";
 
 /**
  * Her palette is her own, deliberately not the environment's.
@@ -120,6 +121,10 @@ function Figure({
   const legHalf = 3 + look.build * 1.6;
   const hipHalf = 20 + look.build * 7;
 
+  // Presentation is a ratio rather than a separate body: the same figure with
+  // the shoulder and hip weighted differently, so build still means build.
+  const { shoulder } = proportions(look.presentation, torsoHalf, hipHalf);
+
   // A long face is narrower as well as taller, which is what "long" means on a
   // head rather than simply "bigger".
   const headRx = 22.5 - look.faceLength * 4.5;
@@ -160,25 +165,29 @@ function Figure({
         style={{ animationDuration: `${bearing.breathSeconds}s` }}
         transform={`translate(0 ${drop}) rotate(${lean} 50 186)`}
       >
-        <path d={`M${50 - torsoHalf} 138 L${50 + torsoHalf} 138 L${50 + hipHalf} 186 L${50 - hipHalf} 186 Z`} fill={env.pop} />
-        <path
-          d={`M${50 - hipHalf} 186 L${50 + hipHalf} 186 L${50 + hipHalf - 1.5} 179 L${50 - hipHalf + 1.5} 179 Z`}
-          fill={env.fabricShade}
-          opacity="0.55"
-          stroke="none"
-        />
-        <rect x={50 - torsoHalf} y={72} width={torsoHalf * 2} height={68} rx={11} fill={CLOTH} />
-        <path d={`M50 72 L50 140`} stroke={CLOTH_SHADE} strokeWidth={INK * 1.4} />
+        {/* Hair first, so it falls down her back. It was drawn after the body
+            and long hair hung over the front of her clothes. */}
+        <BackHair length={look.hairLength} texture={look.hairTexture} colour={HAIR} />
 
-        {/* Arms, resting against the sides of whatever torso she has. */}
-        <rect x={50 - torsoHalf - limb + 1} y={78} width={limb} height={58} rx={limb / 2} fill={SKIN_SHADE} />
-        <rect x={50 + torsoHalf - 1} y={78} width={limb} height={58} rx={limb / 2} fill={SKIN} />
+        <Outfit
+          presentation={look.presentation}
+          cut={look.outfitCut}
+          torsoHalf={torsoHalf}
+          hipHalf={hipHalf}
+          main={outfitAt(look.outfitMain)}
+          accent={outfitAt(look.outfitAccent)}
+          line={LINE}
+          ink={INK}
+        />
+
+        {/* Arms, resting against the sides of whatever shoulders she has. */}
+        <rect x={50 - shoulder - limb + 1} y={80} width={limb} height={56} rx={limb / 2} fill={SKIN_SHADE} />
+        <rect x={50 + shoulder - 1} y={80} width={limb} height={56} rx={limb / 2} fill={SKIN} />
 
         {/* Neck and head. */}
         <rect x={45} y={chin - 18} width={10} height={20} fill={SKIN_SHADE} />
 
-        {/* Hair behind, then face, then the fringe over it. */}
-        <BackHair length={look.hairLength} texture={look.hairTexture} colour={HAIR} />
+        {/* Face, then the fringe over it. */}
         <ellipse cx={50} cy={40} rx={headRx} ry={headRy} fill={SKIN} />
         <ellipse cx={50} cy={40} rx={headRx} ry={headRy} fill="none" stroke={LINE} strokeWidth={INK} />
 

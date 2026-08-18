@@ -13,6 +13,7 @@
 import { useState } from "react";
 
 import { ZODIAC_SIGNS, type ZodiacSign } from "../content/types";
+import { PRESENTATIONS, type Presentation } from "../domain/appearance";
 import type { ChartInput } from "../domain/chart";
 import { ENVIRONMENTS, ENVIRONMENT_KEYS, type EnvironmentKey } from "../scene/environments";
 import { SYSTEM_NOTE } from "./placements";
@@ -45,10 +46,24 @@ const EMPTY_CHART: ChartInput = {
   neptune: "Aries",
 };
 
+/** Named by silhouette, not by identity — it is a drawing decision. */
+const PRESENTATION_LABEL: Record<Presentation, string> = {
+  feminine: "Feminine",
+  neutral: "Neutral",
+  masculine: "Masculine",
+};
+
+const PRESENTATION_HINT: Record<Presentation, string> = {
+  feminine: "Narrower shoulder, fuller hip. Skirts by default.",
+  neutral: "Even through the shoulder and hip.",
+  masculine: "Broader shoulder, narrower hip.",
+};
+
 export function Onboarding({ onStart }: { onStart: (player: NewPlayer) => void }) {
   const [displayName, setDisplayName] = useState("");
   const [chart, setChart] = useState<ChartInput>(EMPTY_CHART);
   const [environment, setEnvironment] = useState<EnvironmentKey>("caves");
+  const [presentation, setPresentation] = useState<Presentation>("neutral");
 
   return (
     <div className="sl-root">
@@ -69,6 +84,25 @@ export function Onboarding({ onStart }: { onStart: (player: NewPlayer) => void }
             placeholder="Your name"
             autoComplete="off"
           />
+        </div>
+
+        {/* Asked, because the chart cannot say and should not pretend to. It
+            sets how the figure is built; everything else about her is either
+            derived from the chart or changed at the mirror later. */}
+        <p className="sl-section-label">How should we build you?</p>
+        <div className="sl-presentations">
+          {PRESENTATIONS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              className="sl-env"
+              aria-pressed={presentation === key}
+              onClick={() => setPresentation(key)}
+            >
+              <span className="sl-env-name">{PRESENTATION_LABEL[key]}</span>
+              <span className="sl-env-blurb">{PRESENTATION_HINT[key]}</span>
+            </button>
+          ))}
         </div>
 
         <p className="sl-section-label">Your placements</p>
@@ -118,7 +152,9 @@ export function Onboarding({ onStart }: { onStart: (player: NewPlayer) => void }
         <button
           type="button"
           className="sl-begin"
-          onClick={() => onStart({ displayName: displayName.trim() || "You", chart, environment })}
+          onClick={() =>
+            onStart({ displayName: displayName.trim() || "You", chart, environment, presentation })
+          }
         >
           Begin
         </button>

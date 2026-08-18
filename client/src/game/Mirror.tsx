@@ -13,6 +13,8 @@ import { RotateCcw, X } from "lucide-react";
 
 import {
   deriveAppearance,
+  OUTFIT_CUTS,
+  PRESENTATIONS,
   TRADITIONAL_RULER,
   type Appearance,
   type HairTexture,
@@ -20,7 +22,7 @@ import {
 import type { ZodiacSign } from "../content/types";
 import { CharacterPreview } from "../scene/character";
 import type { EnvironmentTokens } from "../scene/environments";
-import { HAIR_COLOURS, SKIN_TONES } from "../scene/palette";
+import { HAIR_COLOURS, OUTFIT_COLOURS, SKIN_TONES } from "../scene/palette";
 
 const SLIDERS: Array<{ key: keyof Appearance; label: string; low: string; high: string }> = [
   { key: "height", label: "Stature", low: "Short", high: "Tall" },
@@ -45,6 +47,7 @@ const RULER_LABEL: Record<string, string> = {
 export interface MirrorProps {
   rising: ZodiacSign;
   rulerSign: ZodiacSign | null;
+  venusSign: ZodiacSign | null;
   look: Appearance;
   /** For the clothes in the preview, which pick up the room. */
   env: EnvironmentTokens;
@@ -53,8 +56,8 @@ export interface MirrorProps {
   onClose: () => void;
 }
 
-export function Mirror({ rising, rulerSign, look, env, onChange, onReset, onClose }: MirrorProps) {
-  const suggested = deriveAppearance(rising, rulerSign);
+export function Mirror({ rising, rulerSign, venusSign, look, env, onChange, onReset, onClose }: MirrorProps) {
+  const suggested = deriveAppearance(rising, rulerSign, venusSign);
   const ruler = RULER_LABEL[TRADITIONAL_RULER[rising]];
 
   return (
@@ -77,6 +80,7 @@ export function Mirror({ rising, rulerSign, look, env, onChange, onReset, onClos
           {rising} rising, ruled by {ruler}
           {rulerSign ? `, in ${rulerSign}` : " — which this chart does not record, so the reading is pure " + rising}.
           {" "}The sign gives the form, its ruler signs it, and where that ruler sits sets the temper.
+          {venusSign && ` Venus in ${venusSign} chose the ${suggested.outfitCut} cut.`}
         </p>
 
         {SLIDERS.map(({ key, label, low, high }) => {
@@ -115,6 +119,83 @@ export function Mirror({ rising, rulerSign, look, env, onChange, onReset, onClos
             </div>
           );
         })}
+
+        <div className="sl-mirror-row">
+          <span className="sl-mirror-label">Build</span>
+          <div className="sl-mirror-choices">
+            {PRESENTATIONS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                data-on={look.presentation === key}
+                onClick={() => onChange({ presentation: key })}
+              >
+                {key}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Four cuts, one per element. Venus picks which you start in; all
+            four are always here. */}
+        <div className="sl-mirror-row">
+          <div className="sl-mirror-head">
+            <span className="sl-mirror-label">Outfit</span>
+            {look.outfitCut !== suggested.outfitCut && (
+              <button
+                type="button"
+                className="sl-mirror-revert"
+                onClick={() => onChange({ outfitCut: suggested.outfitCut })}
+              >
+                back to {suggested.outfitCut}
+              </button>
+            )}
+          </div>
+          <div className="sl-mirror-choices">
+            {OUTFIT_CUTS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                data-on={look.outfitCut === key}
+                onClick={() => onChange({ outfitCut: key })}
+              >
+                {key}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="sl-mirror-row">
+          <span className="sl-mirror-label">Outfit colour</span>
+          <div className="sl-swatches">
+            {OUTFIT_COLOURS.map((colour, index) => (
+              <button
+                key={colour}
+                type="button"
+                style={{ background: colour }}
+                data-on={look.outfitMain === index}
+                aria-label={`Outfit colour ${index + 1} of ${OUTFIT_COLOURS.length}`}
+                onClick={() => onChange({ outfitMain: index })}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="sl-mirror-row">
+          <span className="sl-mirror-label">Second colour</span>
+          <div className="sl-swatches">
+            {OUTFIT_COLOURS.map((colour, index) => (
+              <button
+                key={colour}
+                type="button"
+                style={{ background: colour }}
+                data-on={look.outfitAccent === index}
+                aria-label={`Second colour ${index + 1} of ${OUTFIT_COLOURS.length}`}
+                onClick={() => onChange({ outfitAccent: index })}
+              />
+            ))}
+          </div>
+        </div>
 
         <div className="sl-mirror-row">
           <span className="sl-mirror-label">Texture</span>

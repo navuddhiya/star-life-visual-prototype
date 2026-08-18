@@ -27,10 +27,30 @@ export const HAIR_COLOURS = [
   "#2A2E48",
 ] as const;
 
+/**
+ * Cloth. Wider than the other two ladders because clothes are the one thing
+ * here anybody actually chooses freely, and it stays off the chrome's three
+ * so an outfit never competes with the interface for the same hue.
+ */
+export const OUTFIT_COLOURS = [
+  "#B8503F",
+  "#C97F3A",
+  "#D9A54E",
+  "#7E8F63",
+  "#3F7A6E",
+  "#4E6E9E",
+  "#6B5A93",
+  "#B0708A",
+  "#E4DCCB",
+  "#8A8375",
+  "#3A3A3E",
+] as const;
+
 const clampIndex = (index: number, length: number) => Math.max(0, Math.min(length - 1, Math.round(index)));
 
 export const skinAt = (index: number) => SKIN_TONES[clampIndex(index, SKIN_TONES.length)]!;
 export const hairAt = (index: number) => HAIR_COLOURS[clampIndex(index, HAIR_COLOURS.length)]!;
+export const outfitAt = (index: number) => OUTFIT_COLOURS[clampIndex(index, OUTFIT_COLOURS.length)]!;
 
 /** Mix a hex colour towards another. `amount` 0 leaves it, 1 replaces it. */
 export function mix(hex: string, towards: string, amount: number): string {

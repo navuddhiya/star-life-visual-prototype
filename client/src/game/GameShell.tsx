@@ -124,7 +124,7 @@ export function GameShell() {
   // so it comes back null and the derivation reads as undiluted Leo.
   const rising = record.chart.rising;
   const rulerSign = rulerSignOf(record.chart);
-  const look = appearanceFor(rising, rulerSign, record.appearance as Partial<Appearance> | undefined);
+  const look = appearanceFor(record.chart, record.appearance as Partial<Appearance> | undefined);
 
   // What is asking, and which way to go for it. Null most of the time — a
   // marker that is always on is not a signal, it is decoration.
@@ -294,6 +294,7 @@ export function GameShell() {
           <Mirror
             rising={rising}
             rulerSign={rulerSign}
+            venusSign={record.chart.venus}
             look={look}
             env={env}
             onChange={game.changeAppearance}
