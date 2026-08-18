@@ -140,7 +140,7 @@
     "placementCategory": "rising",
     "placementValue": "Cancer",
     "variationId": 1,
-    "title": "Dust one kept thing",
+    "title": "Dust one photograph",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 6,
@@ -170,14 +170,14 @@
     "placementCategory": "rising",
     "placementValue": "Cancer",
     "variationId": 3,
-    "title": "Say one true thing",
+    "title": "Tell the mirror first",
     "stationId": "mirror",
     "animationId": "standing",
     "energyCost": 6,
     "mindDelta": 15,
     "bodyDelta": 11,
     "soulDelta": 21,
-    "why": "You decide how much to show. Say the unedited version to yourself."
+    "why": "You decide how much to show. Try the unedited version here."
   },
   {
     "id": "manifestation:rising:Leo:1",
@@ -185,14 +185,14 @@
     "placementCategory": "rising",
     "placementValue": "Leo",
     "variationId": 1,
-    "title": "Put one thing forward",
+    "title": "Bring one book forward",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 8,
     "mindDelta": 17,
     "bodyDelta": 12,
     "soulDelta": 23,
-    "why": "You show what is worth showing. Move one good thing to the front."
+    "why": "You show what is worth showing. Move it to the front of the shelf."
   },
   {
     "id": "manifestation:rising:Leo:2",
@@ -290,14 +290,14 @@
     "placementCategory": "rising",
     "placementValue": "Libra",
     "variationId": 2,
-    "title": "Sit and want something",
+    "title": "Put your feet up",
     "stationId": "sofa_chair",
     "animationId": "sitting",
     "energyCost": 6,
     "mindDelta": 15,
     "bodyDelta": 11,
     "soulDelta": 15,
-    "why": "You lead with their preference. Sit still and find your own."
+    "why": "You lead with their preference. Take the comfortable seat first."
   },
   {
     "id": "manifestation:rising:Libra:3",
@@ -320,14 +320,14 @@
     "placementCategory": "rising",
     "placementValue": "Scorpio",
     "variationId": 1,
-    "title": "Sit with one question",
+    "title": "Sit facing the window",
     "stationId": "sofa_chair",
     "animationId": "meditating",
     "energyCost": 8,
     "mindDelta": 23,
     "bodyDelta": 12,
     "soulDelta": 23,
-    "why": "You go all the way down or not at all. One question, no answer needed."
+    "why": "You go all the way down or not at all. One long look, no conclusion."
   },
   {
     "id": "manifestation:rising:Scorpio:2",
@@ -335,14 +335,14 @@
     "placementCategory": "rising",
     "placementValue": "Scorpio",
     "variationId": 2,
-    "title": "Stay past the flinch",
+    "title": "Sit through one song",
     "stationId": "sofa_chair",
     "animationId": "sitting",
     "energyCost": 8,
     "mindDelta": 23,
     "bodyDelta": 12,
     "soulDelta": 23,
-    "why": "You leave when it gets close. Stay two minutes longer than you want to."
+    "why": "You leave when it gets close. Stay until the track ends."
   },
   {
     "id": "manifestation:rising:Scorpio:3",
@@ -470,14 +470,14 @@
     "placementCategory": "rising",
     "placementValue": "Aquarius",
     "variationId": 2,
-    "title": "Write the worse idea",
+    "title": "Write the discarded one",
     "stationId": "desk",
     "animationId": "writing",
     "energyCost": 8,
     "mindDelta": 23,
     "bodyDelta": 7,
     "soulDelta": 17,
-    "why": "You describe it accurately. Write the version you would normally discard."
+    "why": "You describe it accurately. Write the version you would normally bin."
   },
   {
     "id": "manifestation:rising:Aquarius:3",
@@ -545,14 +545,14 @@
     "placementCategory": "jupiter_sign",
     "placementValue": "Aries",
     "variationId": 1,
-    "title": "Clear one unfinished thing",
+    "title": "Shelve one half-done project",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 8,
     "mindDelta": 17,
     "bodyDelta": 12,
     "soulDelta": 23,
-    "why": "You start more than you finish. Take one abandoned thing off the shelf."
+    "why": "You start more than you finish. Put one away and call it done."
   },
   {
     "id": "manifestation:jupiter_sign:Aries:2",
@@ -575,14 +575,14 @@
     "placementCategory": "jupiter_sign",
     "placementValue": "Aries",
     "variationId": 3,
-    "title": "Sit with the unfinished",
+    "title": "Sit before you start",
     "stationId": "sofa_chair",
     "animationId": "meditating",
     "energyCost": 8,
     "mindDelta": 17,
     "bodyDelta": 12,
     "soulDelta": 23,
-    "why": "You would rather begin again. Sit with what is half-done instead."
+    "why": "You would rather begin again. Sit in the room with what is open."
   },
   {
     "id": "manifestation:jupiter_sign:Taurus:1",
@@ -590,14 +590,14 @@
     "placementCategory": "jupiter_sign",
     "placementValue": "Taurus",
     "variationId": 1,
-    "title": "Take one thing off",
+    "title": "Take one book off",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 6,
     "mindDelta": 10,
     "bodyDelta": 18,
     "soulDelta": 15,
-    "why": "You keep more than you need. Remove one thing and see if you miss it."
+    "why": "You keep more than you need. Remove one and see if you miss it."
   },
   {
     "id": "manifestation:jupiter_sign:Taurus:2",
@@ -635,14 +635,14 @@
     "placementCategory": "jupiter_sign",
     "placementValue": "Gemini",
     "variationId": 1,
-    "title": "Answer one old question",
+    "title": "Finish an old note",
     "stationId": "desk",
     "animationId": "writing",
     "energyCost": 6,
     "mindDelta": 21,
     "bodyDelta": 6,
     "soulDelta": 10,
-    "why": "You collect questions. Pick one you have carried a while and finish it."
+    "why": "You collect questions. Go back and finish one you started."
   },
   {
     "id": "manifestation:jupiter_sign:Gemini:2",
@@ -650,14 +650,14 @@
     "placementCategory": "jupiter_sign",
     "placementValue": "Gemini",
     "variationId": 2,
-    "title": "Sit with one idea",
+    "title": "Sit without your book",
     "stationId": "sofa_chair",
     "animationId": "sitting",
     "energyCost": 6,
     "mindDelta": 21,
     "bodyDelta": 6,
     "soulDelta": 10,
-    "why": "You grow by asking. Stay with a single thought long enough to bore you."
+    "why": "You grow by asking. Stay with one thought long enough to bore yourself."
   },
   {
     "id": "manifestation:jupiter_sign:Gemini:3",
@@ -725,14 +725,14 @@
     "placementCategory": "jupiter_sign",
     "placementValue": "Leo",
     "variationId": 1,
-    "title": "Display one finished thing",
+    "title": "Shelve something you finished",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 8,
     "mindDelta": 17,
     "bodyDelta": 12,
     "soulDelta": 23,
-    "why": "You grow with an audience. Put out something you actually completed."
+    "why": "You grow with an audience. Put out the one you actually completed."
   },
   {
     "id": "manifestation:jupiter_sign:Leo:2",
@@ -770,14 +770,14 @@
     "placementCategory": "jupiter_sign",
     "placementValue": "Virgo",
     "variationId": 1,
-    "title": "Fix one small thing",
+    "title": "Straighten one crooked spine",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 6,
     "mindDelta": 15,
     "bodyDelta": 18,
     "soulDelta": 10,
-    "why": "You improve the method endlessly. One fix, then leave it alone."
+    "why": "You improve the method endlessly. One spine, then leave the shelf."
   },
   {
     "id": "manifestation:jupiter_sign:Virgo:2",
@@ -860,14 +860,14 @@
     "placementCategory": "jupiter_sign",
     "placementValue": "Scorpio",
     "variationId": 1,
-    "title": "Sit past the flinch",
+    "title": "Sit without the blanket",
     "stationId": "sofa_chair",
     "animationId": "meditating",
     "energyCost": 8,
     "mindDelta": 23,
     "bodyDelta": 12,
     "soulDelta": 23,
-    "why": "You grow past comfortable. Notice where you would stop, then stay."
+    "why": "You grow past comfortable. Notice where you would reach, and do not."
   },
   {
     "id": "manifestation:jupiter_sign:Scorpio:2",
@@ -1235,14 +1235,14 @@
     "placementCategory": "jupiter_house",
     "placementValue": "4th",
     "variationId": 2,
-    "title": "Tend one growing thing",
+    "title": "Prune one dead leaf",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 6,
     "mindDelta": 15,
     "bodyDelta": 11,
     "soulDelta": 21,
-    "why": "There is more to look after each year. Do it for one plant, well."
+    "why": "There is more to look after each year. Do it for one plant, properly."
   },
   {
     "id": "manifestation:jupiter_house:4th:3",
@@ -1400,14 +1400,14 @@
     "placementCategory": "jupiter_house",
     "placementValue": "8th",
     "variationId": 1,
-    "title": "Sit with one ending",
+    "title": "Sit in the dark",
     "stationId": "sofa_chair",
     "animationId": "meditating",
     "energyCost": 8,
     "mindDelta": 23,
     "bodyDelta": 12,
     "soulDelta": 23,
-    "why": "You grow through what ends. Sit with one of them, deliberately."
+    "why": "You grow through what ends. Sit in it before the lamp goes on."
   },
   {
     "id": "manifestation:jupiter_house:8th:2",
@@ -1475,14 +1475,14 @@
     "placementCategory": "jupiter_house",
     "placementValue": "9th",
     "variationId": 3,
-    "title": "Sit here on purpose",
+    "title": "Sit facing the wall",
     "stationId": "sofa_chair",
     "animationId": "meditating",
     "energyCost": 8,
     "mindDelta": 17,
     "bodyDelta": 12,
     "soulDelta": 23,
-    "why": "You see clearly at a distance. Try seeing this room that way."
+    "why": "You see clearly at a distance. Try it with nothing to look at."
   },
   {
     "id": "manifestation:jupiter_house:10th:1",
@@ -1580,14 +1580,14 @@
     "placementCategory": "jupiter_house",
     "placementValue": "12th",
     "variationId": 1,
-    "title": "Sit in the quiet",
+    "title": "Turn the lamp off",
     "stationId": "sofa_chair",
     "animationId": "meditating",
     "energyCost": 6,
     "mindDelta": 15,
     "bodyDelta": 6,
     "soulDelta": 21,
-    "why": "The growing happens out of sight. Give it somewhere quiet to happen."
+    "why": "The growing happens out of sight. Give it somewhere dark to happen."
   },
   {
     "id": "manifestation:jupiter_house:12th:2",
@@ -1610,7 +1610,7 @@
     "placementCategory": "jupiter_house",
     "placementValue": "12th",
     "variationId": 3,
-    "title": "Put one thing away",
+    "title": "Put one book back",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 6,
@@ -1625,14 +1625,14 @@
     "placementCategory": "venus_sign",
     "placementValue": "Aries",
     "variationId": 1,
-    "title": "Write what you want",
+    "title": "Write it in pen",
     "stationId": "desk",
     "animationId": "writing",
     "energyCost": 8,
     "mindDelta": 17,
     "bodyDelta": 12,
     "soulDelta": 23,
-    "why": "You want it now. Naming it is faster than chasing it."
+    "why": "You want it now. Committing it to ink is faster than chasing it."
   },
   {
     "id": "manifestation:venus_sign:Aries:2",
@@ -1640,14 +1640,14 @@
     "placementCategory": "venus_sign",
     "placementValue": "Aries",
     "variationId": 2,
-    "title": "Sit on the wanting",
+    "title": "Sit on your hands",
     "stationId": "sofa_chair",
     "animationId": "meditating",
     "energyCost": 8,
     "mindDelta": 17,
     "bodyDelta": 12,
     "soulDelta": 23,
-    "why": "You want it immediately. Sit with the wanting before acting on it."
+    "why": "You want it immediately. Ten minutes of not reaching for it."
   },
   {
     "id": "manifestation:venus_sign:Aries:3",
@@ -1670,14 +1670,14 @@
     "placementCategory": "venus_sign",
     "placementValue": "Taurus",
     "variationId": 1,
-    "title": "Handle one good thing",
+    "title": "Hold the best one",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 6,
     "mindDelta": 10,
     "bodyDelta": 18,
     "soulDelta": 21,
-    "why": "You wait for the good one. Pick it up and remember why."
+    "why": "You wait for the good one. Pick it up and remember why you waited."
   },
   {
     "id": "manifestation:venus_sign:Taurus:2",
@@ -1700,7 +1700,7 @@
     "placementCategory": "venus_sign",
     "placementValue": "Taurus",
     "variationId": 3,
-    "title": "Look at one thing",
+    "title": "Watch one rooftop",
     "stationId": "window",
     "animationId": "standing",
     "energyCost": 6,
@@ -1730,14 +1730,14 @@
     "placementCategory": "venus_sign",
     "placementValue": "Gemini",
     "variationId": 2,
-    "title": "Stay with one thing",
+    "title": "Finish the open book",
     "stationId": "sofa_chair",
     "animationId": "sitting",
     "energyCost": 6,
     "mindDelta": 21,
     "bodyDelta": 6,
     "soulDelta": 15,
-    "why": "You go off what you asked for. Stay with this one a while longer."
+    "why": "You go off what you asked for. This one is already started."
   },
   {
     "id": "manifestation:venus_sign:Gemini:3",
@@ -1760,7 +1760,7 @@
     "placementCategory": "venus_sign",
     "placementValue": "Cancer",
     "variationId": 1,
-    "title": "Hold one kept thing",
+    "title": "Hold one photograph",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 6,
@@ -1790,7 +1790,7 @@
     "placementCategory": "venus_sign",
     "placementValue": "Cancer",
     "variationId": 3,
-    "title": "Sit with one memory",
+    "title": "Keep the blanket close",
     "stationId": "sofa_chair",
     "animationId": "meditating",
     "energyCost": 6,
@@ -1805,14 +1805,14 @@
     "placementCategory": "venus_sign",
     "placementValue": "Leo",
     "variationId": 1,
-    "title": "Front the best thing",
+    "title": "Turn one spine out",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 8,
     "mindDelta": 17,
     "bodyDelta": 12,
     "soulDelta": 23,
-    "why": "You show what is worth showing. Move it where it can be seen."
+    "why": "You show what is worth showing. Face it into the room."
   },
   {
     "id": "manifestation:venus_sign:Leo:2",
@@ -1865,14 +1865,14 @@
     "placementCategory": "venus_sign",
     "placementValue": "Virgo",
     "variationId": 2,
-    "title": "Sit with a flaw",
+    "title": "Leave the cushion crooked",
     "stationId": "sofa_chair",
     "animationId": "sitting",
     "energyCost": 6,
     "mindDelta": 15,
     "bodyDelta": 18,
     "soulDelta": 15,
-    "why": "You can name what is wrong. Sit with one and leave it wrong."
+    "why": "You can name what is wrong. Leave one thing wrong and sit down."
   },
   {
     "id": "manifestation:venus_sign:Virgo:3",
@@ -1940,14 +1940,14 @@
     "placementCategory": "venus_sign",
     "placementValue": "Scorpio",
     "variationId": 1,
-    "title": "Sit with the wanting",
+    "title": "Stay in the chair",
     "stationId": "sofa_chair",
     "animationId": "meditating",
     "energyCost": 8,
     "mindDelta": 23,
     "bodyDelta": 12,
     "soulDelta": 23,
-    "why": "You want all or nothing. Stay with the wanting without acting on it."
+    "why": "You want all or nothing. Stay put and let the wanting pass."
   },
   {
     "id": "manifestation:venus_sign:Scorpio:2",
@@ -1970,7 +1970,7 @@
     "placementCategory": "venus_sign",
     "placementValue": "Scorpio",
     "variationId": 3,
-    "title": "Write the unsent thing",
+    "title": "Write the unsent letter",
     "stationId": "desk",
     "animationId": "writing",
     "energyCost": 8,
@@ -2045,7 +2045,7 @@
     "placementCategory": "venus_sign",
     "placementValue": "Capricorn",
     "variationId": 2,
-    "title": "Keep the oldest thing",
+    "title": "Keep the oldest book",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 8,
@@ -2090,14 +2090,14 @@
     "placementCategory": "venus_sign",
     "placementValue": "Aquarius",
     "variationId": 2,
-    "title": "Write the strange idea",
+    "title": "Write in the margin",
     "stationId": "desk",
     "animationId": "writing",
     "energyCost": 8,
     "mindDelta": 23,
     "bodyDelta": 7,
     "soulDelta": 17,
-    "why": "You like being the only one. Write the version nobody else would."
+    "why": "You like being the only one. Put it where nobody looks."
   },
   {
     "id": "manifestation:venus_sign:Aquarius:3",
@@ -2105,7 +2105,7 @@
     "placementCategory": "venus_sign",
     "placementValue": "Aquarius",
     "variationId": 3,
-    "title": "Spot the odd thing",
+    "title": "Find the odd roof",
     "stationId": "window",
     "animationId": "standing",
     "energyCost": 8,
@@ -2120,7 +2120,7 @@
     "placementCategory": "venus_sign",
     "placementValue": "Pisces",
     "variationId": 1,
-    "title": "Sit with the feeling",
+    "title": "Pull the blanket up",
     "stationId": "sofa_chair",
     "animationId": "meditating",
     "energyCost": 6,
@@ -2135,14 +2135,14 @@
     "placementCategory": "venus_sign",
     "placementValue": "Pisces",
     "variationId": 2,
-    "title": "Watch without wanting",
+    "title": "Watch the street empty",
     "stationId": "window",
     "animationId": "standing",
     "energyCost": 6,
     "mindDelta": 15,
     "bodyDelta": 6,
     "soulDelta": 21,
-    "why": "You mix the feeling up with the object. Look, and want nothing."
+    "why": "You mix the feeling up with the object. Look, and buy nothing."
   },
   {
     "id": "manifestation:venus_sign:Pisces:3",
@@ -2150,7 +2150,7 @@
     "placementCategory": "venus_sign",
     "placementValue": "Pisces",
     "variationId": 3,
-    "title": "Touch one loved thing",
+    "title": "Hold the smallest one",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 6,
@@ -2210,7 +2210,7 @@
     "placementCategory": "venus_house",
     "placementValue": "2nd",
     "variationId": 1,
-    "title": "Remove one owned thing",
+    "title": "Give one book away",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 6,
@@ -2225,14 +2225,14 @@
     "placementCategory": "venus_house",
     "placementValue": "2nd",
     "variationId": 2,
-    "title": "Sit and want less",
+    "title": "Sit with empty hands",
     "stationId": "sofa_chair",
     "animationId": "meditating",
     "energyCost": 6,
     "mindDelta": 10,
     "bodyDelta": 18,
     "soulDelta": 21,
-    "why": "You measure yourself in things. Sit, and be worth the same without them."
+    "why": "You measure yourself in things. Sit, and be worth the same without."
   },
   {
     "id": "manifestation:venus_house:2nd:3",
@@ -2435,7 +2435,7 @@
     "placementCategory": "venus_house",
     "placementValue": "7th",
     "variationId": 1,
-    "title": "Keep one unshared thing",
+    "title": "Keep one shelf yours",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 6,
@@ -2480,7 +2480,7 @@
     "placementCategory": "venus_house",
     "placementValue": "8th",
     "variationId": 1,
-    "title": "Sit and want openly",
+    "title": "Say it out loud",
     "stationId": "sofa_chair",
     "animationId": "meditating",
     "energyCost": 8,
@@ -2495,14 +2495,14 @@
     "placementCategory": "venus_house",
     "placementValue": "8th",
     "variationId": 2,
-    "title": "Name the real want",
+    "title": "Say the plain version",
     "stationId": "sofa_chair",
     "animationId": "sitting",
     "energyCost": 8,
     "mindDelta": 23,
     "bodyDelta": 12,
     "soulDelta": 23,
-    "why": "You keep it hidden even from yourself. Name it once, plainly."
+    "why": "You keep it hidden even from yourself. Say it once, plainly."
   },
   {
     "id": "manifestation:venus_house:8th:3",
@@ -2540,14 +2540,14 @@
     "placementCategory": "venus_house",
     "placementValue": "9th",
     "variationId": 2,
-    "title": "Write one new idea",
+    "title": "Write one page fast",
     "stationId": "desk",
     "animationId": "writing",
     "energyCost": 8,
     "mindDelta": 17,
     "bodyDelta": 12,
     "soulDelta": 23,
-    "why": "You are hungry for other ideas. Get one down before it moves on."
+    "why": "You are hungry for other ideas. Get it down before it moves on."
   },
   {
     "id": "manifestation:venus_house:9th:3",
@@ -2660,7 +2660,7 @@
     "placementCategory": "venus_house",
     "placementValue": "12th",
     "variationId": 1,
-    "title": "Sit with it unsaid",
+    "title": "Sit and say nothing",
     "stationId": "sofa_chair",
     "animationId": "meditating",
     "energyCost": 6,
@@ -2690,7 +2690,7 @@
     "placementCategory": "venus_house",
     "placementValue": "12th",
     "variationId": 3,
-    "title": "Keep one secret thing",
+    "title": "Keep one book hidden",
     "stationId": "hobby_shelf",
     "animationId": "arranging",
     "energyCost": 6,

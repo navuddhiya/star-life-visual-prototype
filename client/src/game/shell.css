@@ -484,6 +484,7 @@
 .sl-why {
   grid-area: cost;
   justify-self: start;
+  display: inline-flex;
 }
 
 .sl-why-mark {
@@ -527,27 +528,23 @@
   line-height: 1;
 }
 
-/* The reading, on hover or tap. Absolutely positioned so showing it never
-   resizes the bubble or moves the rows beneath it. */
-.sl-why {
-  position: relative;
-  display: inline-flex;
-  flex: none;
+/* The reading, opened inside its own tile.
+   It used to be absolutely positioned so it would not resize a small floating
+   bubble. The bubble is a scrolling side panel now, and `overflow-y: auto`
+   clips on both axes — anything positioned outside the tile was invisible no
+   matter what it was anchored to. In flow, nothing can clip it. */
+.sl-why-tip {
+  display: block;
+  margin-top: 9px;
+  padding: 9px 11px 10px;
+  background: var(--chrome-raised);
+  border-radius: var(--radius-sm);
+  animation: sl-why-open 140ms ease-out;
 }
 
-.sl-why-tip {
-  display: none;
-  position: absolute;
-  top: calc(100% + 7px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 240px;
-  padding: 8px 10px;
-  background: var(--chrome-bg);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
-  z-index: 5;
+@keyframes sl-why-open {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .sl-why-placement {
@@ -557,7 +554,7 @@
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--ochre);
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 .sl-why-text { display: block; font-size: 13px; line-height: 1.45; color: var(--ink-muted); }
@@ -944,13 +941,8 @@
   height: 46%;
 }
 
-/* ---------- Why tooltip visibility ---------- */
-
-/* Tapped open. */
-.sl-action[data-why="true"] .sl-why-tip { display: block; }
-
-
-
+/* The reading's visibility is React's job now — the element is only rendered
+   while it is open, so there is no CSS rule left to fight with it. */
 
 /* ---------- Scene surfaces and ambient motion ---------- */
 

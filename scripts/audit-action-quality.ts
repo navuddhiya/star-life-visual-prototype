@@ -22,6 +22,7 @@ const CATALOG = path.join(process.cwd(), "client/src/content/generated/catalog.j
 
 interface Action {
   id: string;
+  contentFamily: string;
   placementCategory: string;
   placementValue: string;
   variationId: number;
@@ -69,10 +70,34 @@ const INTERIOR = new Set([
 /**
  * What is actually at each station. Shared with the writing guide, so the
  * audit and the author mean the same thing by "the fridge".
+ *
+ * Nouns and verbs both count. For some stations the verb *is* the
+ * identification — writing names a desk as surely as the word desk does, and
+ * washing names a sink. Cutting the verbs out was an overcorrection after
+ * "Sit with one question" scored as naming the armchair; the real fault there
+ * was the object, and check 3 below is what catches it.
  */
 const AT_STATION: Record<string, string[]> = Object.fromEntries(
   Object.entries(STATION_VOCABULARY).map(([station, v]) => [station, [...v.nouns, ...v.verbs]]),
 );
+
+/**
+ * Nouns with nothing to hold on to.
+ *
+ * "Focus on confidence" was the keyword wearing a verb. "Sit with one
+ * question" is the same shape with a better verb — the act is real but the
+ * object is not, so there is still nothing to actually do. This catches the
+ * second version of the first mistake.
+ */
+const ABSTRACT_OBJECT = new Set([
+  "confidence", "stability", "balance", "intensity", "optimism", "discipline", "surrender",
+  "fire", "gratitude", "care", "depth", "faith", "authority", "presence", "openness",
+  "worthiness", "grace", "passion", "integrity", "compassion", "respect", "warmth", "roots",
+  "pleasure", "wanting", "want", "feeling", "flaw", "question", "idea", "ending", "memory",
+  "discomfort", "flinch", "unfinished", "quiet", "wanting", "thing", "truth", "possibility",
+  "beauty", "power", "desire", "abundance", "prosperity", "harmony", "peace", "spirit",
+  "vision", "dreams", "mystery", "wisdom", "purpose", "meaning", "energy", "aura",
+]);
 
 const firstWord = (title: string) => title.trim().split(/\s+/)[0]!.toLowerCase().replace(/[^a-z]/g, "");
 
@@ -138,6 +163,27 @@ for (const [station, e] of [...byStation.entries()].sort((a, b) => a[1].named / 
   );
 }
 
-console.log("\n3. Does the reading explain the action, or only the placement?");
+console.log("\n3. Is there anything to actually hold on to?");
+const vague = actions.filter((a) =>
+  a.title
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, "")
+    .split(/\s+/)
+    .some((word) => ABSTRACT_OBJECT.has(word)),
+);
+const byFamily = new Map<string, number>();
+for (const a of vague) byFamily.set(a.contentFamily, (byFamily.get(a.contentFamily) ?? 0) + 1);
+console.log(`   titles whose object is an abstraction  ${vague.length}  (${pc(vague.length)})`);
+for (const [family, n] of [...byFamily.entries()].sort((a, b) => b[1] - a[1])) {
+  console.log(`     ${family.padEnd(16)} ${n}`);
+}
+console.log(
+  `   examples: ${vague
+    .slice(0, 8)
+    .map((a) => `"${a.title}"`)
+    .join(", ")}`,
+);
+
+console.log("\n4. Does the reading explain the action, or only the placement?");
 console.log(`   placements whose variations share one reading  ${sharedWhy}/${whysByPlacement.size}`);
 console.log(`   so a reading can describe at most one of the three actions it is shown against.`);

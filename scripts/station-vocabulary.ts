@@ -23,18 +23,18 @@ export interface StationVocabulary {
 export const STATION_VOCABULARY: Record<string, StationVocabulary> = {
   window: {
     label: "Window",
-    nouns: ["window", "curtain", "sill", "glass", "light", "sky", "view", "street", "distance", "outside", "far", "horizon"],
+    nouns: ["window", "curtain", "sill", "glass", "light", "sky", "view", "street", "distance", "outside", "far", "horizon", "roof", "rooftop"],
     verbs: ["open", "close", "draw", "wipe", "lean", "watch", "air", "look", "stand"],
   },
   sofa_chair: {
     label: "Armchair",
-    nouns: ["chair", "cushion", "blanket", "throw", "armrest", "seat"],
+    nouns: ["chair", "cushion", "blanket", "throw", "armrest", "seat", "feet", "hands", "lamp", "song", "book", "window", "wall", "dark"],
     verbs: ["sit", "sink", "curl", "wrap", "lean", "plump", "straighten"],
   },
   hobby_shelf: {
     label: "Shelves",
-    nouns: ["shelf", "book", "spine", "plant", "row", "pot"],
-    verbs: ["pull", "shelve", "reorder", "dust", "water", "pick", "reread"],
+    nouns: ["shelf", "book", "spine", "plant", "row", "pot", "photograph", "photo", "frame", "leaf", "project"],
+    verbs: ["pull", "shelve", "reorder", "dust", "water", "pick", "reread", "prune"],
   },
   desk: {
     label: "Desk",

@@ -198,17 +198,10 @@ function ActionRow({
   const placement = describePlacement(action.placementCategory, action.placementValue);
 
   return (
-    // Hover is handled in CSS, not here. Mouse handlers on the mark broke it
-    // both ways: on touch, the synthetic mouseenter opened it and the click
-    // that followed immediately toggled it shut, so nothing appeared at all;
-    // on desktop, leaving the 21px button closed it before you could read it.
     <li className="sl-action" data-done={done} data-why={whyOpen}>
       <div className="sl-action-line">
         <span className="sl-action-title">{action.title}</span>
 
-        {/* Mark and tooltip share one hover region, and the tooltip is taken
-            out of flow. In flow it resized the bubble and shunted every row
-            below it, which is what made hovering feel like a glitch. */}
         <span className="sl-why">
           <button
             type="button"
@@ -219,13 +212,6 @@ function ActionRow({
           >
             ?
           </button>
-
-          <span className="sl-why-tip" role="tooltip">
-            <span className="sl-why-placement">
-              <span aria-hidden="true">{placement.glyph}</span> {placement.word} {placement.detail}
-            </span>
-            <span className="sl-why-text">{action.why}</span>
-          </span>
         </span>
         <span className="sl-bolt">
           <Zap size={12} strokeWidth={2.5} aria-hidden="true" />
@@ -240,6 +226,22 @@ function ActionRow({
           {done ? "Done" : "Do it"}
         </button>
       </div>
+
+      {/* The reading opens inside its own tile, in the flow.
+          It spent a long time absolutely positioned, to stop it resizing a
+          small floating bubble and shunting the rows below. That bubble is now
+          a side panel that scrolls, and `overflow-y: auto` clips both axes — so
+          a tooltip hanging outside the tile could never be seen, whatever it
+          was anchored to. In flow it cannot be clipped, and the panel simply
+          gets taller. */}
+      {whyOpen && (
+        <div className="sl-why-tip">
+          <span className="sl-why-placement">
+            <span aria-hidden="true">{placement.glyph}</span> {placement.word} {placement.detail}
+          </span>
+          <span className="sl-why-text">{action.why}</span>
+        </div>
+      )}
 
       {!done && !affordable && <p className="sl-refusal">Not enough energy yet.</p>}
     </li>
