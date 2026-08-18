@@ -490,6 +490,16 @@
 
 .sl-mirror-choices button[data-on="true"] { background: var(--ochre); color: #38332c; }
 
+/* The environments are Human Design's, and the note is how anyone would know
+   to go and look theirs up rather than picking the prettiest room. */
+.sl-env-note {
+  max-width: 62ch;
+  margin: -2px 0 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
 /* Three choices side by side in onboarding, same shape as the environments. */
 .sl-presentations {
   display: grid;

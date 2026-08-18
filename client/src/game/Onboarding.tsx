@@ -16,6 +16,7 @@ import { ZODIAC_SIGNS, type ZodiacSign } from "../content/types";
 import { PRESENTATIONS, type Presentation } from "../domain/appearance";
 import type { ChartInput } from "../domain/chart";
 import { ENVIRONMENTS, ENVIRONMENT_KEYS, type EnvironmentKey } from "../scene/environments";
+import { ENVIRONMENT_NOTE } from "./EnvironmentPicker";
 import { SYSTEM_NOTE } from "./placements";
 import type { NewPlayer } from "./useGame";
 
@@ -134,6 +135,9 @@ export function Onboarding({ onStart }: { onStart: (player: NewPlayer) => void }
         </div>
 
         <p className="sl-section-label">Choose your environment</p>
+        <p className="sl-env-note">
+          {ENVIRONMENT_NOTE} You can change it later from any window.
+        </p>
         <div className="sl-envs">
           {ENVIRONMENT_KEYS.map((key) => (
             <button

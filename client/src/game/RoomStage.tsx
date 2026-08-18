@@ -190,6 +190,8 @@ export interface RoomStageProps {
   onOpenJournal: () => void;
   /** Tapping the mirror. */
   onOpenMirror: () => void;
+  /** Tapping a window. Every room has one, and any of them will do. */
+  onOpenEnvironment: () => void;
   /** Who she is. */
   look: Appearance;
   openStation: string | null;
@@ -209,6 +211,7 @@ export function RoomStage({
   onPickArt,
   onOpenJournal,
   onOpenMirror,
+  onOpenEnvironment,
   look,
   openStation,
   onSelectStation,
@@ -245,6 +248,16 @@ export function RoomStage({
    * box floating near the ceiling. The action hotspot sits over this and wins
    * where they overlap, so there is no need to leave it room.
    */
+  /**
+   * The window opens the environment picker.
+   *
+   * It is the one object in the room that is about where you are rather than
+   * what you are doing, and every room has one — so wherever you are standing,
+   * the way to change where you live is in front of you.
+   */
+  const windowPiece = scenery.find((piece) => piece.isWindow);
+  const windowBox = windowPiece ? project(windowPiece.rect, depthOf(windowPiece.label)) : null;
+
   const mirrorPiece = scenery.find((piece) => piece.label === "Mirror");
   const mirrorBox = mirrorPiece
     ? project(mirrorPiece.rect, depthOf(mirrorPiece.label))
@@ -466,6 +479,9 @@ export function RoomStage({
       {artBox && <SceneTarget rect={artBox} label="Change the picture" onClick={onPickArt} />}
       {journalBox && <SceneTarget rect={journalBox} label="Open your journal" onClick={onOpenJournal} />}
       {mirrorBox && <SceneTarget rect={mirrorBox} label="Change how you look" onClick={onOpenMirror} />}
+      {windowBox && (
+        <SceneTarget rect={windowBox} label="Change your environment" onClick={onOpenEnvironment} />
+      )}
 
       {[...byStation.entries()].map(([station, entry]) => {
         const flat = stations[station];

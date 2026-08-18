@@ -80,6 +80,8 @@ export interface Game {
   changeAppearance: (change: Partial<Appearance>) => void;
   /** Take it all back and follow the chart again. */
   resetAppearance: () => void;
+  /** Move house. Changes the room's materials and the view from every window. */
+  setEnvironment: (environment: EnvironmentKey) => void;
   setRoom: (room: Room) => void;
   start: (player: NewPlayer) => Promise<void>;
   perform: (actionId: string) => Promise<void>;
@@ -470,6 +472,18 @@ export function useGame(): Game {
     [persist],
   );
 
+  const setEnvironment = useCallback(
+    (environment: EnvironmentKey) => {
+      setRecord((current) => {
+        if (!current || current.environment === environment) return current;
+        const updated = { ...current, environment };
+        persist(updated);
+        return updated;
+      });
+    },
+    [persist],
+  );
+
   const resetAppearance = useCallback(() => {
     setRecord((current) => {
       if (!current) return current;
@@ -495,6 +509,7 @@ export function useGame(): Game {
     recordSelfCheck,
     changeAppearance,
     resetAppearance,
+    setEnvironment,
     setRoom,
     start,
     perform,

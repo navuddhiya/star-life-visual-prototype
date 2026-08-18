@@ -17,6 +17,7 @@ import { describeAbsence } from "../domain/daylight";
 import { currentNeed, NEED_LABEL } from "../domain/needs";
 import { ENVIRONMENTS } from "../scene/environments";
 import { resolveChart } from "../domain/chart";
+import { EnvironmentPicker } from "./EnvironmentPicker";
 import { Journal } from "./Journal";
 import { Mirror } from "./Mirror";
 import { ActionBubble, MoodRail, ResourceRail, RoomNavigator } from "./parts";
@@ -74,6 +75,7 @@ export function GameShell() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
   const [mirrorOpen, setMirrorOpen] = useState(false);
+  const [envOpen, setEnvOpen] = useState(false);
   const [artError, setArtError] = useState<string | null>(null);
   const artInput = useRef<HTMLInputElement>(null);
   const care = useCareMoment(game.lastResult);
@@ -160,6 +162,7 @@ export function GameShell() {
           onPickArt={() => artInput.current?.click()}
           onOpenJournal={() => setJournalOpen(true)}
           onOpenMirror={() => setMirrorOpen(true)}
+          onOpenEnvironment={() => setEnvOpen(true)}
           look={look}
           openStation={openStation}
           onSelectStation={(station) => {
@@ -287,6 +290,17 @@ export function GameShell() {
             onWrite={game.writeEntry}
             onNote={game.noteOccurrence}
             onClose={() => setJournalOpen(false)}
+          />
+        )}
+
+        {envOpen && (
+          <EnvironmentPicker
+            current={record.environment}
+            onChoose={(key) => {
+              game.setEnvironment(key);
+              setEnvOpen(false);
+            }}
+            onClose={() => setEnvOpen(false)}
           />
         )}
 
