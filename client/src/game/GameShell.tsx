@@ -5,13 +5,15 @@
  * State lives in `useGame`; this file only arranges it.
  */
 
-import { Moon, Sun } from "lucide-react";
+import { BookOpen, Moon, Sun } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { bearing } from "../domain/bearing";
 import { describeAbsence } from "../domain/daylight";
 import { currentNeed, NEED_LABEL } from "../domain/needs";
 import { ENVIRONMENTS } from "../scene/environments";
+import { resolveChart } from "../domain/chart";
+import { Journal } from "./Journal";
 import { ActionBubble, MoodRail, ResourceRail, RoomNavigator } from "./parts";
 import { PANEL_VARS, RoomStage, stationAnchor, stationLabel } from "./RoomStage";
 import { Onboarding } from "./Onboarding";
@@ -65,6 +67,7 @@ export function GameShell() {
   const game = useGame();
   const [openStation, setOpenStation] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [journalOpen, setJournalOpen] = useState(false);
   const care = useCareMoment(game.lastResult);
 
   /**
@@ -188,6 +191,15 @@ export function GameShell() {
           <button
             type="button"
             className="sl-utility"
+            onClick={() => setJournalOpen(true)}
+            aria-label="Journal"
+          >
+            <BookOpen size={17} />
+          </button>
+
+          <button
+            type="button"
+            className="sl-utility"
             data-override={override !== null}
             onClick={() => setOverride((current) => (current === null ? !game.clockIsNight : null))}
             aria-label={
@@ -199,6 +211,17 @@ export function GameShell() {
             {isNight ? <Moon size={17} /> : <Sun size={17} />}
           </button>
         </footer>
+
+        {journalOpen && (
+          <Journal
+            chart={resolveChart(record.chart)}
+            journal={record.journal ?? []}
+            notes={record.transitNotes ?? {}}
+            onWrite={game.writeEntry}
+            onNote={game.noteOccurrence}
+            onClose={() => setJournalOpen(false)}
+          />
+        )}
 
         {panelOpen && (
           <SettingsPanel

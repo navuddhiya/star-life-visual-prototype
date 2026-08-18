@@ -17,6 +17,25 @@ import type { EnvironmentKey } from "../scene/environments";
 import type { ChartInput } from "../domain/chart";
 import type { DailyBundle, GameState } from "../domain/types";
 
+/**
+ * One journal entry, written against the transit that prompted it.
+ *
+ * `transitId` is body-and-sign rather than body-and-house, so an entry keeps
+ * its meaning if the player ever corrects their rising sign — the sky does not
+ * change when the chart does.
+ */
+export interface JournalEntry {
+  id: string;
+  /** Local date, YYYY-MM-DD. */
+  date: string;
+  writtenAt: number;
+  transitId: string;
+  /** Kept with the entry so it still reads correctly years later. */
+  headline: string;
+  prompt: string;
+  text: string;
+}
+
 /** Everything one player owns. One record; there is no multi-player concept. */
 export interface PlayerRecord {
   /** Stable id, used as the daily-bundle seed so bundles are reproducible. */
@@ -29,6 +48,24 @@ export interface PlayerRecord {
   state: GameState;
   /** Cached bundles, keyed by room family. */
   bundles: Partial<Record<ContentFamily, DailyBundle>>;
+  /** Everything ever written, newest first. */
+  journal?: JournalEntry[];
+  /**
+   * Notes against a past occurrence of a transit, keyed by
+   * `body:sign:YYYY-MM-DD` of when that occurrence began.
+   *
+   * Separate from `journal` because they are answers to a different question:
+   * the journal is what is happening now, these are what you remember about
+   * the last time. Tracking the pattern needs both.
+   */
+  transitNotes?: Record<string, string>;
+  /**
+   * Wall art the player has supplied, keyed by room, as a data URI.
+   *
+   * Held in the record rather than in its own store so that export and import
+   * carry it, which is the only backup a local-first app has.
+   */
+  wallArt?: Partial<Record<string, string>>;
   createdAt: number;
   /** Schema version, so a future migration can detect an old record. */
   version: number;

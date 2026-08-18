@@ -18,7 +18,8 @@ import { deriveNeatness } from "../domain/neatness";
 import { applyElapsedTime, createInitialState, hasVisibleChange, localDate } from "../domain/state";
 import type { DailyBundle, GameState, Player } from "../domain/types";
 import { createIndexedDbRepository } from "../persistence/indexeddb";
-import { RECORD_VERSION, type PlayerRecord } from "../persistence/repository";
+import { headlineFor, promptFor, type Transit } from "../domain/transits";
+import { RECORD_VERSION, type JournalEntry, type PlayerRecord } from "../persistence/repository";
 import type { EnvironmentKey } from "../scene/environments";
 
 const catalog = catalogJson as ContentAction[];
@@ -61,6 +62,10 @@ export interface Game {
   away: Absence | null;
   /** Stop mentioning the absence — they are plainly back. */
   dismissAway: () => void;
+  /** Write today's entry against a transit. */
+  writeEntry: (transit: Transit, text: string) => void;
+  /** Note what was happening the last time this transit ran. */
+  noteOccurrence: (key: string, text: string) => void;
   setRoom: (room: Room) => void;
   start: (player: NewPlayer) => Promise<void>;
   perform: (actionId: string) => Promise<void>;
@@ -324,6 +329,51 @@ export function useGame(): Game {
     setStatus("onboarding");
   }, []);
 
+  /**
+   * One entry per transit per day. Writing again replaces what is there rather
+   * than stacking a second entry against the same prompt — the journal is a
+   * record of days, not of edits.
+   */
+  const writeEntry = useCallback(
+    (transit: Transit, text: string) => {
+      setRecord((current) => {
+        if (!current) return current;
+        const date = localDate(Date.now(), current.timeZone);
+        const entry: JournalEntry = {
+          id: `${date}:${transit.id}`,
+          date,
+          writtenAt: Date.now(),
+          transitId: transit.id,
+          headline: headlineFor(transit),
+          prompt: promptFor(transit),
+          text: text.trim(),
+        };
+
+        const rest = (current.journal ?? []).filter((e) => e.id !== entry.id);
+        const journal = entry.text ? [entry, ...rest] : rest;
+        const updated = { ...current, journal };
+        persist(updated);
+        return updated;
+      });
+    },
+    [persist],
+  );
+
+  const noteOccurrence = useCallback(
+    (key: string, text: string) => {
+      setRecord((current) => {
+        if (!current) return current;
+        const notes = { ...(current.transitNotes ?? {}) };
+        if (text.trim()) notes[key] = text.trim();
+        else delete notes[key];
+        const updated = { ...current, transitNotes: notes };
+        persist(updated);
+        return updated;
+      });
+    },
+    [persist],
+  );
+
   return {
     status,
     record,
@@ -333,6 +383,8 @@ export function useGame(): Game {
     clockIsNight,
     away,
     dismissAway: () => setAway(null),
+    writeEntry,
+    noteOccurrence,
     setRoom,
     start,
     perform,
