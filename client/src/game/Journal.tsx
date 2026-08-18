@@ -17,6 +17,7 @@ import { useMemo, useState } from "react";
 import type { Visit } from "../domain/ephemeris";
 import {
   currentTransits,
+  describeDegree,
   headlineFor,
   occurrenceKey,
   previousRuns,
@@ -102,7 +103,11 @@ function TransitPanel({
   return (
     <section className="sl-transit">
       <h3 className="sl-transit-head">{headlineFor(transit)}</h3>
-      <p className="sl-transit-degree">{transit.degree.toFixed(0)}° in</p>
+      {/* Where in the sign it is, which is what the entry will be stamped
+          with — the beginning and the end of a passage are different weeks. */}
+      <p className="sl-transit-degree">
+        {Math.floor(transit.degree)}° into {transit.sign}
+      </p>
 
       <p className="sl-transit-prompt">{promptFor(transit)}</p>
       <textarea
@@ -307,7 +312,10 @@ export function Journal({
           <ul className="sl-history">
             {journal.map((entry) => (
               <li key={entry.id + entry.writtenAt}>
-                <div className="sl-history-when">{day(entry.date)}</div>
+                <div className="sl-history-when">
+                  {day(entry.date)}
+                  {describeDegree(entry) && <span className="sl-history-degree">{describeDegree(entry)}</span>}
+                </div>
                 <div className="sl-history-head">{entry.headline}</div>
                 <div className="sl-history-prompt">{entry.prompt}</div>
                 <p className="sl-history-text">{entry.text}</p>

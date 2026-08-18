@@ -34,6 +34,19 @@ export interface JournalEntry {
   headline: string;
   prompt: string;
   text: string;
+  /**
+   * How far into the sign the body was, 0-30, when this was written.
+   *
+   * The date alone does not place an entry within its transit. Three degrees
+   * of Virgo and twenty-seven degrees of Virgo are the start and the end of
+   * the same passage, and lining up what you wrote across occurrences only
+   * means something if you know where in the sign each one was written.
+   *
+   * Optional, because records written before this existed do not have it.
+   */
+  degree?: number;
+  /** The sign the body was in, so history can be read without the headline. */
+  sign?: string;
 }
 
 /** Everything one player owns. One record; there is no multi-player concept. */

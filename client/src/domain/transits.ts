@@ -12,6 +12,7 @@
  */
 
 import type { HouseOrdinal, ZodiacSign } from "../content/types";
+import type { JournalEntry } from "../persistence/repository";
 import { houseOfSign } from "./chart";
 import { bodyByKey, degreeInSign, previousVisits, signAt, TRANSIT_BODIES, type TransitBodyKey, type Visit } from "./ephemeris";
 import type { ChartProfile } from "./types";
@@ -35,8 +36,10 @@ const BODY_ASKS: Record<TransitBodyKey, string> = {
   mercury: "What are you working out about",
   venus: "What are you drawn to in",
   mars: "Where are you pushing in",
-  jupiter: "What is opening up in",
-  saturn: "What is asking for patience in",
+  // These two read as weather reports until they name the reader. Every prompt
+  // is a question asked *of you*, and a test holds the whole set to it.
+  jupiter: "What is opening up for you in",
+  saturn: "What is asking for your patience in",
 };
 
 /** What each house is about, in the second half of the sentence. */
@@ -97,4 +100,39 @@ export function previousRuns(transit: Transit, before: Date, count = 3): Visit[]
 /** A key for a note attached to one past occurrence. */
 export function occurrenceKey(transit: Transit, visit: Visit): string {
   return `${transit.id}:${visit.entered.toISOString().slice(0, 10)}`;
+}
+
+/**
+ * An entry, made from a transit and what was written against it.
+ *
+ * Built here rather than in the hook so it can be tested, and so everything an
+ * entry needs to make sense on its own is decided in one place. It keeps its
+ * own headline, prompt, sign and degree: the wording of a prompt may change,
+ * and the sky will certainly have moved on, but an entry read back in five
+ * years still has to say what it was answering.
+ */
+export function makeEntry(
+  transit: Transit,
+  text: string,
+  date: string,
+  writtenAt: number,
+): JournalEntry {
+  return {
+    // One entry per transit per day; writing again replaces it.
+    id: `${date}:${transit.id}`,
+    date,
+    writtenAt,
+    transitId: transit.id,
+    headline: headlineFor(transit),
+    prompt: promptFor(transit),
+    text: text.trim(),
+    degree: transit.degree,
+    sign: transit.sign,
+  };
+}
+
+/** "14° Virgo", for placing an entry inside its transit. */
+export function describeDegree(entry: { degree?: number; sign?: string }): string | null {
+  if (entry.degree === undefined) return null;
+  return `${Math.floor(entry.degree)}° ${entry.sign ?? ""}`.trim();
 }

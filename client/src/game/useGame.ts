@@ -19,8 +19,8 @@ import { applySelfCheck, needsSelfCheck, type SelfCheck } from "../domain/selfch
 import { applyElapsedTime, createInitialState, hasVisibleChange, localDate } from "../domain/state";
 import type { DailyBundle, GameState, Player } from "../domain/types";
 import { createIndexedDbRepository } from "../persistence/indexeddb";
-import { headlineFor, promptFor, type Transit } from "../domain/transits";
-import { RECORD_VERSION, type JournalEntry, type PlayerRecord } from "../persistence/repository";
+import { makeEntry, type Transit } from "../domain/transits";
+import { RECORD_VERSION, type PlayerRecord } from "../persistence/repository";
 import type { EnvironmentKey } from "../scene/environments";
 
 const catalog = catalogJson as ContentAction[];
@@ -345,17 +345,8 @@ export function useGame(): Game {
     (transit: Transit, text: string) => {
       setRecord((current) => {
         if (!current) return current;
-        const date = localDate(Date.now(), current.timeZone);
-        const entry: JournalEntry = {
-          id: `${date}:${transit.id}`,
-          date,
-          writtenAt: Date.now(),
-          transitId: transit.id,
-          headline: headlineFor(transit),
-          prompt: promptFor(transit),
-          text: text.trim(),
-        };
-
+        const now = Date.now();
+        const entry = makeEntry(transit, text, localDate(now, current.timeZone), now);
         const rest = (current.journal ?? []).filter((e) => e.id !== entry.id);
         const journal = entry.text ? [entry, ...rest] : rest;
         const updated = { ...current, journal };
