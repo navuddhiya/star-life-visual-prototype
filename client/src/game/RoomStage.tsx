@@ -234,13 +234,23 @@ export function RoomStage({
 
   // The journal lies on the desk, so its target is derived from the desk's own
   // projected box rather than from a second set of coordinates.
-  const mirror = scenery.find((piece) => piece.label === "Mirror");
-  const mirrorBox = mirror
-    ? (() => {
-        const box = project(mirror.rect, depthOf(mirror.label));
-        return { x: box.x, y: box.y, width: box.width, height: box.height * 0.45 };
-      })()
-    : null;
+  /**
+   * Every mirror opens the mirror, and the whole of it does.
+   *
+   * The Hobby room has a Mirror among its scenery; the Bedroom's is drawn
+   * inside the dressing table and exists only as a station, so looking for the
+   * piece found one mirror out of two. Falling back to the station covers both.
+   *
+   * It used to be the top 45% of the glass, which on a full-length mirror is a
+   * box floating near the ceiling. The action hotspot sits over this and wins
+   * where they overlap, so there is no need to leave it room.
+   */
+  const mirrorPiece = scenery.find((piece) => piece.label === "Mirror");
+  const mirrorBox = mirrorPiece
+    ? project(mirrorPiece.rect, depthOf(mirrorPiece.label))
+    : stations.mirror
+      ? project(stations.mirror, depthOf(stationLabels.mirror))
+      : null;
 
   const desk = scenery.find((piece) => piece.label === "Desk and Desk chair");
   const journalBox = desk
@@ -452,9 +462,7 @@ export function RoomStage({
 
       <div className="sl-mood-layer sl-scene-layer" style={{ background: moodTint }} />
 
-      {/* Things in the room that are their own way in. The mirror is a station
-          as well, so its target sits on the upper half of the glass and leaves
-          the hotspot below it alone. */}
+      {/* Things in the room that are their own way in. */}
       {artBox && <SceneTarget rect={artBox} label="Change the picture" onClick={onPickArt} />}
       {journalBox && <SceneTarget rect={journalBox} label="Open your journal" onClick={onOpenJournal} />}
       {mirrorBox && <SceneTarget rect={mirrorBox} label="Change how you look" onClick={onOpenMirror} />}

@@ -136,6 +136,8 @@
      second colour to it. */
   box-shadow: 0 0 0 1px rgba(28, 24, 18, 0.28), inset 0 0 0 1px rgba(28, 24, 18, 0.28);
   animation: sl-breathe 3.6s ease-in-out infinite;
+  /* Above the scene targets it may be sitting on. */
+  z-index: 18;
 }
 
 .sl-hotspot::before {
@@ -405,7 +407,9 @@
   border-radius: var(--radius-sm);
   background: transparent;
   cursor: pointer;
-  z-index: 15;
+  /* Below the hotspots. The mirror is both a place to act and a place to look
+     at yourself, and where the two overlap the day's actions win. */
+  z-index: 12;
 }
 
 .sl-scene-target:hover { border-color: var(--ochre); background: rgba(217, 165, 78, 0.1); }
@@ -415,6 +419,19 @@
 /* ---------- The mirror ---------- */
 
 .sl-mirror-title { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.04em; }
+
+/* She stands here while you change her. Fixed height so the sliders below do
+   not walk up and down the panel as she gets taller. */
+.sl-mirror-stage {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 190px;
+  background: var(--chrome-raised);
+  border-bottom: 1px solid var(--chrome-line);
+}
+
+.sl-mirror-preview { height: 100%; width: auto; }
 
 .sl-mirror-row { margin-bottom: 14px; }
 

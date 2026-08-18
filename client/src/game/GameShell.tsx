@@ -295,6 +295,7 @@ export function GameShell() {
             rising={rising}
             rulerSign={rulerSign}
             look={look}
+            env={env}
             onChange={game.changeAppearance}
             onReset={game.resetAppearance}
             onClose={() => setMirrorOpen(false)}

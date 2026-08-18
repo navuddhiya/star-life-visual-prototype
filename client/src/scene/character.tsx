@@ -232,6 +232,39 @@ function Figure({
   );
 }
 
+/**
+ * Her, on her own, at whatever appearance you are currently choosing.
+ *
+ * Deliberately not carrying her current bearing. In the mirror you are
+ * deciding what she is like, not how her day is going, and a slumped figure
+ * would make a change to build or stature impossible to read.
+ */
+const MIRROR_BEARING: Bearing = {
+  slump: 0.06,
+  weariness: 0.04,
+  cheer: 0.45,
+  breathSeconds: 4.2,
+  flagging: false,
+};
+
+export function CharacterPreview({ look, env }: { look: Appearance; env: EnvironmentTokens }) {
+  return (
+    <svg viewBox="0 0 200 270" className="sl-mirror-preview" role="img" aria-label="How you look now">
+      <Character
+        x={100}
+        floorY={258}
+        height={232}
+        walking={false}
+        facing={1}
+        env={env}
+        bearing={MIRROR_BEARING}
+        reacting={false}
+        look={look}
+      />
+    </svg>
+  );
+}
+
 export interface CharacterProps {
   /** Where she stands, in stage coordinates. */
   x: number;

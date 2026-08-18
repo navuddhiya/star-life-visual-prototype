@@ -18,6 +18,8 @@ import {
   type HairTexture,
 } from "../domain/appearance";
 import type { ZodiacSign } from "../content/types";
+import { CharacterPreview } from "../scene/character";
+import type { EnvironmentTokens } from "../scene/environments";
 import { HAIR_COLOURS, SKIN_TONES } from "../scene/palette";
 
 const SLIDERS: Array<{ key: keyof Appearance; label: string; low: string; high: string }> = [
@@ -44,12 +46,14 @@ export interface MirrorProps {
   rising: ZodiacSign;
   rulerSign: ZodiacSign | null;
   look: Appearance;
+  /** For the clothes in the preview, which pick up the room. */
+  env: EnvironmentTokens;
   onChange: (change: Partial<Appearance>) => void;
   onReset: () => void;
   onClose: () => void;
 }
 
-export function Mirror({ rising, rulerSign, look, onChange, onReset, onClose }: MirrorProps) {
+export function Mirror({ rising, rulerSign, look, env, onChange, onReset, onClose }: MirrorProps) {
   const suggested = deriveAppearance(rising, rulerSign);
   const ruler = RULER_LABEL[TRADITIONAL_RULER[rising]];
 
@@ -60,6 +64,12 @@ export function Mirror({ rising, rulerSign, look, onChange, onReset, onClose }: 
         <button type="button" className="sl-bubble-close" onClick={onClose} aria-label="Close the mirror">
           <X size={14} />
         </button>
+      </div>
+
+      {/* She stands in the panel while you change her, so every slider is
+          something you watch rather than something you guess at. */}
+      <div className="sl-mirror-stage">
+        <CharacterPreview look={look} env={env} />
       </div>
 
       <div className="sl-sheet-body">
