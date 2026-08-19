@@ -523,9 +523,45 @@
 
 .sl-mirror-choices { display: flex; gap: 6px; }
 
-/* Six cuts do not fit on one row on a phone. */
-.sl-mirror-choices-wrap { flex-wrap: wrap; }
-.sl-mirror-choices-wrap button { flex: 1 1 30%; }
+/* Twenty haircuts as buttons was a wall, so the cut is a dropdown grouped by
+   length. Styled as one of the raised controls rather than left as the
+   browser's — the arrow is drawn in, because a native one sits in the system
+   accent and reads as a form field dropped into a game. */
+.sl-mirror-select {
+  width: 100%;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 10px 34px 10px 12px;
+  background-color: var(--chrome-raised);
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%),
+    linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%);
+  background-position: right 16px center, right 11px center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  box-shadow: 0 2px 0 var(--lip-shade);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The popup is drawn by the operating system and does not inherit the chrome,
+   so the dark ground has to be stated on the rows themselves or the list comes
+   out as pale text on white. */
+.sl-mirror-select optgroup {
+  background: var(--chrome-bg);
+  color: var(--ink-faint);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.sl-mirror-select option {
+  background: var(--chrome-bg);
+  color: var(--ink);
+  font-weight: 500;
+}
 
 .sl-mirror-choices button {
   flex: 1;

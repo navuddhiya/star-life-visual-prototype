@@ -26,12 +26,10 @@
  * the mirror is where they say so.
  */
 
+import { OPENING_STYLE, stylesFor } from "../scene/hair";
 import { signIndex, type ChartInput } from "./chart";
-import type { HairStyle } from "../scene/figure";
 import { clamp } from "./state";
 import type { ZodiacSign } from "../content/types";
-
-export type HairTexture = "straight" | "wavy" | "curly";
 
 /**
  * How the figure is built.
@@ -70,11 +68,14 @@ export interface Appearance {
   faceLength: number;
   /** 0 soft features, 1 sharp. */
   features: number;
-  /** How long the hair is, within whatever the style does with it. */
-  hairLength: number;
-  hairTexture: HairTexture;
-  /** Which haircut. Chosen from a fixed set, not inferred. */
-  hairStyle: HairStyle;
+  /**
+   * Which haircut, by id from `scene/hair`.
+   *
+   * The only hair control there is. Length and texture used to be separate
+   * sliders, which meant no combination of them was a haircut anybody would
+   * ask for — see the note at the top of `scene/hair.ts`.
+   */
+  hairStyle: string;
   /** Indices into the ladders in `scene/palette`. The player's own choice. */
   skinTone: number;
   hairColour: number;
@@ -127,29 +128,29 @@ export type RulerKey = "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter"
 type RisingForm = Omit<DerivedAppearance, "outfitCut">;
 
 const RISING_FORM: Record<ZodiacSign, RisingForm> = {
-  Aries: { height: 0.55, build: 0.38, faceLength: 0.68, features: 0.85, hairLength: 0.25, hairTexture: "straight" },
-  Taurus: { height: 0.34, build: 0.74, faceLength: 0.26, features: 0.28, hairLength: 0.5, hairTexture: "curly" },
-  Gemini: { height: 0.78, build: 0.3, faceLength: 0.6, features: 0.58, hairLength: 0.42, hairTexture: "straight" },
-  Cancer: { height: 0.3, build: 0.6, faceLength: 0.2, features: 0.22, hairLength: 0.55, hairTexture: "wavy" },
-  Leo: { height: 0.72, build: 0.68, faceLength: 0.44, features: 0.55, hairLength: 0.82, hairTexture: "wavy" },
-  Virgo: { height: 0.5, build: 0.33, faceLength: 0.56, features: 0.64, hairLength: 0.45, hairTexture: "straight" },
-  Libra: { height: 0.74, build: 0.44, faceLength: 0.34, features: 0.32, hairLength: 0.72, hairTexture: "straight" },
-  Scorpio: { height: 0.46, build: 0.72, faceLength: 0.4, features: 0.78, hairLength: 0.5, hairTexture: "curly" },
-  Sagittarius: { height: 0.82, build: 0.54, faceLength: 0.64, features: 0.48, hairLength: 0.5, hairTexture: "wavy" },
-  Capricorn: { height: 0.36, build: 0.3, faceLength: 0.76, features: 0.8, hairLength: 0.22, hairTexture: "straight" },
-  Aquarius: { height: 0.6, build: 0.54, faceLength: 0.46, features: 0.42, hairLength: 0.55, hairTexture: "wavy" },
-  Pisces: { height: 0.38, build: 0.62, faceLength: 0.22, features: 0.18, hairLength: 0.78, hairTexture: "wavy" },
+  Aries: { height: 0.55, build: 0.38, faceLength: 0.68, features: 0.85 },
+  Taurus: { height: 0.34, build: 0.74, faceLength: 0.26, features: 0.28 },
+  Gemini: { height: 0.78, build: 0.3, faceLength: 0.6, features: 0.58 },
+  Cancer: { height: 0.3, build: 0.6, faceLength: 0.2, features: 0.22 },
+  Leo: { height: 0.72, build: 0.68, faceLength: 0.44, features: 0.55 },
+  Virgo: { height: 0.5, build: 0.33, faceLength: 0.56, features: 0.64 },
+  Libra: { height: 0.74, build: 0.44, faceLength: 0.34, features: 0.32 },
+  Scorpio: { height: 0.46, build: 0.72, faceLength: 0.4, features: 0.78 },
+  Sagittarius: { height: 0.82, build: 0.54, faceLength: 0.64, features: 0.48 },
+  Capricorn: { height: 0.36, build: 0.3, faceLength: 0.76, features: 0.8 },
+  Aquarius: { height: 0.6, build: 0.54, faceLength: 0.46, features: 0.42 },
+  Pisces: { height: 0.38, build: 0.62, faceLength: 0.22, features: 0.18 },
 };
 
 /** What the ruling planet does to that form, wherever it happens to be. */
 const RULER_SIGNATURE: Record<RulerKey, Partial<RisingForm>> = {
-  sun: { height: 0.05, build: 0.06, features: 0.04, hairLength: 0.06 },
+  sun: { height: 0.05, build: 0.06, features: 0.04 },
   moon: { build: 0.08, faceLength: -0.12, features: -0.12 },
-  mercury: { height: 0.06, build: -0.09, features: 0.08, hairLength: -0.04 },
-  venus: { build: 0.04, faceLength: -0.1, features: -0.16, hairLength: 0.16 },
-  mars: { build: 0.09, features: 0.18, hairLength: -0.12 },
+  mercury: { height: 0.06, build: -0.09, features: 0.08 },
+  venus: { build: 0.04, faceLength: -0.1, features: -0.16 },
+  mars: { build: 0.09, features: 0.18 },
   jupiter: { height: 0.08, build: 0.15, faceLength: 0.04 },
-  saturn: { height: -0.06, build: -0.15, faceLength: 0.13, features: 0.12, hairLength: -0.1 },
+  saturn: { height: -0.06, build: -0.15, faceLength: 0.13, features: 0.12 },
 };
 
 /** And the temperament of the element the ruler is sitting in. */
@@ -157,30 +158,13 @@ const ELEMENT_TEMPER: Record<string, Partial<RisingForm>> = {
   fire: { height: 0.06, build: -0.04, features: 0.08 },
   earth: { height: -0.06, build: 0.11, features: -0.02 },
   air: { height: 0.11, build: -0.07, faceLength: 0.04 },
-  water: { build: 0.07, faceLength: -0.06, features: -0.09, hairLength: 0.06 },
+  water: { build: 0.07, faceLength: -0.06, features: -0.09 },
 };
 
 const ELEMENTS = ["fire", "earth", "air", "water"] as const;
 
 export function elementOf(sign: ZodiacSign): (typeof ELEMENTS)[number] {
   return ELEMENTS[signIndex(sign) % 4]!;
-}
-
-/**
- * Hair texture is decided rather than averaged.
- *
- * The three textures are categories, not points on a line, so there is nothing
- * between wavy and curly to land on. The rising sign says what it is unless the
- * ruler is somewhere with a strong opinion: fire and air straighten, water
- * waves, earth curls.
- */
-function textureFor(rising: ZodiacSign, rulerSign: ZodiacSign): HairTexture {
-  const base = RISING_FORM[rising].hairTexture;
-  const element = elementOf(rulerSign);
-  if (element === "water" && base === "straight") return "wavy";
-  if (element === "earth" && base === "wavy") return "curly";
-  if ((element === "fire" || element === "air") && base === "curly") return "wavy";
-  return base;
 }
 
 /**
@@ -193,21 +177,10 @@ function textureFor(rising: ZodiacSign, rulerSign: ZodiacSign): HairTexture {
  * placement the player has not filled in. It produces an undiluted version of
  * the rising sign, which is the right answer when there is nothing to dilute it
  * with.
- */
-/**
- * How the presentation carries its hair, before anyone touches the slider.
  *
- * The chart says how much hair there is; this says how that reads on this
- * figure. Weighted rather than replaced, exactly as the shoulder and hip are —
- * a chart that wants long hair still wants longer hair than one that does not,
- * whichever way the figure is built.
+ * Hair is no longer among what it decides. The chart shapes the body; the
+ * haircut is chosen, from a list that depends on how the figure is built.
  */
-const HAIR_BY_PRESENTATION: Record<Presentation, number> = {
-  feminine: 0.16,
-  neutral: -0.04,
-  masculine: -0.28,
-};
-
 export function deriveAppearance(
   rising: ZodiacSign,
   rulerSign: ZodiacSign | null,
@@ -219,7 +192,8 @@ export function deriveAppearance(
   const ruler = RULER_SIGNATURE[TRADITIONAL_RULER[rising]];
   const temper = ELEMENT_TEMPER[elementOf(where)]!;
 
-  const blend = (key: keyof Omit<DerivedAppearance, "hairTexture" | "outfitCut">) =>
+  void presentation;
+  const blend = (key: keyof RisingForm) =>
     clamp(base[key] + (ruler[key] ?? 0) + (temper[key] ?? 0), 0, 1);
 
   return {
@@ -227,8 +201,6 @@ export function deriveAppearance(
     build: blend("build"),
     faceLength: blend("faceLength"),
     features: blend("features"),
-    hairLength: clamp(blend("hairLength") + HAIR_BY_PRESENTATION[presentation], 0, 1),
-    hairTexture: textureFor(rising, where),
     // Venus dresses her. With no Venus placement the rising sign stands in,
     // which is the same fallback the rest of the derivation uses.
     outfitCut: CUT_BY_ELEMENT[elementOf(venusSign ?? rising)]!,
@@ -266,30 +238,26 @@ export const DEFAULT_CHOICES = {
   outfitAccent: 5,
 };
 
-/**
- * Where each presentation starts, before anyone opens the mirror.
- *
- * A starting point and not a rule — every style is available to every figure,
- * and the mirror is one tap away.
- */
-const OPENING_STYLE: Record<Presentation, HairStyle> = {
-  feminine: "loose",
-  neutral: "sideSwept",
-  masculine: "cropped",
-};
-
 /** A full appearance: the chart's suggestion, with anything the player changed. */
 export function appearanceFor(
   chart: ChartInput,
   chosen?: Partial<Appearance>,
 ): Appearance {
-  // Presentation is settled before the chart is read, because it weights what
-  // the chart produces — the haircut has to follow the figure it is on.
+  // Presentation is settled before the chart is read, because it decides which
+  // haircuts are on offer.
   const presentation = chosen?.presentation ?? DEFAULT_CHOICES.presentation;
-  return {
+  const merged = {
     ...deriveAppearance(chart.rising, rulerSignOf(chart), chart.venus, presentation),
     ...DEFAULT_CHOICES,
     hairStyle: OPENING_STYLE[presentation],
     ...chosen,
   };
+
+  // A saved haircut that this vibe is not offered goes back to the vibe's
+  // opening cut. That covers both a profile written before the catalogue was
+  // rebuilt and the moment you change vibe, which is meant to change what is
+  // on your head — and it keeps the mirror's dropdown from showing a value
+  // that is not in its own list.
+  const offered = stylesFor(presentation).some((style) => style.id === merged.hairStyle);
+  return offered ? merged : { ...merged, hairStyle: OPENING_STYLE[presentation] };
 }

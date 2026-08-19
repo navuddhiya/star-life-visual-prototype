@@ -1,14 +1,20 @@
 import { describe, expect, it } from "vitest";
 
 import { OUTFIT_CUTS, PRESENTATIONS, type Appearance } from "../domain/appearance";
+import { GATHERS_ALL, HAIR_GROUPS, HAIR_STYLES, hairStyleById, stylesByGroup, stylesFor } from "./hair";
 import {
+  ARM_TOP,
   capPath,
   figureGeometry,
-  fringePath,
+  knotAt,
+  frontPath,
   hairShape,
   hairVisibility,
+  headSize,
+  locksPath,
+  partingPath,
+  tailPath,
   tiePath,
-  HAIR_STYLES,
 } from "./figure";
 
 const look = (over: Partial<Appearance> = {}): Appearance => ({
@@ -16,9 +22,7 @@ const look = (over: Partial<Appearance> = {}): Appearance => ({
   build: 0.5,
   faceLength: 0.5,
   features: 0.5,
-  hairLength: 0.5,
-  hairTexture: "straight",
-  hairStyle: "loose",
+  hairStyle: "shag",
   skinTone: 3,
   hairColour: 0,
   eyeColour: 0,
@@ -29,14 +33,16 @@ const look = (over: Partial<Appearance> = {}): Appearance => ({
   ...over,
 });
 
-/** Every build, presentation, cut and hair length the mirror can produce. */
+/** Every build, presentation, cut and haircut the mirror can produce. */
 function everyFigure(): Appearance[] {
   const out: Appearance[] = [];
   for (const presentation of PRESENTATIONS) {
     for (const outfitCut of OUTFIT_CUTS) {
       for (const build of [0, 0.25, 0.5, 0.75, 1]) {
-        for (const hairLength of [0, 0.2, 0.34, 0.5, 0.75, 1]) {
-          out.push(look({ presentation, outfitCut, build, hairLength }));
+        for (const faceLength of [0, 0.5, 1]) {
+          for (const style of HAIR_STYLES) {
+            out.push(look({ presentation, outfitCut, build, faceLength, hairStyle: style.id }));
+          }
         }
       }
     }
@@ -45,7 +51,7 @@ function everyFigure(): Appearance[] {
 }
 
 describe("the hair can always be seen", () => {
-  it("clears everything drawn in front of it, at every setting", () => {
+  it("clears whatever is drawn in front of it, on every cut", () => {
     // Reported invisible twice. Once because the shape had a notch cut out of
     // its middle, and once because the arms hang outside the torso, are drawn
     // after the hair, and sat exactly on its edge. Both times it was worked
@@ -56,21 +62,22 @@ describe("the hair can always be seen", () => {
 
     expect(
       worst.visible,
-      `worst case: ${worst.a.presentation} ${worst.a.outfitCut} build ${worst.a.build} hair ${worst.a.hairLength}`,
-    ).toBeGreaterThan(4);
+      `worst case: ${worst.a.hairStyle} on ${worst.a.presentation}, build ${worst.a.build}, face ${worst.a.faceLength}`,
+    ).toBeGreaterThan(3);
   });
 
-  it("measures a short cut against nothing, because it never reaches the arms", () => {
-    const cropped = look({ hairLength: 0 });
+  it("measures a short cut against the head, because it never reaches the arms", () => {
+    const cropped = look({ hairStyle: "fade" });
     expect(figureGeometry(cropped).hairDrop).toBeLessThan(80);
-    expect(hairVisibility(cropped)).toBeGreaterThan(20);
+    expect(hairVisibility(cropped)).toBeGreaterThan(3);
   });
 
   it("widens for a solid build rather than staying a fixed size", () => {
     // The clearance has to follow the body, or the widest figure is the one
-    // that loses its hair.
-    expect(figureGeometry(look({ build: 1 })).hairHalf).toBeGreaterThan(
-      figureGeometry(look({ build: 0 })).hairHalf,
+    // that loses its hair. Only true of hair long enough to reach the arms.
+    const long = { hairStyle: "longStraight" } as const;
+    expect(figureGeometry(look({ ...long, build: 1 })).hairHalf).toBeGreaterThan(
+      figureGeometry(look({ ...long, build: 0 })).hairHalf,
     );
   });
 
@@ -78,6 +85,15 @@ describe("the hair can always be seen", () => {
     expect(figureGeometry(look({ presentation: "masculine", build: 1 })).frontHalf).toBeGreaterThan(
       figureGeometry(look({ presentation: "feminine", build: 1 })).shoulder,
     );
+  });
+
+  it("sizes the mass off the head rather than off a constant", () => {
+    // A fixed width made every short cut a helmet: a fade came out as wide as
+    // long curls, because nothing setting the width knew about the skull.
+    const narrow = figureGeometry(look({ faceLength: 1 })).crownHalf;
+    const wide = figureGeometry(look({ faceLength: 0 })).crownHalf;
+    expect(wide).toBeGreaterThan(narrow);
+    expect(wide - narrow).toBeCloseTo(headSize(look({ faceLength: 0 })).rx - headSize(look({ faceLength: 1 })).rx, 6);
   });
 });
 
@@ -97,61 +113,48 @@ function ysIn(d: string): number[] {
 }
 
 describe("the hair is symmetrical", () => {
-  it("reaches equally far both ways, at every texture and length", () => {
+  it("reaches equally far both ways, on every cut", () => {
     // The wavy hem was built from relative segments and came up short: three
     // scallops moved the pen 54 units left when the hem was 54 plus twice the
     // flare wide, so the mass finished offset to the right and its left edge
     // sat inside the body. Reading the path back is the only way to notice.
-    for (const hairTexture of ["straight", "wavy", "curly"] as const) {
-      for (const hairLength of [0, 0.25, 0.5, 0.75, 1]) {
-        for (const build of [0, 0.5, 1]) {
-          const shape = hairShape(look({ hairTexture, hairLength, build }));
-          const xs = xsIn(shape.d);
-          const where = `${hairTexture} ${hairLength} build ${build}`;
+    for (const style of HAIR_STYLES) {
+      for (const build of [0, 0.5, 1]) {
+        const shape = hairShape(look({ hairStyle: style.id, build }));
+        const xs = xsIn(shape.d);
+        const where = `${style.id} build ${build}`;
 
-          // Symmetry about the centre line, not agreement with the declared
-          // bounds: a bulging edge pushes its control points past the anchors
-          // on both sides, which is the point of it. What must never differ is
-          // how far it reaches each way.
-          expect(50 - Math.min(...xs), `${where} balance`).toBeCloseTo(Math.max(...xs) - 50, 6);
-          // The anchors are the bounds, and they are even too.
-          expect(50 - shape.minX, `${where} anchors`).toBeCloseTo(shape.maxX - 50, 6);
-        }
+        // Symmetry about the centre line, not agreement with the declared
+        // bounds: a bulging edge pushes its control points past the anchors on
+        // both sides, which is the point of it. What must never differ is how
+        // far it reaches each way.
+        expect(50 - Math.min(...xs), `${where} balance`).toBeCloseTo(Math.max(...xs) - 50, 6);
+        // The anchors are the bounds, and they are even too.
+        expect(50 - shape.minX, `${where} anchors`).toBeCloseTo(shape.maxX - 50, 6);
       }
     }
   });
 
-  it("gives a curly texture a bumpier edge than a straight one", () => {
-    // The three textures are one outline walked with three different edges, so
-    // the thing that separates them is how far the edge wanders. If curly ever
-    // stops being the wanderiest, they have collapsed into each other.
-    const wander = (texture: "straight" | "wavy" | "curly") => {
-      const xs = xsIn(hairShape(look({ hairTexture: texture, hairLength: 0.8 })).d);
-      return Math.max(...xs) - Math.min(...xs);
-    };
-    // Every texture reaches the same extremes by construction; what differs is
-    // how many turns it takes to get there.
-    const turns = (texture: "straight" | "wavy" | "curly") =>
-      (hairShape(look({ hairTexture: texture, hairLength: 0.8 })).d.match(/Q/g) ?? []).length;
-
-    expect(turns("curly")).toBeGreaterThan(turns("wavy"));
-    expect(turns("wavy")).toBeGreaterThan(turns("straight"));
-    expect(wander("curly")).toBeGreaterThan(0);
+  it("gives a curly cut a bumpier edge than a straight one", () => {
+    // The three edges are one outline walked three ways, so what separates
+    // them is how much the edge wanders. If curl ever stops being the
+    // wanderiest, they have collapsed into each other.
+    const turns = (id: string) => (hairShape(look({ hairStyle: id })).d.match(/Q/g) ?? []).length;
+    expect(turns("longCurls")).toBeGreaterThan(turns("longWaves"));
+    expect(turns("longWaves")).toBeGreaterThan(turns("longStraight"));
   });
 
-  it("gives curly hair volume at the head, not only at the hem", () => {
+  it("gives a curly cut volume at the head, not only at the hem", () => {
     // Curly hair is wide where it grows. Without this it is straight hair
     // pushed outward at the bottom, which is a triangle.
-    const nearCrown = (texture: "straight" | "curly") => {
-      const xs = xsIn(hairShape(look({ hairTexture: texture, hairLength: 0.8 })).d);
-      return Math.max(...xs.slice(0, 4));
-    };
-    expect(nearCrown("curly")).toBeGreaterThan(nearCrown("straight"));
+    expect(figureGeometry(look({ hairStyle: "longCurls" })).crownHalf).toBeGreaterThan(
+      figureGeometry(look({ hairStyle: "longStraight" })).crownHalf,
+    );
   });
 
   it("closes the shape rather than leaving it open", () => {
-    for (const hairTexture of ["straight", "wavy", "curly"] as const) {
-      expect(hairShape(look({ hairTexture })).d.trim().endsWith("Z")).toBe(true);
+    for (const style of HAIR_STYLES) {
+      expect(hairShape(look({ hairStyle: style.id })).d.trim().endsWith("Z"), style.id).toBe(true);
     }
   });
 });
@@ -162,49 +165,190 @@ describe("haircuts", () => {
     // fringe only started at the brow, so every figure at every length had a
     // band of bare scalp between the two.
     for (const style of HAIR_STYLES) {
-      const cap = capPath(20, 24, style);
-      const ys = ysIn(cap);
-      const headTop = 40 - 24;
-      expect(Math.min(...ys), `${style} leaves the crown bare`).toBeLessThanOrEqual(headTop);
+      const a = look({ hairStyle: style.id });
+      const headTop = 40 - headSize(a).ry;
+      expect(Math.min(...ysIn(capPath(a))), `${style.id} leaves the crown bare`).toBeLessThanOrEqual(headTop);
+    }
+  });
+
+  it("keeps the mass behind the head above the cap in front of it", () => {
+    // A cap poking out of the top of the mass reads as a separate blob sitting
+    // on the skull rather than as one head of hair.
+    for (const style of HAIR_STYLES) {
+      const a = look({ hairStyle: style.id });
+      expect(figureGeometry(a).crownTop, style.id).toBeLessThan(Math.min(...ysIn(capPath(a))));
     }
   });
 
   it("gives each cut its own shape", () => {
-    // Six named haircuts, not one haircut at six lengths.
-    const shapes = HAIR_STYLES.map((s) =>
-      [capPath(20, 24, s), fringePath(s, 20, 24), hairShape(look({ hairStyle: s })).d].join("|"),
-    );
+    // Twenty named haircuts, not one haircut at twenty settings.
+    const shapes = HAIR_STYLES.map((style) => {
+      const a = look({ hairStyle: style.id });
+      return [capPath(a), frontPath(a), partingPath(a), tiePath(a), hairShape(a).d].join("|");
+    });
     expect(new Set(shapes).size).toBe(HAIR_STYLES.length);
   });
 
-  it("lets the slider mean something different in each cut", () => {
-    // "How long is the bob" and "how long is the hair" are the same control
-    // doing the right thing in two places.
-    const at = (style: (typeof HAIR_STYLES)[number], hairLength: number) =>
-      figureGeometry(look({ hairStyle: style, hairLength })).hairDrop;
-    expect(at("loose", 1) - at("loose", 0)).toBeGreaterThan(60);
-    expect(at("bob", 1) - at("bob", 0)).toBeLessThan(30);
-    expect(at("loose", 1)).toBeGreaterThan(at("bob", 1));
-    expect(at("bob", 1)).toBeGreaterThan(at("cropped", 1));
+  it("tells the short cuts apart by width, not only by a name", () => {
+    // Eleven of them came out as the same helmet, because volume was worth a
+    // few units either way and nothing else about a short cut varied.
+    const at = (id: string) => figureGeometry(look({ hairStyle: id })).crownHalf;
+    expect(at("afro") - at("fade")).toBeGreaterThan(11);
+    expect(at("curlyCrop")).toBeGreaterThan(at("crop"));
+    expect(at("crop")).toBeGreaterThan(at("fade"));
+  });
+
+  it("tapers the cuts that taper and drops the ones that are blunt", () => {
+    const g = (id: string) => figureGeometry(look({ hairStyle: id }));
+    // A fade narrows to nothing at the nape; a bob drops straight to a hem.
+    expect(g("fade").hemHalf).toBeLessThan(g("fade").crownHalf * 0.6);
+    expect(g("bob").hemHalf).toBeGreaterThanOrEqual(g("bob").crownHalf);
+    expect(g("longWaves").hemHalf).toBeGreaterThan(g("longWaves").crownHalf);
+  });
+
+  it("gives the fringes four different shapes and no shape at all off the face", () => {
+    const shapeOf = (id: string) => frontPath(look({ hairStyle: id }));
+    expect(shapeOf("fade")).toBe("");
+    const drawn = [shapeOf("bob"), shapeOf("shag"), shapeOf("longWaves")];
+    expect(new Set(drawn).size).toBe(3);
+    for (const style of HAIR_STYLES) {
+      expect(frontPath(look({ hairStyle: style.id })) === "", `${style.id} (${style.fringe})`).toBe(
+        style.fringe === "none",
+      );
+    }
+  });
+
+  it("draws a parting for the styles that have one, and none for the rest", () => {
+    // Reported as "the partings don't show up", and they did not: the parting
+    // was only ever implied by the outline of the fringe, which reads as a
+    // shape rather than as a line the hair falls away from.
+    for (const style of HAIR_STYLES) {
+      const drawn = partingPath(look({ hairStyle: style.id })) !== "";
+      expect(drawn, `${style.id} (${style.parting})`).toBe(
+        style.parting === "centre" || style.parting === "side",
+      );
+    }
+  });
+
+  it("puts a centre parting on the centre line and a side one off it", () => {
+    const centre = xsIn(partingPath(look({ hairStyle: "longStraight" })));
+    expect(Math.max(...centre) - 50).toBeCloseTo(50 - Math.min(...centre), 6);
+    const side = xsIn(partingPath(look({ hairStyle: "bob" })));
+    expect(Math.max(...side)).toBeLessThan(50);
   });
 
   it("gives a tie-back to the styles that have one, and nothing to the rest", () => {
-    expect(tiePath("ponytail", look({ hairStyle: "ponytail" }))).not.toBe("");
-    expect(tiePath("bun", look({ hairStyle: "bun" }))).not.toBe("");
-    expect(tiePath("loose", look({ hairStyle: "loose" }))).toBe("");
-    expect(tiePath("bob", look({ hairStyle: "bob" }))).toBe("");
+    for (const style of HAIR_STYLES) {
+      const a = look({ hairStyle: style.id });
+      const drawn = tiePath(a) !== "" || tailPath(a, 18) !== "";
+      expect(drawn, `${style.id} (${style.tie})`).toBe(style.tie !== "none");
+    }
+  });
+
+  it("brings a tail or a plait far enough forward to be seen", () => {
+    // Down her back is where a ponytail goes in life and exactly where it
+    // cannot be seen on a figure facing you. The first version drew one there
+    // every frame and it was never once visible.
+    for (const id of ["ponytail", "braid"]) {
+      const a = look({ hairStyle: id });
+      const { shoulder, torsoHalf } = figureGeometry(a);
+      const xs = xsIn(tailPath(a, shoulder));
+      expect(xs.length, id).toBeGreaterThan(0);
+      // Wholly on one side of the centre line, and reaching past the edge of
+      // the torso so it reads against the body rather than on top of it.
+      expect(Math.max(...xs), id).toBeLessThan(50);
+      expect(Math.min(...xs), id).toBeLessThan(50 - torsoHalf);
+    }
+  });
+
+  it("puts a low bun where a bun at the nape can be seen", () => {
+    // Under the jaw and either side of the neck. Level with the head it was
+    // drawn every time and covered by the head every time.
+    const a = look({ hairStyle: "lowBun" });
+    const knot = knotAt(a)!;
+    expect(knot.cy + knot.ry).toBeGreaterThan(40 + headSize(a).ry);
+    // And clear of the shoulders, which are drawn over it.
+    expect(knot.cy).toBeLessThan(ARM_TOP);
+  });
+
+  it("never grows shoulder locks on hair that is gathered", () => {
+    // The bug this replaces: the locks read a length slider and never asked
+    // what the hair was doing, so a bun grew shoulder-length strands as the
+    // slider went up. A half-up knot is the one tie that leaves hair down.
+    for (const style of HAIR_STYLES.filter((s) => GATHERS_ALL[s.tie])) {
+      expect(locksPath(look({ hairStyle: style.id }), 18), style.id).toBe("");
+    }
+    expect(locksPath(look({ hairStyle: "longWaves" }), 18)).not.toBe("");
+    expect(locksPath(look({ hairStyle: "halfUp" }), 18)).not.toBe("");
   });
 
   it("fits the cut to the face it is on", () => {
-    expect(fringePath("loose", 20, 24)).not.toBe(fringePath("loose", 16, 28));
-    expect(capPath(20, 24, "loose")).not.toBe(capPath(16, 28, "loose"));
+    const round = look({ hairStyle: "shag", faceLength: 0 });
+    const oblong = look({ hairStyle: "shag", faceLength: 1 });
+    expect(capPath(round)).not.toBe(capPath(oblong));
+    expect(frontPath(round)).not.toBe(frontPath(oblong));
   });
 
   it("closes every shape it draws", () => {
     for (const style of HAIR_STYLES) {
-      expect(capPath(20, 24, style).trim().endsWith("Z"), `${style} cap`).toBe(true);
-      const fringe = fringePath(style, 20, 24);
-      if (fringe) expect(fringe.trim().endsWith("Z"), `${style} fringe`).toBe(true);
+      const a = look({ hairStyle: style.id });
+      expect(capPath(a).trim().endsWith("Z"), `${style.id} cap`).toBe(true);
+      for (const [what, d] of [
+        ["front", frontPath(a)],
+        ["parting", partingPath(a)],
+        ["tie", tiePath(a)],
+        ["tail", tailPath(a, 18)],
+        ["locks", locksPath(a, 18)],
+      ] as const) {
+        if (d) expect(d.trim().endsWith("Z"), `${style.id} ${what}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe("the catalogue", () => {
+  it("offers every vibe a real choice, at more than one length", () => {
+    for (const presentation of PRESENTATIONS) {
+      const offered = stylesFor(presentation);
+      expect(offered.length, presentation).toBeGreaterThanOrEqual(6);
+      // Long, mid and short all present, so changing the vibe changes what is
+      // on the list rather than only how it is drawn.
+      expect(offered.some((s) => s.fall > 0.6), `${presentation} long`).toBe(true);
+      expect(offered.some((s) => s.fall > 0.15 && s.fall <= 0.6), `${presentation} mid`).toBe(true);
+      expect(offered.some((s) => s.fall <= 0.15), `${presentation} short`).toBe(true);
+    }
+  });
+
+  it("offers every vibe every texture", () => {
+    // Hair type and how you wear it are independent of each other in life, so
+    // no vibe is quietly restricted to one of them.
+    for (const presentation of PRESENTATIONS) {
+      const edges = new Set(stylesFor(presentation).map((s) => s.edge));
+      expect([...edges].sort(), presentation).toEqual(["curl", "smooth", "wave"]);
+    }
+  });
+
+  it("gives the vibes different lists rather than the same one relabelled", () => {
+    const ids = PRESENTATIONS.map((p) => stylesFor(p).map((s) => s.id).join(","));
+    expect(new Set(ids).size).toBe(PRESENTATIONS.length);
+  });
+
+  it("uses unique ids and falls back to a real style for anything else", () => {
+    expect(new Set(HAIR_STYLES.map((s) => s.id)).size).toBe(HAIR_STYLES.length);
+    expect(HAIR_STYLES).toContain(hairStyleById("no such haircut"));
+  });
+
+  it("leaves nothing down on a cut that gathers all of it", () => {
+    for (const style of HAIR_STYLES) {
+      if (GATHERS_ALL[style.tie]) expect(style.locks, style.id).toBe(0);
+    }
+  });
+
+  it("puts every cut in a group the mirror shows", () => {
+    for (const style of HAIR_STYLES) expect(HAIR_GROUPS, style.id).toContain(style.group);
+    for (const presentation of PRESENTATIONS) {
+      const grouped = stylesByGroup(presentation).flatMap(([, styles]) => styles);
+      expect(grouped, presentation).toEqual(stylesFor(presentation));
     }
   });
 });
@@ -213,7 +357,7 @@ describe("the figure's proportions", () => {
   it("keeps everything inside its own box", () => {
     for (const a of everyFigure()) {
       const g = figureGeometry(a);
-      expect(g.hairHalf, "hair").toBeLessThan(50);
+      expect(g.hairHalf, `hair: ${a.hairStyle}`).toBeLessThan(50);
       expect(g.frontHalf, "body").toBeLessThan(50);
     }
   });

@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { ZODIAC_SIGNS } from "../content/types";
+import { stylesFor } from "../scene/hair";
 import { EYE_COLOURS, HAIR_COLOURS } from "../scene/palette";
 import {
   appearanceFor,
   DEFAULT_CHOICES,
   deriveAppearance,
   elementOf,
+  PRESENTATIONS,
   rulerSignOf,
   TRADITIONAL_RULER,
   type DerivedAppearance,
@@ -49,12 +51,11 @@ describe("elements", () => {
 });
 
 describe("what the chart suggests", () => {
-  const keys: Array<keyof Omit<DerivedAppearance, "hairTexture">> = [
+  const keys: Array<keyof Omit<DerivedAppearance, "outfitCut">> = [
     "height",
     "build",
     "faceLength",
     "features",
-    "hairLength",
   ];
 
   it("stays in range for all 144 combinations", () => {
@@ -65,7 +66,6 @@ describe("what the chart suggests", () => {
           expect(look[key], `${rising} / ruler in ${rulerSign} / ${key}`).toBeGreaterThanOrEqual(0);
           expect(look[key], `${rising} / ruler in ${rulerSign} / ${key}`).toBeLessThanOrEqual(1);
         }
-        expect(["straight", "wavy", "curly"]).toContain(look.hairTexture);
       }
     }
   });
@@ -202,29 +202,37 @@ describe("what the chart does not decide", () => {
     expect(EYE_COLOURS[DEFAULT_CHOICES.eyeColour]).toBe("#3A2418");
   });
 
-  it("lets the presentation carry the haircut", () => {
-    // The chart says how much hair there is; the presentation says how that
-    // reads on this figure. Weighted, not replaced — a chart that wants long
-    // hair still wants longer hair than one that does not.
-    const long = appearanceFor(chart, { presentation: "feminine" }).hairLength;
-    const mid = appearanceFor(chart, { presentation: "neutral" }).hairLength;
-    const cropped = appearanceFor(chart, { presentation: "masculine" }).hairLength;
-    expect(long).toBeGreaterThan(mid);
-    expect(mid).toBeGreaterThan(cropped);
+  it("does not derive the haircut from the chart", () => {
+    // The chart shapes the body. It has nothing to say about a haircut, which
+    // is a choice — so every chart opens on the same style for a given vibe,
+    // and the mirror is where that changes.
+    const styles = new Set(
+      ZODIAC_SIGNS.map((rising) => appearanceFor({ ...chart, rising }, { presentation: "feminine" }).hairStyle),
+    );
+    expect(styles.size).toBe(1);
   });
 
-  it("keeps the chart's own preference underneath the presentation", () => {
-    // Two charts that disagree about hair should still disagree once both are
-    // built the same way.
-    const maned = { ...chart, rising: "Leo" } as const;
-    const spare = { ...chart, rising: "Capricorn" } as const;
-    const a = appearanceFor(maned, { presentation: "masculine" }).hairLength;
-    const b = appearanceFor(spare, { presentation: "masculine" }).hairLength;
-    expect(a).toBeGreaterThan(b);
+  it("opens each vibe on a style that vibe is offered", () => {
+    for (const presentation of PRESENTATIONS) {
+      const look = appearanceFor(chart, { presentation });
+      const offered = stylesFor(presentation).map((style) => style.id);
+      expect(offered, presentation).toContain(look.hairStyle);
+    }
   });
 
-  it("still lets the slider win over both", () => {
-    expect(appearanceFor(chart, { presentation: "masculine", hairLength: 0.95 }).hairLength).toBe(0.95);
+  it("still lets the choice win", () => {
+    expect(appearanceFor(chart, { presentation: "masculine", hairStyle: "longCurls" }).hairStyle).toBe(
+      "longCurls",
+    );
+  });
+
+  it("drops a haircut the vibe is not offered", () => {
+    // Both the moment you change vibe — which is meant to change what is on
+    // your head — and a profile saved before the catalogue was rebuilt.
+    const changed = appearanceFor(chart, { presentation: "masculine", hairStyle: "bob" });
+    expect(changed.hairStyle).toBe(appearanceFor(chart, { presentation: "masculine" }).hairStyle);
+    const stale = appearanceFor(chart, { presentation: "feminine", hairStyle: "loose" });
+    expect(stylesFor("feminine").map((s) => s.id)).toContain(stale.hairStyle);
   });
 
   it("does not derive presentation", () => {

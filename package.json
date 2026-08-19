@@ -15,6 +15,7 @@
     "content:audit-quality": "tsx scripts/audit-action-quality.ts",
     "icons": "tsx scripts/make-icons.ts",
     "audit:styles": "tsx scripts/audit-styles.ts",
+    "preview:hair": "tsx scripts/preview-hair.ts",
     "content:rebalance": "tsx scripts/rebalance-stats.ts",
     "content:normalize-ids": "tsx scripts/normalize-ids.ts",
     "format": "prettier --write .",
