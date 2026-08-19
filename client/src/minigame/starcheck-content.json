@@ -1,0 +1,367 @@
+{
+  "_note": "Six variants per sign per register. Behaviours only, never adjectives about the person. Sun = what they're for. Moon = what they need and how they settle. Rising = what a stranger meets first. Test: cover the sign column and you should still be able to tell which register you are reading.",
+  "signs": ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"],
+
+  "sunSign": [
+    [
+      { "text": "Volunteers to lead before anyone's asked for a leader", "icon": "🔥" },
+      { "text": "Starts the thing while everyone else is still agreeing to start it", "icon": "🏁" },
+      { "text": "Would rather be first and wrong than fourth and right", "icon": "⚡" },
+      { "text": "Picks the fight nobody else will name", "icon": "🥊" },
+      { "text": "Loses interest in anything already running smoothly", "icon": "🎯" },
+      { "text": "Measures a year by what they began in it", "icon": "🚩" }
+    ],
+    [
+      { "text": "Building something they can touch, slowly, and won't be rushed on", "icon": "🌱" },
+      { "text": "Would rather own one good thing than six adequate ones", "icon": "🪵" },
+      { "text": "Says no early, and doesn't revisit it", "icon": "🧱" },
+      { "text": "Wants the work still standing in thirty years", "icon": "⛰️" },
+      { "text": "Trusts what they can weigh in their hands", "icon": "⚖️" },
+      { "text": "Immovable about the few things they've actually decided", "icon": "🪨" }
+    ],
+    [
+      { "text": "Collects facts the way other people collect stamps, then hands them out", "icon": "🗞️" },
+      { "text": "Needs three projects going or none of them move", "icon": "🧩" },
+      { "text": "Explains the thing in order to understand it themselves", "icon": "🗣️" },
+      { "text": "Changes their mind in public and doesn't mind", "icon": "🔀" },
+      { "text": "Curious about the exception before the rule", "icon": "🔎" },
+      { "text": "Wants to have read everything on both sides", "icon": "📚" }
+    ],
+    [
+      { "text": "Quietly makes themselves responsible for whoever seems unlooked-after", "icon": "🏠" },
+      { "text": "Builds the thing that outlasts them and doesn't sign it", "icon": "🧺" },
+      { "text": "Measures a year by who they kept close", "icon": "🕯️" },
+      { "text": "Wants somewhere that stays the same to come back to", "icon": "🚪" },
+      { "text": "Remembers what everyone takes in their tea", "icon": "🍵" },
+      { "text": "Protects first, explains afterwards", "icon": "🛡️" }
+    ],
+    [
+      { "text": "Wants the thing they made to have their fingerprints visible on it", "icon": "👑" },
+      { "text": "Needs the work seen, and won't pretend otherwise", "icon": "🎭" },
+      { "text": "Gives generously, and notices when it isn't returned", "icon": "🎁" },
+      { "text": "Would rather make something with a signature than something safe", "icon": "✒️" },
+      { "text": "Warms a room on purpose", "icon": "🔆" },
+      { "text": "Takes it personally when the work is ignored", "icon": "🏆" }
+    ],
+    [
+      { "text": "Fixes the process, not just the thing that broke", "icon": "🔧" },
+      { "text": "Improves what nobody asked them to improve", "icon": "📐" },
+      { "text": "Would rather be useful than admired", "icon": "🧰" },
+      { "text": "Notices the one thing that's slightly wrong", "icon": "🔍" },
+      { "text": "Wants to be the person who actually knows how it works", "icon": "⚙️" },
+      { "text": "Serves the work, and is quietly severe about it", "icon": "📏" }
+    ],
+    [
+      { "text": "Can't settle until the arrangement feels fair to everyone in it", "icon": "⚖️" },
+      { "text": "Weighs both sides well past the point anyone needed", "icon": "🤝" },
+      { "text": "Builds things two people can use together", "icon": "🪞" },
+      { "text": "Wants the room to be pleasant, and will engineer it", "icon": "🌸" },
+      { "text": "Decides slowly, then holds the line", "icon": "🎚️" },
+      { "text": "Measures a choice by who it costs", "icon": "🕊️" }
+    ],
+    [
+      { "text": "Wants the real answer, not the version everyone agreed to say", "icon": "🔍" },
+      { "text": "Goes all the way in, or not at all", "icon": "🌑" },
+      { "text": "Trusts what's underneath, never what's stated", "icon": "🕳️" },
+      { "text": "Drawn to the thing everyone else is avoiding", "icon": "🌋" },
+      { "text": "Would rather know the worst than be comfortable", "icon": "🗝️" },
+      { "text": "Commits completely, and rarely twice", "icon": "⚓" }
+    ],
+    [
+      { "text": "Keeps choosing the option that makes the better story", "icon": "🏹" },
+      { "text": "Needs to believe the work means something larger", "icon": "🧭" },
+      { "text": "Says the honest thing and deals with it afterwards", "icon": "📣" },
+      { "text": "Wants the map bigger than the room", "icon": "🗺️" },
+      { "text": "Bored by anything that can't be argued about", "icon": "🎲" },
+      { "text": "Would rather be free than settled", "icon": "✈️" }
+    ],
+    [
+      { "text": "Playing a longer game than they've told anyone about", "icon": "⛰️" },
+      { "text": "Builds slowly toward something they can point at", "icon": "🏗️" },
+      { "text": "Wants the authority, and will earn it the slow way", "icon": "🗿" },
+      { "text": "Thinks in decades, not seasons", "icon": "⏳" },
+      { "text": "Takes on the responsibility nobody volunteered for", "icon": "🧗" },
+      { "text": "Would rather be respected than liked", "icon": "🏛️" }
+    ],
+    [
+      { "text": "Would rather be right about the system than liked by the room", "icon": "🛰️" },
+      { "text": "Wants to fix the rule, not the instance", "icon": "🔌" },
+      { "text": "Sides with the principle over the person", "icon": "🧮" },
+      { "text": "Builds for people they will never meet", "icon": "🕸️" },
+      { "text": "Oddly detached about their own interests", "icon": "🧊" },
+      { "text": "Notices what everyone has agreed not to question", "icon": "📡" }
+    ],
+    [
+      { "text": "Drawn to whatever's just out of focus and can't be argued about", "icon": "🌊" },
+      { "text": "Wants the work to move someone, and can't say how", "icon": "🎼" },
+      { "text": "Loses the edge between themselves and the thing they're making", "icon": "🌫️" },
+      { "text": "Believes something they can't defend, and doesn't try to", "icon": "🕯️" },
+      { "text": "Gives until it costs them, then carries on", "icon": "🫧" },
+      { "text": "Measures a life by what it felt like", "icon": "🐟" }
+    ]
+  ],
+
+  "moonSign": [
+    [
+      { "text": "Needs to snap back straight away or it festers for weeks", "icon": "🥊" },
+      { "text": "Settles by moving — a walk, a swim, anything fast", "icon": "🏃" },
+      { "text": "Angry first, sad about an hour later", "icon": "🌡️" },
+      { "text": "Can't sit with a feeling; has to do something about it", "icon": "⚡" },
+      { "text": "Over it before the other person has finished being upset", "icon": "💨" },
+      { "text": "Wants a straight answer more than a kind one", "icon": "🗡️" }
+    ],
+    [
+      { "text": "Soothes themselves with the same meal, the same blanket, the same playlist", "icon": "🍞" },
+      { "text": "Needs to have eaten before anything can be discussed", "icon": "🥣" },
+      { "text": "Slow to be upset, and slower to be finished with it", "icon": "🐌" },
+      { "text": "Calms down by handling something — dough, soil, fabric", "icon": "🪴" },
+      { "text": "Needs the room warm and the door shut", "icon": "🛋️" },
+      { "text": "Won't be hurried through a feeling", "icon": "⏱️" }
+    ],
+    [
+      { "text": "Has to say the feeling out loud to someone before it becomes real", "icon": "💬" },
+      { "text": "Talks around it three times before landing on it", "icon": "🌀" },
+      { "text": "Distracts themselves on purpose, and knows they're doing it", "icon": "📻" },
+      { "text": "Feels better once it's been made funny", "icon": "🃏" },
+      { "text": "Needs new information the way other people need rest", "icon": "📰" },
+      { "text": "In two minds about it, and comfortable there", "icon": "🎭" }
+    ],
+    [
+      { "text": "Withdraws sideways when hurt, and waits to be noticed", "icon": "🐚" },
+      { "text": "Needs to be fed, or to feed someone", "icon": "🍲" },
+      { "text": "Remembers slights in detail, years later", "icon": "📼" },
+      { "text": "Goes quiet and hopes someone asks a second time", "icon": "🌙" },
+      { "text": "Settles only once everyone else has settled", "icon": "🛏️" },
+      { "text": "Homesick in a room they've lived in for years", "icon": "🏚️" }
+    ],
+    [
+      { "text": "Needs to be told, out loud and specifically — guessing doesn't count", "icon": "🌟" },
+      { "text": "Recovers the moment someone is genuinely pleased with them", "icon": "☀️" },
+      { "text": "Sulks visibly, and would like that noticed", "icon": "🎈" },
+      { "text": "Needs to feel chosen, not merely included", "icon": "💛" },
+      { "text": "Warms up again faster than they let on", "icon": "🔥" },
+      { "text": "Indifference wounds where criticism doesn't", "icon": "🪩" }
+    ],
+    [
+      { "text": "Calms down by tidying something small and controllable", "icon": "🧼" },
+      { "text": "Turns worry into a list and feels better", "icon": "📋" },
+      { "text": "Feels guilty before they feel angry", "icon": "🧷" },
+      { "text": "Needs to be useful in order to feel steady", "icon": "🧹" },
+      { "text": "Picks at the detail because the whole thing is too big", "icon": "🪡" },
+      { "text": "Apologises for the feeling while still having it", "icon": "📎" }
+    ],
+    [
+      { "text": "Feels most itself when there's someone to think out loud with", "icon": "🫂" },
+      { "text": "Can't settle while anyone in the room is unhappy", "icon": "🎐" },
+      { "text": "Smooths it over first, feels it afterwards", "icon": "🪷" },
+      { "text": "Needs something beautiful nearby or the mood goes", "icon": "🌷" },
+      { "text": "Avoids the argument, then rehearses it alone", "icon": "🎬" },
+      { "text": "Steadier in company than by themselves", "icon": "☕" }
+    ],
+    [
+      { "text": "Feels everything at full volume and shows none of it", "icon": "🌑" },
+      { "text": "Withdraws completely rather than half-explain", "icon": "🚪" },
+      { "text": "Needs one person who gets the whole truth", "icon": "🔐" },
+      { "text": "Trusts slowly and revokes it instantly", "icon": "⛓️" },
+      { "text": "Would rather be alone than mildly understood", "icon": "🕯️" },
+      { "text": "Sits with the worst of it on purpose", "icon": "🩹" }
+    ],
+    [
+      { "text": "Feels trapped before they feel sad, and books something", "icon": "🧭" },
+      { "text": "Needs a horizon, even an imaginary one", "icon": "🌅" },
+      { "text": "Laughs at it first, means it later", "icon": "😄" },
+      { "text": "Settles by learning something completely unrelated", "icon": "📖" },
+      { "text": "Can't be comforted by anyone being careful with them", "icon": "🐎" },
+      { "text": "Restless a while before they can name why", "icon": "🎒" }
+    ],
+    [
+      { "text": "Handles feelings by getting competent at something instead", "icon": "🧱" },
+      { "text": "Waits until it's over to admit it was hard", "icon": "🪨" },
+      { "text": "Needs the practical thing solved before the feeling can land", "icon": "🔩" },
+      { "text": "Uncomfortable being looked after", "icon": "🧊" },
+      { "text": "Grim humour, at the worst moment, deliberately", "icon": "🖤" },
+      { "text": "Steadies by taking on more, not less", "icon": "⛏️" }
+    ],
+    [
+      { "text": "Processes at a distance; needs to leave in order to feel close again", "icon": "❄️" },
+      { "text": "Explains the feeling instead of having it", "icon": "🧮" },
+      { "text": "Needs a night alone and doesn't consider that a problem", "icon": "🌌" },
+      { "text": "Genuinely startled to discover they minded", "icon": "📡" },
+      { "text": "Comforted by the group more than by anyone in it", "icon": "🕸️" },
+      { "text": "Describes it as though it happened to someone else", "icon": "🔭" }
+    ],
+    [
+      { "text": "Takes on the mood of a room before noticing it isn't theirs", "icon": "🫧" },
+      { "text": "Needs water, music, or sleep, and not much else", "icon": "🎧" },
+      { "text": "Cries at adverts, then denies it", "icon": "💧" },
+      { "text": "Feels it for everyone, including whoever caused it", "icon": "🌊" },
+      { "text": "Goes vague the moment it gets sharp", "icon": "🌫️" },
+      { "text": "Can't tell where their mood ends and yours starts", "icon": "🪞" }
+    ]
+  ],
+
+  "risingSign": [
+    [
+      { "text": "Walks in fast, three steps ahead of whoever they arrived with", "icon": "🏃" },
+      { "text": "Answers before the question has finished", "icon": "⚡" },
+      { "text": "Direct in a way that lands well or badly, never neutrally", "icon": "🎯" },
+      { "text": "Somehow already holding the door", "icon": "🚪" },
+      { "text": "Looks like they're about to leave for something better", "icon": "🏁" },
+      { "text": "Shakes your hand slightly too firmly", "icon": "🤜" }
+    ],
+    [
+      { "text": "Unhurried voice; makes you slow down to match them", "icon": "🪵" },
+      { "text": "Sits down properly before beginning", "icon": "🪑" },
+      { "text": "Wears the same good coat for a decade", "icon": "🧥" },
+      { "text": "Physically still in a way that's unusual now", "icon": "🗿" },
+      { "text": "Takes a long beat before answering, every time", "icon": "⏳" },
+      { "text": "Comfortable in a silence, so you end up filling it", "icon": "🌾" }
+    ],
+    [
+      { "text": "Talks to the barista like they've met before; maybe they have", "icon": "🎙️" },
+      { "text": "Three topics in before you've sat down", "icon": "🔀" },
+      { "text": "Hands moving the entire time they talk", "icon": "🤲" },
+      { "text": "Asks a question, then another, and answers neither", "icon": "❓" },
+      { "text": "Looks younger than they are, permanently", "icon": "🧃" },
+      { "text": "Leaves a conversation mid-thought and returns to it later", "icon": "🔖" }
+    ],
+    [
+      { "text": "Asks whether you've eaten before asking anything else", "icon": "🍲" },
+      { "text": "Remembers your sister's name from one mention", "icon": "🧠" },
+      { "text": "Softer in person than in writing", "icon": "🕊️" },
+      { "text": "Watches the room a moment before entering it", "icon": "🪟" },
+      { "text": "Ends up in the kitchen at every party", "icon": "🍳" },
+      { "text": "Guarded until you're in, then not at all", "icon": "🦀" }
+    ],
+    [
+      { "text": "Arrives dressed a notch above the occasion, on purpose", "icon": "✨" },
+      { "text": "Laughs loudly enough that other tables look", "icon": "😂" },
+      { "text": "Introduces people to each other with a small flourish", "icon": "🎩" },
+      { "text": "Photographs well, and is aware of it", "icon": "📸" },
+      { "text": "Makes an entrance even while trying not to", "icon": "🎪" },
+      { "text": "Warm to strangers in a way that reads as generous", "icon": "🌻" }
+    ],
+    [
+      { "text": "Turns up with the agenda already printed", "icon": "📋" },
+      { "text": "Corrects the detail, then apologises for correcting it", "icon": "✏️" },
+      { "text": "Neat in a way that isn't fussy but is definitely deliberate", "icon": "🧺" },
+      { "text": "Arrives early and waits outside", "icon": "🕰️" },
+      { "text": "Asks a practical question first, always", "icon": "🔧" },
+      { "text": "Notices the thing you'd hoped nobody would", "icon": "🔬" }
+    ],
+    [
+      { "text": "Agrees with you first, disagrees about forty minutes later", "icon": "🌸" },
+      { "text": "Makes the introduction so nobody is left standing alone", "icon": "🤝" },
+      { "text": "Pleasant in a way that's genuinely hard to read", "icon": "🎭" },
+      { "text": "Asks what you'd prefer, and means it", "icon": "🍽️" },
+      { "text": "Dressed with one deliberate thing you'll remember", "icon": "💍" },
+      { "text": "Defuses it before you noticed there was anything to defuse", "icon": "🪶" }
+    ],
+    [
+      { "text": "Answers questions with questions; you leave knowing less about them", "icon": "🖤" },
+      { "text": "Holds eye contact a beat past comfortable", "icon": "👁️" },
+      { "text": "Says very little and misses nothing", "icon": "🕵️" },
+      { "text": "Intense before they've said anything at all", "icon": "🌑" },
+      { "text": "Wears black often enough that you notice when they don't", "icon": "🦂" },
+      { "text": "Gives you their whole attention, which is unnerving", "icon": "🔦" }
+    ],
+    [
+      { "text": "Says the blunt thing and laughs, assuming you'll laugh too", "icon": "🎒" },
+      { "text": "Has been somewhere you haven't, and will mention it", "icon": "🗺️" },
+      { "text": "Loud, cheerful, faintly unmanageable", "icon": "🎺" },
+      { "text": "Turns a small question into a large argument, enjoyably", "icon": "🎲" },
+      { "text": "Underdressed and entirely unbothered", "icon": "🩴" },
+      { "text": "Arrives late with a genuinely good reason", "icon": "🚲" }
+    ],
+    [
+      { "text": "Dry, brief, and slightly older than they actually are", "icon": "🕴️" },
+      { "text": "Waits to be asked before offering an opinion", "icon": "🪑" },
+      { "text": "Reserved until they've decided about you", "icon": "🧊" },
+      { "text": "Well-made shoes, nothing else notable", "icon": "👞" },
+      { "text": "Says \"we'll see\" and means no", "icon": "📎" },
+      { "text": "Takes a while to warm, and then it's permanent", "icon": "🗻" }
+    ],
+    [
+      { "text": "Friendly to everyone, unplaceable, hard to pin down afterwards", "icon": "🔭" },
+      { "text": "Slightly odd, on purpose", "icon": "🛸" },
+      { "text": "Talks to you like a colleague within a minute", "icon": "📡" },
+      { "text": "Present and somehow observing at the same time", "icon": "🪟" },
+      { "text": "Wearing something nobody else would have chosen", "icon": "🧦" },
+      { "text": "Easy to talk to, difficult to know", "icon": "🌐" }
+    ],
+    [
+      { "text": "Vague about logistics, precise about atmosphere", "icon": "🌫️" },
+      { "text": "Late, apologetic, immediately forgiven", "icon": "🕰️" },
+      { "text": "Looks faintly like they've just woken up", "icon": "🛌" },
+      { "text": "Agrees with everyone and commits to nothing", "icon": "🫧" },
+      { "text": "Drifts into the room rather than entering it", "icon": "🌊" },
+      { "text": "Soft-spoken, so you lean in", "icon": "🐚" }
+    ]
+  ],
+
+  "sunHouse": [
+    { "text": "Everything they're working out, they work out on themselves first", "icon": "🪞" },
+    { "text": "Keeps score in what they own and what they've managed to hold onto", "icon": "🪙" },
+    { "text": "Lives inside a ten-mile radius and knows everyone in it", "icon": "🚲" },
+    { "text": "The real version of them only appears at home", "icon": "🚪" },
+    { "text": "Has to be making something or they go strange", "icon": "🎨" },
+    { "text": "Defined by the work, in a job nobody photographs", "icon": "⚙️" },
+    { "text": "Only fully themselves opposite one other person", "icon": "🤝" },
+    { "text": "Sharpest in a crisis, and drawn to other people's", "icon": "🌋" },
+    { "text": "Always part-way through leaving, studying, or believing something", "icon": "✈️" },
+    { "text": "Wants it on the record, with their name on it", "icon": "🏛️" },
+    { "text": "Belongs to the group before they belong to themselves", "icon": "🕸️" },
+    { "text": "Does the work that matters where nobody is watching", "icon": "🌘" }
+  ],
+
+  "moonHouse": [
+    { "text": "Feelings arrive on their face before they've decided to have them", "icon": "😶" },
+    { "text": "Feels safe in direct proportion to what's in the account", "icon": "🏦" },
+    { "text": "Settles by talking — a sibling, a neighbour, whoever is nearest", "icon": "📞" },
+    { "text": "Can't properly rest anywhere that isn't theirs", "icon": "🛏️" },
+    { "text": "Needs to play, make or flirt their way back to level", "icon": "🎠" },
+    { "text": "Regulates through routine; a disrupted week undoes them", "icon": "🗓️" },
+    { "text": "Doesn't know how they feel until someone reflects it back", "icon": "🪟" },
+    { "text": "Only relaxes once things have already gone properly wrong", "icon": "🩹" },
+    { "text": "Homesick for somewhere they have never lived", "icon": "🧳" },
+    { "text": "Takes work setbacks personally, and in the body", "icon": "📉" },
+    { "text": "Needs the group chat more than any one person in it", "icon": "💬" },
+    { "text": "Needs to disappear regularly, and won't say where", "icon": "🌁" }
+  ],
+
+  "texture": [
+    "Named after a grandparent",
+    "Named after a character in a book",
+    "Their name is spelled wrong on most documents",
+    "Has a scar from a bike they no longer own",
+    "Has a scar through one eyebrow",
+    "Broke the same wrist twice",
+    "Has never broken a bone",
+    "Has a chipped front tooth",
+    "Birthmark on one shoulder",
+    "Left-handed",
+    "Mildly colour-blind",
+    "Wears glasses only for reading",
+    "Never learned to swim",
+    "Can't drive",
+    "Two years older than they look",
+    "Speaks with an accent nobody can place",
+    "Owns exactly one suit",
+    "Wears a watch that belonged to someone else",
+    "Keeps a phone two generations old",
+    "Owns a car that hasn't started since spring",
+    "Has one tattoo, badly done",
+    "Allergic to something inconvenient",
+    "Doesn't drink coffee",
+    "Has a cat that came with the flat"
+  ],
+
+  "names": [
+    "Rana","Tomas","Ines","Kwame","Mira","Dov","Sanne","Arjun","Noor","Emeka",
+    "Yuki","Bilal","Freya","Camila","Hasan","Aoife","Nikos","Priya","Marek","Zola",
+    "Chidi","Elif","Rasmus","Aiko","Salma","Tavita","Bruno","Nadia","Iker","Lien",
+    "Ravi","Astrid","Omar","Thandi","Jonas","Wren"
+  ],
+
+  "ages": [24, 26, 29, 31, 32, 34, 37, 38, 41, 44, 47, 53]
+}

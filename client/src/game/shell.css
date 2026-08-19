@@ -348,6 +348,244 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Why the journal is worth keeping ---------- */
+
+/* The journal's whole argument is the table of past occurrences under each
+   transit, and that table means nothing until somebody has been told what it
+   is. Collapsible, because an explanation you have already read is clutter. */
+.sl-why-keep {
+  margin: 0 0 14px;
+  border-radius: var(--radius-sm);
+  background: var(--chrome-raised);
+  overflow: hidden;
+}
+
+.sl-why-keep-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sl-why-keep-head > span:first-child { color: var(--ochre); }
+.sl-why-keep-chevron { margin-left: auto; color: var(--ink-faint); font-size: 15px; }
+.sl-why-keep-head:focus-visible { outline: 2px solid var(--ochre); outline-offset: -2px; }
+
+.sl-why-keep-body { padding: 0 13px 12px; }
+
+.sl-why-keep-body p {
+  margin: 0 0 9px;
+  max-width: 62ch;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.sl-why-keep-body strong { color: var(--ink); font-weight: 600; }
+
+/* The part that keeps it honest, so it reads as a caveat rather than as small
+   print nobody meant. */
+.sl-why-keep-caveat {
+  padding-top: 8px;
+  border-top: 1px solid var(--chrome-line);
+  color: var(--ink-faint) !important;
+}
+
+/* ---------- Star Check, on the computer ---------- */
+
+.sl-sc-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-left: auto;
+  margin-right: 30px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-sc-lives { color: var(--rose); letter-spacing: 0.1em; font-size: 12px; }
+.sl-sc-lives-gone { color: var(--ink-faint); }
+.sl-sc-streak { color: var(--ochre); font-size: 12px; }
+
+.sl-sc-who {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sl-sc-lines {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sl-sc-lines li {
+  display: flex;
+  gap: 9px;
+  max-width: 64ch;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+/* Meaningless marks, all five different. A themed icon would be a second and
+   easier clue than the words — see the note in the game logic. */
+.sl-sc-mark { flex: none; width: 15px; color: var(--ink-faint); }
+
+.sl-sc-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* A whole chart, not a row of text: three placements stacked, so the eye can
+   run down one column and compare the four Suns. */
+.sl-sc-option {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 9px 10px;
+  /* A visible edge by default. Left transparent on a ground this close in
+     value to the sheet behind it, the four charts read as one grid of text
+     rather than as four things you choose between. */
+  border: 2px solid var(--chrome-line);
+  border-radius: var(--radius-sm);
+  background: var(--chrome-bg);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
+  color: var(--ink);
+  font-family: var(--font-display);
+  text-align: center;
+  cursor: pointer;
+}
+
+.sl-sc-option:hover:not(:disabled) { border-color: var(--ochre); }
+.sl-sc-option:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+.sl-sc-option:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+
+.sl-sc-option[data-state="right"] { border-color: var(--sage); }
+.sl-sc-option[data-state="wrong"] { border-color: var(--rose); }
+.sl-sc-option[data-state="dim"] { opacity: 0.4; box-shadow: none; }
+
+.sl-sc-cell { display: flex; flex-direction: column; gap: 2px; }
+
+.sl-sc-cell-label {
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.sl-sc-cell-sign { font-size: 12.5px; font-weight: 600; }
+
+.sl-sc-reveal {
+  padding: 12px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--chrome-raised);
+}
+
+.sl-sc-verdict {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--rose);
+}
+
+.sl-sc-reveal[data-right="true"] .sl-sc-verdict { color: var(--sage); }
+
+/* Which of the three you got, whether or not the whole answer was right. Two
+   out of three is real progress and a bare "wrong" hides it. */
+.sl-sc-got { display: flex; gap: 6px; margin: 0 0 9px; }
+
+.sl-sc-got span {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--chrome-bg);
+  color: var(--ink-faint);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sl-sc-got span[data-got="true"] { background: var(--sage); color: #24291f; }
+
+.sl-sc-house {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+/* Which line was signalling what. Without this it is a quiz; with it, it is
+   the thing the game exists for. */
+.sl-sc-sources {
+  margin: 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--chrome-line);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sl-sc-sources li {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.sl-sc-sources strong { color: var(--ochre); font-weight: 600; }
+
+.sl-sc-final {
+  margin: 0 0 6px;
+  font-size: 30px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-sc-stats { display: flex; gap: 8px; margin-bottom: 14px; }
+
+.sl-sc-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 0 8px;
+  border-radius: var(--radius-sm);
+  background: var(--chrome-raised);
+}
+
+.sl-sc-stat-value {
+  font-size: 19px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-sc-stat-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
 /* ---------- Ask an astrologer ---------- */
 
 /* Offered at the wall itself rather than buried in a help page: nine

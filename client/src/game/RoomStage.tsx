@@ -28,7 +28,7 @@ import type { NeatnessBand } from "../domain/neatness";
 import { Character } from "../scene/character";
 import { Clutter } from "../scene/clutter";
 import { artFrame, WallArt } from "../scene/wallart";
-import { DESK_JOURNAL, FURNITURE } from "../scene/furniture";
+import { DESK_JOURNAL, DESK_PC, FURNITURE } from "../scene/furniture";
 import {
   DESIGN_HEIGHT,
   DESIGN_WIDTH,
@@ -199,6 +199,8 @@ export interface RoomStageProps {
   onPickArt: () => void;
   /** Tapping the journal on the desk. */
   onOpenJournal: () => void;
+  /** Tapping the computer on the desk, which is where Star Check lives. */
+  onOpenStarCheck: () => void;
   /** Tapping the mirror. */
   onOpenMirror: () => void;
   /** Tapping a window. Every room has one, and any of them will do. */
@@ -222,6 +224,7 @@ export function RoomStage({
   wallArt,
   onPickArt,
   onOpenJournal,
+  onOpenStarCheck,
   onOpenMirror,
   onOpenEnvironment,
   look,
@@ -277,18 +280,25 @@ export function RoomStage({
       ? project(stations.mirror, depthOf(stationLabels.mirror))
       : null;
 
+  /**
+   * The two things on the desk you can open.
+   *
+   * Both derived from the desk's own projected box using the fractions the
+   * drawing uses, so a target cannot come adrift from the object it is for.
+   */
   const desk = scenery.find((piece) => piece.label === "Desk and Desk chair");
-  const journalBox = desk
-    ? (() => {
-        const box = project(desk.rect, depthOf(desk.label));
-        return {
-          x: box.x + box.width * DESK_JOURNAL.fx,
-          y: box.y + box.height * DESK_JOURNAL.fy,
-          width: box.width * DESK_JOURNAL.fw,
-          height: box.height * DESK_JOURNAL.fh,
-        };
-      })()
-    : null;
+  const onDesk = (part: { fx: number; fy: number; fw: number; fh: number }) => {
+    if (!desk) return null;
+    const box = project(desk.rect, depthOf(desk.label));
+    return {
+      x: box.x + box.width * part.fx,
+      y: box.y + box.height * part.fy,
+      width: box.width * part.fw,
+      height: box.height * part.fh,
+    };
+  };
+  const journalBox = onDesk(DESK_JOURNAL);
+  const pcBox = onDesk(DESK_PC);
 
   // She walks to whatever you open, and stands in the middle of the room when
   // nothing is open. Kept inside the walls at her own depth, so she never steps
@@ -490,6 +500,7 @@ export function RoomStage({
       {/* Things in the room that are their own way in. */}
       {artBox && <SceneTarget rect={artBox} label="Change the picture" onClick={onPickArt} />}
       {journalBox && <SceneTarget rect={journalBox} label="Open your journal" onClick={onOpenJournal} />}
+      {pcBox && <SceneTarget rect={pcBox} label="Play Star Check" onClick={onOpenStarCheck} />}
       {mirrorBox && <SceneTarget rect={mirrorBox} label="Change how you look" onClick={onOpenMirror} />}
       {windowBox && (
         <SceneTarget rect={windowBox} label="Change your environment" onClick={onOpenEnvironment} />

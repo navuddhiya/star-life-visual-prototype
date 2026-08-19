@@ -25,6 +25,7 @@ import { EnvironmentPicker } from "./EnvironmentPicker";
 import { Journal } from "./Journal";
 import { Mirror } from "./Mirror";
 import { SkyCard } from "./SkyCard";
+import { StarCheck } from "./StarCheck";
 import { ActionBubble, NodalRail, ResourceRail, RoomNavigator } from "./parts";
 import { PANEL_VARS, RoomStage, stationAnchor, stationLabel } from "./RoomStage";
 import { Onboarding } from "./Onboarding";
@@ -79,6 +80,7 @@ export function GameShell() {
   const [openStation, setOpenStation] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
+  const [starCheckOpen, setStarCheckOpen] = useState(false);
   const [mirrorOpen, setMirrorOpen] = useState(false);
   const [envOpen, setEnvOpen] = useState(false);
   const [artError, setArtError] = useState<string | null>(null);
@@ -189,6 +191,7 @@ export function GameShell() {
           wallArt={record.wallArt?.[room]}
           onPickArt={() => artInput.current?.click()}
           onOpenJournal={() => setJournalOpen(true)}
+          onOpenStarCheck={() => setStarCheckOpen(true)}
           onOpenMirror={() => setMirrorOpen(true)}
           onOpenEnvironment={() => setEnvOpen(true)}
           look={look}
@@ -342,6 +345,8 @@ export function GameShell() {
             onClose={() => setEnvOpen(false)}
           />
         )}
+
+        {starCheckOpen && <StarCheck onClose={() => setStarCheckOpen(false)} />}
 
         {dayClose && <DayCloseSheet close={dayClose} onClose={() => setCloseSeen(game.today)} />}
 

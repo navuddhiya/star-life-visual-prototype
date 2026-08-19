@@ -151,6 +151,64 @@ function TransitPanel({
   );
 }
 
+/**
+ * Why keeping this is worth anything.
+ *
+ * The journal's whole argument is in the table of past occurrences, and that
+ * table is meaningless until someone has been told what it is. Without this the
+ * app asks you to write a diary entry against a planet and never says why —
+ * which reads as astrology asserting itself, exactly what the rest of the
+ * product avoids.
+ *
+ * Collapsed after the first read: it is an explanation, and an explanation you
+ * have already had is clutter. Open by default, because the first time is the
+ * time it matters.
+ */
+function WhyKeepThis() {
+  const [open, setOpen] = useState(true);
+
+  return (
+    <section className="sl-why-keep" data-open={open}>
+      <button
+        type="button"
+        className="sl-why-keep-head"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+      >
+        <span aria-hidden="true">✦</span>
+        Why write any of this down
+        <span className="sl-why-keep-chevron" aria-hidden="true">
+          {open ? "−" : "+"}
+        </span>
+      </button>
+
+      {open && (
+        <div className="sl-why-keep-body">
+          <p>
+            A transit is not a prediction. It is the same slice of sky coming round again — Mars
+            crosses your sixth house roughly every two years, Saturn returns to a sign about every
+            twenty-nine. Nothing about that tells you what will happen.
+          </p>
+          <p>
+            What it does give you is a <strong>comparable moment</strong>. If you wrote something
+            down the last two times Mars was here, you have three of the same week to lay side by
+            side — and three of anything is where a pattern starts to be visible. One entry is a
+            diary. Three against the same sky is evidence.
+          </p>
+          <p>
+            So the table under each transit is the point of the journal, not a footnote to it. Every
+            entry you write today is what makes the next one worth reading.
+          </p>
+          <p className="sl-why-keep-caveat">
+            It may turn out there is no pattern, and the record will say so just as plainly. That is
+            the honest version of this and the only one worth keeping.
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
 const SELF_LABELS: Array<{ key: keyof SelfCheck; label: string }> = [
   { key: "mind", label: "Mind" },
   { key: "body", label: "Body" },
@@ -272,6 +330,12 @@ export function Journal({
               The journal needs your rising sign to know which house a planet is passing through.
             </p>
           )}
+
+          {/* Why any of this is worth the two minutes. Said once, at the top,
+              rather than as a tooltip nobody opens — the table of past
+              occurrences underneath is meaningless until you know it is a
+              table of past occurrences. */}
+          <WhyKeepThis />
 
           {/* One transit open at a time. Seven expanded panels, each with its
               own ephemeris search, is neither readable nor quick. */}

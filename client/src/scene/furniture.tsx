@@ -46,6 +46,14 @@ const STROKE = 4;
 export const DESK_JOURNAL = { fx: 0.07, fy: 0.28, fw: 0.32, fh: 0.13 };
 
 /**
+ * The screen on the desk, as a fraction of the desk's own box.
+ *
+ * Same arrangement as the journal beside it: the drawing owns where the object
+ * is and the tap target is derived from that, so the two cannot drift apart.
+ */
+export const DESK_PC = { fx: 0.58, fy: 0.135, fw: 0.24, fh: 0.185 };
+
+/**
  * Lamps here are fixtures, not light sources.
  *
  * Each one showed its shade lit and cast a pool on the room, and the pools were
@@ -436,6 +444,97 @@ export function Desk({ rect, env, isNight }: PieceProps) {
           d={`M${x + w * 0.36} ${topY - h * 0.06} l ${w * 0.135} 0 l ${-w * 0.03} ${-h * 0.09} l ${-w * 0.075} 0 Z`}
           fill={isNight ? "#FFE7B8" : env.pop}
         />
+      </g>
+
+      {/* The computer, and the way into Star Check. Sitting on the clear half
+          of the desktop, past the lamp and above the drawers — the journal has
+          the other half, and two things you can open should not share a corner.
+          Its screen carries a chart wheel rather than a generic glow, so what
+          it opens is legible before you touch it. */}
+      <g>
+        {/* Stand and foot. */}
+        <rect x={x + w * 0.685} y={topY - h * 0.045} width={w * 0.025} height={h * 0.045} fill={env.metal} />
+        <rect x={x + w * 0.645} y={topY - h * 0.012} width={w * 0.105} height={h * 0.014} rx={h * 0.006} fill={env.metal} />
+        {/* Case, then the screen inside it. */}
+        <rect
+          x={x + w * 0.585}
+          y={topY - h * 0.205}
+          width={w * 0.225}
+          height={h * 0.162}
+          rx={h * 0.012}
+          fill={env.woodShade}
+        />
+        <rect
+          x={x + w * 0.601}
+          y={topY - h * 0.192}
+          width={w * 0.193}
+          height={h * 0.124}
+          rx={h * 0.006}
+          fill={isNight ? "#2E3B44" : "#3A4A54"}
+        />
+        {/* A wheel with its spokes: the one thing on a screen that says
+            "astrology" at ten pixels across. */}
+        <g stroke={env.pop} strokeWidth={STROKE * 0.5} fill="none" opacity="0.92">
+          <circle cx={x + w * 0.6975} cy={topY - h * 0.13} r={h * 0.042} />
+          <circle cx={x + w * 0.6975} cy={topY - h * 0.13} r={h * 0.019} />
+          {[0, 45, 90, 135].map((angle) => {
+            const rad = (angle * Math.PI) / 180;
+            const cx = x + w * 0.6975;
+            const cy = topY - h * 0.13;
+            return (
+              <line
+                key={angle}
+                x1={cx - Math.cos(rad) * h * 0.042}
+                y1={cy - Math.sin(rad) * h * 0.042}
+                x2={cx + Math.cos(rad) * h * 0.042}
+                y2={cy + Math.sin(rad) * h * 0.042}
+              />
+            );
+          })}
+        </g>
+        {/* Keyboard, flat on the desk in front of it. */}
+        <rect
+          x={x + w * 0.6}
+          y={topY + h * 0.004}
+          width={w * 0.195}
+          height={h * 0.022}
+          rx={h * 0.006}
+          fill={env.metal}
+        />
+      </g>
+
+      {/* The chair the layout has always named and nobody ever drew — the
+          station is "Desk and Desk chair". Tucked into the open half, under
+          the journal end rather than the drawers.
+
+          The back has to be most of its height. The first attempt put the top
+          rail a fifth of a head above the seat, which is not a chair, it is a
+          bench with a lip — and against a desk apron of the same wood it read
+          as a shelf. */}
+      <g>
+        {/* Back: two posts and a top rail, ending just under the desktop. */}
+        <rect x={x + w * 0.2} y={y + h * 0.44} width={w * 0.04} height={h * 0.24} fill={env.woodShade} />
+        <rect x={x + w * 0.44} y={y + h * 0.44} width={w * 0.04} height={h * 0.24} fill={env.woodShade} />
+        <rect
+          x={x + w * 0.18}
+          y={y + h * 0.435}
+          width={w * 0.32}
+          height={h * 0.04}
+          rx={h * 0.014}
+          fill={env.wood}
+        />
+        {/* Seat. */}
+        <rect
+          x={x + w * 0.16}
+          y={y + h * 0.66}
+          width={w * 0.34}
+          height={h * 0.052}
+          rx={h * 0.012}
+          fill={env.fabric}
+        />
+        {/* Front legs, down to the floor the desk stands on. */}
+        <rect x={x + w * 0.19} y={y + h * 0.71} width={w * 0.045} height={h * 0.29} fill={env.woodShade} />
+        <rect x={x + w * 0.44} y={y + h * 0.71} width={w * 0.045} height={h * 0.29} fill={env.woodShade} />
       </g>
     </g>
   );

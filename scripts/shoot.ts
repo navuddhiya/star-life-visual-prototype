@@ -103,6 +103,31 @@ await page.locator(".sl-mark").click();
 await shot("03-details");
 await page.locator(".sl-close").click();
 
+// The journal. It opens on the day's self-check the first time, so that has
+// to be answered before the sky tab — and the case for keeping a journal —
+// is on screen at all.
+await page.locator('button[aria-label="Journal"]').click();
+const selfCheck = page.getByRole("button", { name: /that's me today/i });
+if (await selfCheck.count()) {
+  await shot("05-journal-selfcheck");
+  await selfCheck.click();
+}
+await shot("05-journal");
+await page.locator('[aria-label="Close journal"]').click();
+
+// Star Check, on the computer on the Hobby desk.
+const pc = page.locator('[aria-label="Play Star Check"]');
+if (await pc.count()) {
+  await pc.click();
+  await shot("06-starcheck");
+  // And the reveal, which is the half that teaches.
+  await page.locator(".sl-sc-option").first().click();
+  await shot("07-starcheck-reveal");
+  await page.locator('.sl-sheet [aria-label="Close"]').click();
+} else {
+  console.log("  (no Star Check target found on the desk)");
+}
+
 for (const room of ["kitchen", "bedroom"]) {
   await page.locator(".sl-nav-next").click();
   // Long enough for her to pick up whatever that room is for. The idle starts
