@@ -15,12 +15,15 @@
  * it rewards you, and all of it stops under `prefers-reduced-motion`.
  */
 
+import { useEffect, useRef, useState } from "react";
+
 import type { Appearance } from "../domain/appearance";
 import type { Bearing } from "../domain/bearing";
 import type { EnvironmentTokens } from "./environments";
 import { eyeAt, hairAt, lift, outfitAt, shade, skinAt } from "./palette";
 import { BOX_HEIGHT, BOX_WIDTH, figureGeometry, headSize } from "./figure";
 import { hairArt, type HairArt } from "./haircuts";
+import { ARM_LENGTH, armGeometry, idleAt, type IdleActivity, type IdleProp } from "./idle";
 import { Outfit } from "./outfit";
 
 /**
@@ -73,14 +76,150 @@ function FrontHair({ art, colour, line, ink }: { art: HairArt; colour: string; l
   return <path d={art.over} fill={colour} stroke={line} strokeWidth={ink} strokeLinejoin="round" />;
 }
 
+/**
+ * A capsule between two points, outlined like the rest of her.
+ *
+ * Two strokes rather than a path: the wide dark one underneath is the outline,
+ * the narrow light one on top is the fill. Round caps do the joints for free,
+ * which is why the elbow needs nothing of its own.
+ */
+function Limb({
+  from,
+  to,
+  width,
+  colour,
+  outline,
+}: {
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  width: number;
+  colour: string;
+  outline: string | null;
+}) {
+  return (
+    <line
+      x1={from.x}
+      y1={from.y}
+      x2={to.x}
+      y2={to.y}
+      stroke={outline ?? colour}
+      strokeWidth={width}
+      strokeLinecap="round"
+    />
+  );
+}
+
+/** What she is holding, drawn at the wrist. */
+function Prop({ kind, at, line, ink }: { kind: IdleProp; at: { x: number; y: number }; line: string; ink: number }) {
+  const { x, y } = at;
+  const common = { stroke: line, strokeWidth: ink * 0.8, strokeLinejoin: "round" as const };
+
+  if (kind === "mug") {
+    return (
+      <g {...common}>
+        <path d={`M${x + 4} ${y - 4} q4 0 4 3 t-4 3`} fill="none" />
+        <rect x={x - 5} y={y - 6} width={10} height={11} rx={2} fill="#E4DED0" />
+      </g>
+    );
+  }
+  if (kind === "book") {
+    return (
+      <g {...common}>
+        <rect x={x - 9} y={y - 6} width={18} height={13} rx={1.5} fill="#B4715A" />
+        <path d={`M${x} ${y - 5} V${y + 6}`} fill="none" />
+      </g>
+    );
+  }
+  if (kind === "pencil") {
+    return (
+      <g {...common}>
+        <path d={`M${x - 1} ${y - 7} l3 0 l0 13 l-1.5 3 l-1.5 -3 Z`} fill="#D8A24A" />
+      </g>
+    );
+  }
+  if (kind === "spoon") {
+    return (
+      <g {...common}>
+        <path d={`M${x} ${y - 7} V${y + 5}`} fill="none" />
+        <ellipse cx={x} cy={y + 7} rx={3.4} ry={4.2} fill="#C9BFAC" />
+      </g>
+    );
+  }
+  if (kind === "brush") {
+    return (
+      <g {...common}>
+        <rect x={x - 2} y={y - 8} width={4} height={10} rx={1.6} fill="#8A6440" />
+        <rect x={x - 4.5} y={y + 1} width={9} height={6} rx={1.6} fill="#3F3428" />
+      </g>
+    );
+  }
+  // cloth
+  return (
+    <g {...common}>
+      <path d={`M${x - 8} ${y - 4} h16 q1 6 -2 9 h-12 q-3 -3 -2 -9 Z`} fill="#DCE3DA" />
+    </g>
+  );
+}
+
+/**
+ * Both arms, posed.
+ *
+ * The outlines of every segment go down first and the fills on top, so the
+ * elbow does not get a seam drawn across it. The small continuous movement is
+ * a translate loop on the whole arm — the one transform that does not depend on
+ * where its origin is, which rotating about a joint very much does.
+ */
+function Arms({
+  shoulder,
+  limb,
+  activity,
+  near,
+  far,
+  line,
+  ink,
+}: {
+  shoulder: number;
+  limb: number;
+  activity: IdleActivity | null;
+  near: string;
+  far: string;
+  line: string;
+  ink: number;
+}) {
+  const pose = activity?.pose ?? { near: { upper: 0, fore: 0 }, far: { upper: 0, fore: 0 } };
+  const right = armGeometry(50 + shoulder + limb / 2 - 1, 82, ARM_LENGTH, pose.near, 1);
+  const left = armGeometry(50 - shoulder - limb / 2 + 1, 82, ARM_LENGTH, pose.far, -1);
+  const motion = activity ? `sl-act-${activity.motion}` : undefined;
+  const held = activity?.prop ?? null;
+
+  const arm = (g: typeof right, colour: string, prop: IdleProp | null) => (
+    <>
+      <Limb from={g.shoulder} to={g.elbow} width={limb + ink * 2} colour={colour} outline={line} />
+      <Limb from={g.elbow} to={g.hand} width={limb + ink * 2} colour={colour} outline={line} />
+      <Limb from={g.shoulder} to={g.elbow} width={limb} colour={colour} outline={null} />
+      <Limb from={g.elbow} to={g.hand} width={limb} colour={colour} outline={null} />
+      {prop && <Prop kind={prop} at={g.hand} line={line} ink={ink} />}
+    </>
+  );
+
+  return (
+    <g className={motion} stroke="none">
+      {arm(left, far, held && activity?.propIn === "far" ? held : null)}
+      {arm(right, near, held && activity?.propIn === "near" ? held : null)}
+    </g>
+  );
+}
+
 function Figure({
   env,
   bearing,
   look,
+  activity,
 }: {
   env: EnvironmentTokens;
   bearing: Bearing;
   look: Appearance;
+  activity: IdleActivity | null;
 }) {
   // Posture. A few pixels of drop and a degree of lean is enough — at this
   // size, more reads as injured rather than tired.
@@ -168,9 +307,18 @@ function Figure({
           ink={INK}
         />
 
-        {/* Arms, resting against the sides of whatever shoulders she has. */}
-        <rect x={50 - shoulder - limb + 1} y={80} width={limb} height={56} rx={limb / 2} fill={SKIN_SHADE} />
-        <rect x={50 + shoulder - 1} y={80} width={limb} height={56} rx={limb / 2} fill={SKIN} />
+        {/* Arms. Two hinged segments, posed by whatever she is doing — see
+            `idle.ts`. At rest the pose is straight down, which is where they
+            hung before there was anything for them to do. */}
+        <Arms
+          shoulder={shoulder}
+          limb={limb}
+          activity={activity}
+          near={SKIN}
+          far={SKIN_SHADE}
+          line={LINE}
+          ink={INK}
+        />
 
         {/* Over the shoulders, in front of the clothes. */}
         <FrontHair art={art} colour={HAIR} line={LINE} ink={INK} />
@@ -281,22 +429,47 @@ export function CharacterPreview({ look, env }: { look: Appearance; env: Environ
 }
 
 /**
- * What she does with herself while nothing is happening.
+ * The slow shift of weight underneath whatever she is doing.
  *
- * One per room, because standing identically in three different places is
- * what makes a character read as a sprite rather than as someone who lives
- * there. All of it is small and slow and none of it rewards anything — the
- * Hobby room gets a shift of weight, the Kitchen a lean as though something
- * is on, the Bedroom the slow sway of being nearly ready for bed.
- *
- * Named per room so the stylesheet holds the timings, and all of it stops
- * under `prefers-reduced-motion` with everything else.
+ * One per room so three rooms are never choreographed. This used to be the
+ * whole of the idle, which is why it read as nothing happening — what she is
+ * actually doing is in `idle.ts` now, and this is the accent under it.
  */
-const IDLE: Record<string, string> = {
+const SETTLE: Record<string, string> = {
   hobby: "sl-idle-shift",
   kitchen: "sl-idle-lean",
   bedroom: "sl-idle-sway",
 };
+
+/**
+ * What she is doing right now, from the room and how long she has been left.
+ *
+ * The tick is a second, but a re-render only happens when the activity itself
+ * changes — `idleAt` hands back the same object out of the catalogue, so React
+ * bails on the identical state.
+ */
+function useIdleActivity(room: string | undefined, active: boolean): IdleActivity | null {
+  const [activity, setActivity] = useState<IdleActivity | null>(null);
+  const since = useRef(Date.now());
+
+  useEffect(() => {
+    since.current = Date.now();
+    setActivity(null);
+  }, [room]);
+
+  useEffect(() => {
+    if (!active || !room) {
+      setActivity(null);
+      return;
+    }
+    const id = setInterval(() => {
+      setActivity(idleAt(room, (Date.now() - since.current) / 1000));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [room, active]);
+
+  return activity;
+}
 
 export interface CharacterProps {
   /** Where she stands, in stage coordinates. */
@@ -337,11 +510,15 @@ export function Character({
   const scale = (height * (0.9 + look.height * 0.2)) / BOX_HEIGHT;
   const width = BOX_WIDTH * scale;
 
+  // She stops what she was doing to walk somewhere or to react to an action.
+  const activity = useIdleActivity(room, !walking && !reacting);
+
   return (
     <g
       className="sl-char"
       data-walking={walking}
       data-reacting={reacting}
+      data-doing={activity?.id}
       style={{
         transform: `translate(${x - width / 2}px, ${floorY - height}px) scale(${scale * facing}, ${scale})`,
         transformOrigin: facing === -1 ? `${width / 2}px 0px` : "0px 0px",
@@ -354,8 +531,8 @@ export function Character({
       <ellipse cx={BOX_WIDTH / 2} cy={BOX_HEIGHT - 2} rx={26} ry={5.5} fill={LINE} opacity="0.13" />
       {/* The idle sits outside the figure so it does not fight the breathing,
           the walk bob or the reaction, each of which owns its own element. */}
-      <g className={walking || reacting ? undefined : IDLE[room ?? ""]}>
-        <Figure env={env} bearing={bearing} look={look} />
+      <g className={walking || reacting ? undefined : SETTLE[room ?? ""]}>
+        <Figure env={env} bearing={bearing} look={look} activity={activity} />
       </g>
     </g>
   );

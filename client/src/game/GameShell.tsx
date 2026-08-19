@@ -13,14 +13,18 @@ import { needsSelfCheck } from "../domain/selfcheck";
 import { localDate } from "../domain/state";
 
 import { bearing } from "../domain/bearing";
+import { closeOf } from "../domain/dayclose";
 import { describeAbsence } from "../domain/daylight";
+import { observe } from "../domain/learning";
 import { currentNeed, NEED_LABEL } from "../domain/needs";
 import { nodalAxis, nodalBand, NODAL_READING } from "../domain/nodes";
 import { ENVIRONMENTS } from "../scene/environments";
 import { resolveChart } from "../domain/chart";
+import { DayCloseSheet } from "./DayCloseSheet";
 import { EnvironmentPicker } from "./EnvironmentPicker";
 import { Journal } from "./Journal";
 import { Mirror } from "./Mirror";
+import { SkyCard } from "./SkyCard";
 import { ActionBubble, NodalRail, ResourceRail, RoomNavigator } from "./parts";
 import { PANEL_VARS, RoomStage, stationAnchor, stationLabel } from "./RoomStage";
 import { Onboarding } from "./Onboarding";
@@ -78,6 +82,10 @@ export function GameShell() {
   const [mirrorOpen, setMirrorOpen] = useState(false);
   const [envOpen, setEnvOpen] = useState(false);
   const [artError, setArtError] = useState<string | null>(null);
+  // Which day's closing has been dismissed. A date rather than a flag: a
+  // session left open across midnight would otherwise carry yesterday's
+  // dismissal into tomorrow and swallow the next closing.
+  const [closeSeen, setCloseSeen] = useState<string | null>(null);
   const artInput = useRef<HTMLInputElement>(null);
   const care = useCareMoment(game.lastResult);
 
@@ -132,6 +140,19 @@ export function GameShell() {
   const nodes = record.chart.northNode ? nodalAxis(rising, record.chart.northNode) : null;
   const look = appearanceFor(record.chart, record.appearance as Partial<Appearance> | undefined);
 
+  /**
+   * The day's closing, once she has gone to bed.
+   *
+   * Built from the day's own log rather than from the live state, so it says
+   * what the day was rather than what this moment is. Shown until dismissed;
+   * `dayClosed` is what stops it coming back tomorrow morning.
+   */
+  const todayLog = record.days?.[game.today];
+  const dayClose =
+    game.dayClosed && closeSeen !== game.today && todayLog
+      ? closeOf(game.today, todayLog, game.sky, observe(record.days))
+      : null;
+
   // What is asking, and which way to go for it. Null most of the time — a
   // marker that is always on is not a signal, it is decoration.
   const need = currentNeed(record.state, catalog);
@@ -177,7 +198,12 @@ export function GameShell() {
           }}
         />
 
-        <ResourceRail state={record.state} onOpenPanel={() => setPanelOpen(true)} />
+        <ResourceRail
+          state={record.state}
+          bundles={record.bundles}
+          today={game.today}
+          onOpenPanel={() => setPanelOpen(true)}
+        />
         <RoomNavigator
           room={room}
           towards={towards}
@@ -202,6 +228,13 @@ export function GameShell() {
             <span className="sl-return-line">{describeAbsence(game.away)}</span>
             <span className="sl-return-sub">Everything kept going without you.</span>
           </button>
+        )}
+
+        {/* The one thing that arrives because the sky moved rather than because
+            you tapped something. Held back while the day's closing is up, so
+            two panels never fight over the same moment. */}
+        {game.sky && !dayClose && (
+          <SkyCard event={game.sky} onDismiss={() => game.dismissSky(game.sky!.id)} />
         )}
 
         <footer className="sl-dock">
@@ -311,6 +344,8 @@ export function GameShell() {
             onClose={() => setEnvOpen(false)}
           />
         )}
+
+        {dayClose && <DayCloseSheet close={dayClose} onClose={() => setCloseSeen(game.today)} />}
 
         {mirrorOpen && (
           <Mirror

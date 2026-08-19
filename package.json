@@ -23,7 +23,8 @@
     "content:rewrite-why": "tsx scripts/rewrite-why.ts",
     "content:restore-titles": "tsx scripts/restore-titles.ts",
     "content:audit-why": "tsx scripts/audit-why-fit.ts",
-    "content:restore-stations": "tsx scripts/restore-stations.ts"
+    "content:restore-stations": "tsx scripts/restore-stations.ts",
+    "preview:idle": "tsx scripts/preview-idle.ts"
   },
   "dependencies": {
     "astronomy-engine": "^2.1.19",

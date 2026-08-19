@@ -13,6 +13,8 @@ import type { ContentAction, ContentFamily } from "../content/types";
 import { ensureDailyBundle } from "../domain/bundle";
 import { resolveChart, type ChartInput } from "../domain/chart";
 import { absenceSince, isNightAt, type Absence } from "../domain/daylight";
+import { closeDay, isClosed, recordAction } from "../domain/days";
+import { skyInterrupt, type SkyEvent } from "../domain/sky";
 import { executeAction, transitionSleepState, type ExecuteResult } from "../domain/execute";
 import type { Appearance, Presentation } from "../domain/appearance";
 import { deriveNeatness } from "../domain/neatness";
@@ -63,6 +65,20 @@ export interface Game {
   lastResult: ExecuteResult | null;
   /** Night where the player is, from their clock rather than a switch. */
   clockIsNight: boolean;
+  /** The player's local date, which is what a day means here. */
+  today: string;
+  /** An ingress worth interrupting for, or null. Rarest wins when two land. */
+  sky: SkyEvent | null;
+  /** Stop showing this one. */
+  dismissSky: (id: string) => void;
+  /**
+   * Whether today has already been closed.
+   *
+   * There is no separate way to close it. Going to bed is what ends a day, and
+   * `perform` does it in the same write as the sleep action — a second path
+   * would be a second place for "is today over" to be decided.
+   */
+  dayClosed: boolean;
   /** How long they were away, if it was long enough to be worth saying. */
   away: Absence | null;
   /** Stop mentioning the absence — they are plainly back. */
@@ -163,6 +179,19 @@ export function useGame(): Game {
    * rather than waiting for a reload — which is the point of it being real.
    */
   const clockIsNight = record ? isNightAt(today, record.timeZone) : false;
+  const localToday = record ? localDate(today, record.timeZone) : "";
+
+  /**
+   * What the sky has just done, if it has done anything.
+   *
+   * Recomputed on the same minute tick as everything else, so an ingress that
+   * happens while the app is open arrives rather than waiting for a reload —
+   * which is the whole point of the sky being allowed to interrupt.
+   */
+  const sky = useMemo(
+    () => (record ? skyInterrupt(today, record.skySeen) : null),
+    [record, today],
+  );
 
   /**
    * How long they were gone, measured once when the record loads.
@@ -306,15 +335,39 @@ export function useGame(): Game {
       setLastResult(result);
       if (!result.ok) return;
 
+      // Note it against today. Three of the four things built on top of this —
+      // the day's closing, the learning layer, and what the closing has to say
+      // about tomorrow — need a record of days rather than only of the present.
+      const date = localDate(now, record.timeZone);
+      const logged = recordAction(record.days, date, family, result.state);
+      // Going to bed is what ends a day. Closed in the same write as the action
+      // that caused it, so there is no window where she is asleep and today is
+      // still open.
+      const wentToBed = isTransition && item?.action.activityType === "sleep";
+
       const next: PlayerRecord = {
         ...record,
         state: result.state,
         bundles: { ...record.bundles, [family]: result.bundle },
+        days: wentToBed ? closeDay(logged, date, result.state, now) : logged,
       };
       setRecord(next);
       persist(next);
     },
     [record, player, bundle, room, persist],
+  );
+
+  /** An ingress interrupts once, so what has been shown is remembered. */
+  const dismissSky = useCallback(
+    (id: string) => {
+      setRecord((current) => {
+        if (!current || current.skySeen?.includes(id)) return current;
+        const updated = { ...current, skySeen: [...(current.skySeen ?? []), id].slice(-40) };
+        persist(updated);
+        return updated;
+      });
+    },
+    [persist],
   );
 
   /**
@@ -517,6 +570,10 @@ export function useGame(): Game {
     bundle,
     lastResult,
     clockIsNight,
+    today: localToday,
+    sky,
+    dismissSky,
+    dayClosed: isClosed(record?.days, localToday),
     away,
     dismissAway: () => setAway(null),
     writeEntry,

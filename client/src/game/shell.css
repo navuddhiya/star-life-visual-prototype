@@ -246,9 +246,227 @@
 .sl-value-cap { color: var(--ink-faint); font-weight: 400; font-size: 12px; }
 
 .sl-countdown {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
   font-size: 11px;
   color: var(--ink-faint);
   font-variant-numeric: tabular-nums;
+}
+
+/* What the number is for. Twenty-two of something buys three of something else,
+   and until this line existed nothing on screen said so — running out read as
+   an arbitrary refusal rather than as a budget already spent. */
+.sl-countdown-budget {
+  font-size: 10px;
+  font-variant-numeric: normal;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* ---------- The day's budget, in the action bubble ---------- */
+
+.sl-budget {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 9px;
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--chrome-raised);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+/* Only when it is actually a constraint. Always-on emphasis is decoration. */
+.sl-budget[data-tight="true"] { color: var(--ochre); }
+
+/* ---------- The sky, interrupting ---------- */
+
+.sl-sky {
+  position: absolute;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 55;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: min(420px, 62%);
+  padding: 12px 40px 13px 13px;
+  border-radius: var(--radius);
+  background: var(--chrome-bg);
+  box-shadow: 0 var(--lip) 0 rgba(0, 0, 0, 0.34);
+  animation: sl-sky-in 380ms ease-out;
+}
+
+@keyframes sl-sky-in {
+  from { opacity: 0; transform: translate(-50%, -10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.sl-sky-glyph {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--chrome-raised);
+  color: var(--ink-muted);
+  font-size: 16px;
+}
+
+/* Weight is legible: a Moon ingress and a Saturn ingress are two days and two
+   and a half years, and treating them identically would throw away the whole
+   texture of seven bodies moving at seven speeds. */
+.sl-sky[data-tone="notable"] .sl-sky-glyph { color: var(--ochre); }
+.sl-sky[data-tone="rare"] .sl-sky-glyph {
+  background: var(--ochre);
+  color: #38332c;
+}
+
+.sl-sky-body { flex: 1; min-width: 0; }
+
+.sl-sky-tone {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.sl-sky[data-tone="rare"] .sl-sky-tone { color: var(--ochre); }
+
+.sl-sky-headline {
+  margin: 3px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.sl-sky-detail,
+.sl-sky-touches {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.sl-sky-touches strong { color: var(--ink); font-weight: 600; }
+
+.sl-sky-close {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--chrome-raised);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.sl-sky-close:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+
+/* ---------- The end of a day ---------- */
+
+.sl-sheet-narrow { width: min(400px, 56%); }
+
+.sl-day-summary {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.sl-day-did {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sl-day-did li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--chrome-raised);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.sl-day-stats { display: flex; gap: 8px; margin-bottom: 14px; }
+
+.sl-day-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 0 8px;
+  border-radius: var(--radius-sm);
+  background: var(--chrome-raised);
+  color: var(--ink-faint);
+}
+
+/* The highest reading, named rather than scored. There is nothing to win. */
+.sl-day-stat[data-strongest="true"] { color: var(--sage); }
+
+.sl-day-stat-value {
+  font-size: 19px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sl-day-stat-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+/* Your own record, which is a better argument than any doctrine the app can
+   quote at you. At most one, and only when there are grounds for it. */
+.sl-day-learned {
+  position: relative;
+  margin-bottom: 12px;
+  padding: 11px 13px 11px 34px;
+  border-radius: var(--radius-sm);
+  background: var(--chrome-raised);
+}
+
+.sl-day-learned-mark {
+  position: absolute;
+  top: 11px;
+  left: 13px;
+  color: var(--ochre);
+  font-size: 13px;
+}
+
+.sl-day-learned-line { margin: 0; font-size: 13px; line-height: 1.45; }
+
+.sl-day-learned-note {
+  margin: 5px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-faint);
+}
+
+.sl-day-ahead {
+  margin: 0 0 4px;
+  padding-top: 11px;
+  border-top: 1px solid var(--chrome-line);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-muted);
 }
 
 .sl-donut { display: flex; flex-direction: column; align-items: center; gap: 1px; }
@@ -1612,6 +1830,50 @@
    Standing identically in three different places is what makes a character
    read as a sprite rather than as someone who lives there. */
 
+/* What she is doing, on top of the pose that says what it is.
+   Every one of these is a translate and nothing else. Rotating a limb about a
+   joint means fighting `transform-box` for an origin SVG will not give you;
+   translate is the one transform that does not care where its origin is, and a
+   couple of units of it on a hundred-unit figure is plainly movement. */
+@keyframes sl-act-stir {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(2.2px, -1px); }
+  50% { transform: translate(0, -2px); }
+  75% { transform: translate(-2.2px, -1px); }
+}
+
+@keyframes sl-act-sketch {
+  0%, 100% { transform: translate(-2px, 0); }
+  50% { transform: translate(2.4px, 0.6px); }
+}
+
+@keyframes sl-act-read {
+  0%, 88%, 100% { transform: translate(0, 0); }
+  94% { transform: translate(-1.6px, -0.8px); }
+}
+
+@keyframes sl-act-sip {
+  0%, 22%, 100% { transform: translate(0, 0); }
+  38%, 62% { transform: translate(0, -2.6px); }
+}
+
+@keyframes sl-act-fold {
+  0%, 100% { transform: translate(-1.6px, 0); }
+  50% { transform: translate(1.6px, -0.8px); }
+}
+
+@keyframes sl-act-settle {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(0, -1.2px); }
+}
+
+.sl-act-stir { animation: sl-act-stir 1.9s ease-in-out infinite; }
+.sl-act-sketch { animation: sl-act-sketch 1.1s ease-in-out infinite; }
+.sl-act-read { animation: sl-act-read 7s ease-in-out infinite; }
+.sl-act-sip { animation: sl-act-sip 6.5s ease-in-out infinite; }
+.sl-act-fold { animation: sl-act-fold 2.6s ease-in-out infinite; }
+.sl-act-settle { animation: sl-act-settle 5.2s ease-in-out infinite; }
+
 @keyframes sl-idle-shift {
   0%, 100% { transform: translateX(0) rotate(0deg); }
   40% { transform: translateX(-1.5px) rotate(-0.5deg); }
@@ -1652,6 +1914,12 @@
   .sl-char-torso,
   .sl-char-eyes,
   .sl-char-hair,
+  .sl-act-stir,
+  .sl-act-sketch,
+  .sl-act-read,
+  .sl-act-sip,
+  .sl-act-fold,
+  .sl-act-settle,
   .sl-idle-shift,
   .sl-idle-lean,
   .sl-idle-sway,

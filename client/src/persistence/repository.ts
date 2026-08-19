@@ -15,6 +15,7 @@
 import type { ContentFamily } from "../content/types";
 import type { EnvironmentKey } from "../scene/environments";
 import type { ChartInput } from "../domain/chart";
+import type { DayHistory } from "../domain/days";
 import type { DailyBundle, GameState } from "../domain/types";
 
 /**
@@ -87,6 +88,22 @@ export interface PlayerRecord {
    * the mirror was first opened.
    */
   appearance?: Record<string, number | string>;
+  /**
+   * What each day was: counts by family and where the three readings ended up.
+   *
+   * The substrate for the day's closing and for the learning layer — neither
+   * can exist without a record of days rather than only of the present moment.
+   * A few dozen bytes a day; see `domain/days.ts`.
+   */
+  days?: DayHistory;
+  /**
+   * Sky events already shown, by id.
+   *
+   * So an ingress interrupts once. Kept in the record rather than in session
+   * state because the point of an interruption is that it does not repeat every
+   * time the app is opened.
+   */
+  skySeen?: string[];
   createdAt: number;
   /** Schema version, so a future migration can detect an old record. */
   version: number;
