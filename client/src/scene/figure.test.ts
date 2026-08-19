@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { OUTFIT_CUTS, PRESENTATIONS, type Appearance } from "../domain/appearance";
-import { figureGeometry, hairShape, hairVisibility } from "./figure";
+import {
+  capPath,
+  figureGeometry,
+  fringePath,
+  hairShape,
+  hairVisibility,
+  tiePath,
+  HAIR_STYLES,
+} from "./figure";
 
 const look = (over: Partial<Appearance> = {}): Appearance => ({
   height: 0.5,
@@ -10,6 +18,7 @@ const look = (over: Partial<Appearance> = {}): Appearance => ({
   features: 0.5,
   hairLength: 0.5,
   hairTexture: "straight",
+  hairStyle: "loose",
   skinTone: 3,
   hairColour: 0,
   eyeColour: 0,
@@ -82,6 +91,11 @@ function xsIn(d: string): number[] {
   return numbers.filter((_, i) => i % 2 === 0);
 }
 
+function ysIn(d: string): number[] {
+  const numbers = d.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
+  return numbers.filter((_, i) => i % 2 === 1);
+}
+
 describe("the hair is symmetrical", () => {
   it("reaches equally far both ways, at every texture and length", () => {
     // The wavy hem was built from relative segments and came up short: three
@@ -138,6 +152,59 @@ describe("the hair is symmetrical", () => {
   it("closes the shape rather than leaving it open", () => {
     for (const hairTexture of ["straight", "wavy", "curly"] as const) {
       expect(hairShape(look({ hairTexture })).d.trim().endsWith("Z")).toBe(true);
+    }
+  });
+});
+
+describe("haircuts", () => {
+  it("covers the skull on every one of them", () => {
+    // Nothing did before. The head is drawn over the mass behind it and the
+    // fringe only started at the brow, so every figure at every length had a
+    // band of bare scalp between the two.
+    for (const style of HAIR_STYLES) {
+      const cap = capPath(20, 24, style);
+      const ys = ysIn(cap);
+      const headTop = 40 - 24;
+      expect(Math.min(...ys), `${style} leaves the crown bare`).toBeLessThanOrEqual(headTop);
+    }
+  });
+
+  it("gives each cut its own shape", () => {
+    // Six named haircuts, not one haircut at six lengths.
+    const shapes = HAIR_STYLES.map((s) =>
+      [capPath(20, 24, s), fringePath(s, 20, 24), hairShape(look({ hairStyle: s })).d].join("|"),
+    );
+    expect(new Set(shapes).size).toBe(HAIR_STYLES.length);
+  });
+
+  it("lets the slider mean something different in each cut", () => {
+    // "How long is the bob" and "how long is the hair" are the same control
+    // doing the right thing in two places.
+    const at = (style: (typeof HAIR_STYLES)[number], hairLength: number) =>
+      figureGeometry(look({ hairStyle: style, hairLength })).hairDrop;
+    expect(at("loose", 1) - at("loose", 0)).toBeGreaterThan(60);
+    expect(at("bob", 1) - at("bob", 0)).toBeLessThan(30);
+    expect(at("loose", 1)).toBeGreaterThan(at("bob", 1));
+    expect(at("bob", 1)).toBeGreaterThan(at("cropped", 1));
+  });
+
+  it("gives a tie-back to the styles that have one, and nothing to the rest", () => {
+    expect(tiePath("ponytail", look({ hairStyle: "ponytail" }))).not.toBe("");
+    expect(tiePath("bun", look({ hairStyle: "bun" }))).not.toBe("");
+    expect(tiePath("loose", look({ hairStyle: "loose" }))).toBe("");
+    expect(tiePath("bob", look({ hairStyle: "bob" }))).toBe("");
+  });
+
+  it("fits the cut to the face it is on", () => {
+    expect(fringePath("loose", 20, 24)).not.toBe(fringePath("loose", 16, 28));
+    expect(capPath(20, 24, "loose")).not.toBe(capPath(16, 28, "loose"));
+  });
+
+  it("closes every shape it draws", () => {
+    for (const style of HAIR_STYLES) {
+      expect(capPath(20, 24, style).trim().endsWith("Z"), `${style} cap`).toBe(true);
+      const fringe = fringePath(style, 20, 24);
+      if (fringe) expect(fringe.trim().endsWith("Z"), `${style} fringe`).toBe(true);
     }
   });
 });

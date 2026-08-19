@@ -27,6 +27,7 @@
  */
 
 import { signIndex, type ChartInput } from "./chart";
+import type { HairStyle } from "../scene/figure";
 import { clamp } from "./state";
 import type { ZodiacSign } from "../content/types";
 
@@ -69,9 +70,11 @@ export interface Appearance {
   faceLength: number;
   /** 0 soft features, 1 sharp. */
   features: number;
-  /** 0 cropped, 1 long. */
+  /** How long the hair is, within whatever the style does with it. */
   hairLength: number;
   hairTexture: HairTexture;
+  /** Which haircut. Chosen from a fixed set, not inferred. */
+  hairStyle: HairStyle;
   /** Indices into the ladders in `scene/palette`. The player's own choice. */
   skinTone: number;
   hairColour: number;
@@ -87,7 +90,13 @@ export interface Appearance {
 /** The parts of `Appearance` the chart actually decides. */
 export type DerivedAppearance = Omit<
   Appearance,
-  "skinTone" | "hairColour" | "eyeColour" | "presentation" | "outfitMain" | "outfitAccent"
+  | "skinTone"
+  | "hairColour"
+  | "eyeColour"
+  | "presentation"
+  | "outfitMain"
+  | "outfitAccent"
+  | "hairStyle"
 >;
 
 /** Traditional rulerships. No modern rulers: Uranus, Neptune and Pluto sit out. */
@@ -185,10 +194,25 @@ function textureFor(rising: ZodiacSign, rulerSign: ZodiacSign): HairTexture {
  * the rising sign, which is the right answer when there is nothing to dilute it
  * with.
  */
+/**
+ * How the presentation carries its hair, before anyone touches the slider.
+ *
+ * The chart says how much hair there is; this says how that reads on this
+ * figure. Weighted rather than replaced, exactly as the shoulder and hip are —
+ * a chart that wants long hair still wants longer hair than one that does not,
+ * whichever way the figure is built.
+ */
+const HAIR_BY_PRESENTATION: Record<Presentation, number> = {
+  feminine: 0.16,
+  neutral: -0.04,
+  masculine: -0.28,
+};
+
 export function deriveAppearance(
   rising: ZodiacSign,
   rulerSign: ZodiacSign | null,
   venusSign?: ZodiacSign | null,
+  presentation: Presentation = "neutral",
 ): DerivedAppearance {
   const base = RISING_FORM[rising];
   const where = rulerSign ?? rising;
@@ -203,7 +227,7 @@ export function deriveAppearance(
     build: blend("build"),
     faceLength: blend("faceLength"),
     features: blend("features"),
-    hairLength: blend("hairLength"),
+    hairLength: clamp(blend("hairLength") + HAIR_BY_PRESENTATION[presentation], 0, 1),
     hairTexture: textureFor(rising, where),
     // Venus dresses her. With no Venus placement the rising sign stands in,
     // which is the same fallback the rest of the derivation uses.
@@ -242,14 +266,30 @@ export const DEFAULT_CHOICES = {
   outfitAccent: 5,
 };
 
+/**
+ * Where each presentation starts, before anyone opens the mirror.
+ *
+ * A starting point and not a rule — every style is available to every figure,
+ * and the mirror is one tap away.
+ */
+const OPENING_STYLE: Record<Presentation, HairStyle> = {
+  feminine: "loose",
+  neutral: "sideSwept",
+  masculine: "cropped",
+};
+
 /** A full appearance: the chart's suggestion, with anything the player changed. */
 export function appearanceFor(
   chart: ChartInput,
   chosen?: Partial<Appearance>,
 ): Appearance {
+  // Presentation is settled before the chart is read, because it weights what
+  // the chart produces — the haircut has to follow the figure it is on.
+  const presentation = chosen?.presentation ?? DEFAULT_CHOICES.presentation;
   return {
-    ...deriveAppearance(chart.rising, rulerSignOf(chart), chart.venus),
+    ...deriveAppearance(chart.rising, rulerSignOf(chart), chart.venus, presentation),
     ...DEFAULT_CHOICES,
+    hairStyle: OPENING_STYLE[presentation],
     ...chosen,
   };
 }

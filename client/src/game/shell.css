@@ -523,6 +523,10 @@
 
 .sl-mirror-choices { display: flex; gap: 6px; }
 
+/* Six cuts do not fit on one row on a phone. */
+.sl-mirror-choices-wrap { flex-wrap: wrap; }
+.sl-mirror-choices-wrap button { flex: 1 1 30%; }
+
 .sl-mirror-choices button {
   flex: 1;
   border: 0;

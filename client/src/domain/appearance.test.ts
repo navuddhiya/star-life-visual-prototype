@@ -202,6 +202,31 @@ describe("what the chart does not decide", () => {
     expect(EYE_COLOURS[DEFAULT_CHOICES.eyeColour]).toBe("#3A2418");
   });
 
+  it("lets the presentation carry the haircut", () => {
+    // The chart says how much hair there is; the presentation says how that
+    // reads on this figure. Weighted, not replaced — a chart that wants long
+    // hair still wants longer hair than one that does not.
+    const long = appearanceFor(chart, { presentation: "feminine" }).hairLength;
+    const mid = appearanceFor(chart, { presentation: "neutral" }).hairLength;
+    const cropped = appearanceFor(chart, { presentation: "masculine" }).hairLength;
+    expect(long).toBeGreaterThan(mid);
+    expect(mid).toBeGreaterThan(cropped);
+  });
+
+  it("keeps the chart's own preference underneath the presentation", () => {
+    // Two charts that disagree about hair should still disagree once both are
+    // built the same way.
+    const maned = { ...chart, rising: "Leo" } as const;
+    const spare = { ...chart, rising: "Capricorn" } as const;
+    const a = appearanceFor(maned, { presentation: "masculine" }).hairLength;
+    const b = appearanceFor(spare, { presentation: "masculine" }).hairLength;
+    expect(a).toBeGreaterThan(b);
+  });
+
+  it("still lets the slider win over both", () => {
+    expect(appearanceFor(chart, { presentation: "masculine", hairLength: 0.95 }).hairLength).toBe(0.95);
+  });
+
   it("does not derive presentation", () => {
     // A birth chart does not know anyone's gender, and a rule that claimed to
     // would be inventing one. It is asked for during setup instead.

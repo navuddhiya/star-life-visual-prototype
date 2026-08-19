@@ -19,7 +19,7 @@ import type { Appearance } from "../domain/appearance";
 import type { Bearing } from "../domain/bearing";
 import type { EnvironmentTokens } from "./environments";
 import { eyeAt, hairAt, lift, outfitAt, shade, skinAt } from "./palette";
-import { BOX_HEIGHT, BOX_WIDTH, figureGeometry, hairShape } from "./figure";
+import { BOX_HEIGHT, BOX_WIDTH, capPath, figureGeometry, fringePath, hairShape, tiePath } from "./figure";
 import { Outfit } from "./outfit";
 
 /**
@@ -47,7 +47,14 @@ const INK = 1.7;
  * single interpolated outline reads as none of them.
  */
 function BackHair({ look, colour }: { look: Appearance; colour: string }) {
-  return <path d={hairShape(look).d} fill={colour} stroke="none" />;
+  return (
+    <g fill={colour} stroke="none">
+      {/* A tie-back sits behind the head and is the whole silhouette of the
+          styles that have one. */}
+      <path d={tiePath(look.hairStyle, look)} />
+      <path d={hairShape(look).d} />
+    </g>
+  );
 }
 
 /**
@@ -182,11 +189,12 @@ function Figure({
         <ellipse cx={50} cy={40} rx={headRx} ry={headRy} fill={SKIN} />
         <ellipse cx={50} cy={40} rx={headRx} ry={headRy} fill="none" stroke={LINE} strokeWidth={INK} />
 
-        {/* Fringe, and the two locks that move. */}
-        <path
-          d={`M${50 - headRx * 1.02} ${40 - headRy * 0.36} q${headRx * 0.34} ${-headRy * 0.78} ${headRx} ${-headRy * 0.78} q${headRx * 0.66} 0 ${headRx} ${headRy * 0.78} q${-headRx * 0.54} ${-headRy * 0.34} ${-headRx} ${-headRy * 0.34} q${-headRx * 0.46} 0 ${-headRx} ${headRy * 0.34} Z`}
-          fill={HAIR}
-        />
+        {/* The cap covers the skull, which nothing did before — every figure
+            had a band of bare scalp between the top of the head and the top of
+            the fringe. Then the fringe, which is most of what makes a haircut
+            one thing rather than another. */}
+        <path d={capPath(headRx, headRy, look.hairStyle)} fill={HAIR} />
+        <path d={fringePath(look.hairStyle, headRx, headRy)} fill={HAIR} />
         <path
           d={`M${50 - headRx - 2} ${40 - headRy * 0.42} q-4 22 -1 34 q4 -16 6 -30 Z`}
           className="sl-char-hair"

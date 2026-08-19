@@ -22,6 +22,7 @@ import {
 } from "../domain/appearance";
 import type { ZodiacSign } from "../content/types";
 import { CharacterPreview } from "../scene/character";
+import { HAIR_STYLES, HAIR_STYLE_LABEL } from "../scene/figure";
 import type { EnvironmentTokens } from "../scene/environments";
 import { EYE_COLOURS, HAIR_COLOURS, OUTFIT_COLOURS, SKIN_TONES } from "../scene/palette";
 
@@ -125,21 +126,39 @@ export function Mirror({ rising, rulerSign, venusSign, look, env, onChange, onRe
             </div>
 
             {texturesFollow && (
-              <div className="sl-mirror-row">
-                <span className="sl-mirror-label">Texture</span>
-                <div className="sl-mirror-choices">
-                  {TEXTURES.map((texture) => (
-                    <button
-                      key={texture}
-                      type="button"
-                      data-on={look.hairTexture === texture}
-                      onClick={() => onChange({ hairTexture: texture })}
-                    >
-                      {texture}
-                    </button>
-                  ))}
+              <>
+                <div className="sl-mirror-row">
+                  <span className="sl-mirror-label">Cut</span>
+                  <div className="sl-mirror-choices sl-mirror-choices-wrap">
+                    {HAIR_STYLES.map((style) => (
+                      <button
+                        key={style}
+                        type="button"
+                        data-on={look.hairStyle === style}
+                        onClick={() => onChange({ hairStyle: style })}
+                      >
+                        {HAIR_STYLE_LABEL[style]}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+
+                <div className="sl-mirror-row">
+                  <span className="sl-mirror-label">Texture</span>
+                  <div className="sl-mirror-choices">
+                    {TEXTURES.map((texture) => (
+                      <button
+                        key={texture}
+                        type="button"
+                        data-on={look.hairTexture === texture}
+                        onClick={() => onChange({ hairTexture: texture })}
+                      >
+                        {texture}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
             )}
             </Fragment>
           );
