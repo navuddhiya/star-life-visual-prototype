@@ -19,7 +19,8 @@ import type { Appearance } from "../domain/appearance";
 import type { Bearing } from "../domain/bearing";
 import type { EnvironmentTokens } from "./environments";
 import { eyeAt, hairAt, lift, outfitAt, shade, skinAt } from "./palette";
-import { Outfit, proportions } from "./outfit";
+import { BOX_HEIGHT, BOX_WIDTH, figureGeometry } from "./figure";
+import { Outfit } from "./outfit";
 
 /**
  * Her palette is her own, deliberately not the environment's.
@@ -34,9 +35,6 @@ const CLOTH = "#EFE7D9";
 const CLOTH_SHADE = "#D9CDB9";
 const LINE = "#2A1F19";
 
-const BOX_WIDTH = 100;
-const BOX_HEIGHT = 240;
-
 /** Line weight inside the local box; scaled with her. */
 const INK = 1.7;
 
@@ -48,11 +46,28 @@ const INK = 1.7;
  * than one path with parameters, because the three are different shapes and a
  * single interpolated outline reads as none of them.
  */
-function BackHair({ length, texture, colour }: { length: number; texture: string; colour: string }) {
+function BackHair({
+  length,
+  texture,
+  colour,
+  clear,
+}: {
+  length: number;
+  texture: string;
+  colour: string;
+  /**
+   * Half-width of the widest thing drawn in front of it.
+   *
+   * The hair is behind the whole body, so it is not enough to clear the
+   * clothes: the arms hang outside the torso and are drawn after it. On a
+   * solid build with mid-length hair the arms sat exactly on the edge of the
+   * mass and swallowed the only part of it that was visible.
+   */
+  clear: number;
+}) {
   const drop = 46 + length * 96;
-  // It widens as it falls, and it has to clear the shoulders or there is
-  // nothing to see: behind the body, only what is wider than the outfit shows.
-  const flare = 3 + length * 13;
+  // Wide enough to be seen past everything in front of it, whatever the build.
+  const flare = Math.max(3 + length * 13, clear - 27 + 7);
   const left = 23 - flare;
   const right = 77 + flare;
 
@@ -149,17 +164,17 @@ function Figure({
   const HAIR = hairAt(look.hairColour);
   const HAIR_LIFT = lift(HAIR);
   const EYE = eyeAt(look.eyeColour);
+  // Darker than the outfit rather than a fixed black, so they read as part of
+  // what she is wearing at every colour.
+  const SHOE = shade(outfitAt(look.outfitMain), 0.45);
 
   // Build widens the body without moving where it stands: everything grows
   // about the centre line, so a solid figure and a slight one share a spine.
-  const torsoHalf = 13 + look.build * 6;
-  const limb = 6.4 + look.build * 3;
-  const legHalf = 3 + look.build * 1.6;
-  const hipHalf = 20 + look.build * 7;
-
   // Presentation is a ratio rather than a separate body: the same figure with
   // the shoulder and hip weighted differently, so build still means build.
-  const { shoulder } = proportions(look.presentation, torsoHalf, hipHalf);
+  // Measured in `figure.ts` so the hair's clearance can be tested rather than
+  // worked out by hand, which has now been wrong once.
+  const { torsoHalf, hipHalf, limb, legHalf, shoulder, frontHalf } = figureGeometry(look);
 
   // A long face is narrower as well as taller, which is what "long" means on a
   // head rather than simply "bigger".
@@ -189,8 +204,12 @@ function Figure({
       <g className="sl-char-legs">
         <rect x={46 - legHalf * 2} y={181} width={legHalf * 2} height={50} rx={3.4} fill={SKIN} />
         <rect x={54} y={181} width={legHalf * 2} height={50} rx={3.4} fill={SKIN_SHADE} />
-        <rect x={43.5 - legHalf * 2} y={228} width={legHalf * 2 + 4} height={9} rx={3.2} fill={HAIR} />
-        <rect x={52} y={228} width={legHalf * 2 + 4} height={9} rx={3.2} fill={HAIR} />
+        {/* Shoes take their colour from the outfit, not from her hair. They
+            borrowed the hair colour as a shortcut for "something dark", which
+            held only while hair was always near-black — with teal hair she was
+            wearing teal shoes. */}
+        <rect x={43.5 - legHalf * 2} y={228} width={legHalf * 2 + 4} height={9} rx={3.2} fill={SHOE} />
+        <rect x={52} y={228} width={legHalf * 2 + 4} height={9} rx={3.2} fill={SHOE} />
       </g>
 
       {/* Torso, breathing. The skirt takes the room's own colour.
@@ -203,7 +222,12 @@ function Figure({
       >
         {/* Hair first, so it falls down her back. It was drawn after the body
             and long hair hung over the front of her clothes. */}
-        <BackHair length={look.hairLength} texture={look.hairTexture} colour={HAIR} />
+        <BackHair
+          length={look.hairLength}
+          texture={look.hairTexture}
+          colour={HAIR}
+          clear={frontHalf}
+        />
 
         <Outfit
           presentation={look.presentation}
