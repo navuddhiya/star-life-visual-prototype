@@ -287,6 +287,24 @@ export function CharacterPreview({ look, env }: { look: Appearance; env: Environ
   );
 }
 
+/**
+ * What she does with herself while nothing is happening.
+ *
+ * One per room, because standing identically in three different places is
+ * what makes a character read as a sprite rather than as someone who lives
+ * there. All of it is small and slow and none of it rewards anything — the
+ * Hobby room gets a shift of weight, the Kitchen a lean as though something
+ * is on, the Bedroom the slow sway of being nearly ready for bed.
+ *
+ * Named per room so the stylesheet holds the timings, and all of it stops
+ * under `prefers-reduced-motion` with everything else.
+ */
+const IDLE: Record<string, string> = {
+  hobby: "sl-idle-shift",
+  kitchen: "sl-idle-lean",
+  bedroom: "sl-idle-sway",
+};
+
 export interface CharacterProps {
   /** Where she stands, in stage coordinates. */
   x: number;
@@ -304,6 +322,8 @@ export interface CharacterProps {
   reacting: boolean;
   /** Who she is: the chart's suggestion, with anything changed at the mirror. */
   look: Appearance;
+  /** Which room she is standing in, for the idle she does there. */
+  room?: string;
 }
 
 export function Character({
@@ -316,6 +336,7 @@ export function Character({
   bearing,
   reacting,
   look,
+  room,
 }: CharacterProps) {
   // Stature, within a band the room can hold. A fifth either way is plenty:
   // beyond that a tall figure meets the ceiling and a short one reads as a
@@ -338,7 +359,11 @@ export function Character({
           ellipse only — hard contact shadows were tried across the whole room
           and fought the flat illustration. */}
       <ellipse cx={BOX_WIDTH / 2} cy={BOX_HEIGHT - 2} rx={26} ry={5.5} fill={LINE} opacity="0.13" />
-      <Figure env={env} bearing={bearing} look={look} />
+      {/* The idle sits outside the figure so it does not fight the breathing,
+          the walk bob or the reaction, each of which owns its own element. */}
+      <g className={walking || reacting ? undefined : IDLE[room ?? ""]}>
+        <Figure env={env} bearing={bearing} look={look} />
+      </g>
     </g>
   );
 }

@@ -10,6 +10,7 @@
  */
 
 import { RotateCcw, X } from "lucide-react";
+import { Fragment } from "react";
 
 import {
   deriveAppearance,
@@ -83,13 +84,18 @@ export function Mirror({ rising, rulerSign, venusSign, look, env, onChange, onRe
           {venusSign && ` Venus in ${venusSign} chose the ${suggested.outfitCut} cut.`}
         </p>
 
-        {SLIDERS.map(({ key, label, low, high }) => {
+        {SLIDERS.map(({ key, label, low, high }, index) => {
           const value = look[key] as number;
           const suggests = suggested[key as keyof typeof suggested] as number;
           const changed = Math.abs(value - suggests) > 0.005;
 
+          // Texture belongs with length, not five rows further down: they are
+          // the same decision about the same hair.
+          const texturesFollow = key === "hairLength";
+
           return (
-            <div key={key} className="sl-mirror-row">
+            <Fragment key={key}>
+            <div className="sl-mirror-row">
               <div className="sl-mirror-head">
                 <span className="sl-mirror-label">{label}</span>
                 {changed && (
@@ -117,6 +123,25 @@ export function Mirror({ rising, rulerSign, venusSign, look, env, onChange, onRe
                 <span>{high}</span>
               </div>
             </div>
+
+            {texturesFollow && (
+              <div className="sl-mirror-row">
+                <span className="sl-mirror-label">Texture</span>
+                <div className="sl-mirror-choices">
+                  {TEXTURES.map((texture) => (
+                    <button
+                      key={texture}
+                      type="button"
+                      data-on={look.hairTexture === texture}
+                      onClick={() => onChange({ hairTexture: texture })}
+                    >
+                      {texture}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            </Fragment>
           );
         })}
 
@@ -193,22 +218,6 @@ export function Mirror({ rising, rulerSign, venusSign, look, env, onChange, onRe
                 aria-label={`Second colour ${index + 1} of ${OUTFIT_COLOURS.length}`}
                 onClick={() => onChange({ outfitAccent: index })}
               />
-            ))}
-          </div>
-        </div>
-
-        <div className="sl-mirror-row">
-          <span className="sl-mirror-label">Texture</span>
-          <div className="sl-mirror-choices">
-            {TEXTURES.map((texture) => (
-              <button
-                key={texture}
-                type="button"
-                data-on={look.hairTexture === texture}
-                onClick={() => onChange({ hairTexture: texture })}
-              >
-                {texture}
-              </button>
             ))}
           </div>
         </div>

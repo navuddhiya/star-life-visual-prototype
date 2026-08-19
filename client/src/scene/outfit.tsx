@@ -30,11 +30,63 @@ export interface OutfitProps {
   ink: number;
 }
 
-/** Waist, hem and shoulder lines in the character's 100×240 box. */
+/** Lines down the body, in the character's 100×240 box. */
 const SHOULDER = 72;
+const CHEST = 104;
 const WAIST = 138;
-const KNEE = 186;
-const ANKLE = 231;
+const HIP = 158;
+const THIGH = 172;
+const KNEE = 188;
+const CALF = 208;
+const ANKLE = 226;
+
+type Bottom = "skirt" | "trousers" | "wide";
+type Layer = "none" | "coat" | "collar" | "drape" | "robe";
+
+interface Garment {
+  bottom: Bottom;
+  /** Where the bottom ends. */
+  hem: number;
+  /** Where the top ends. A top reaching the hem is a dress. */
+  top: number;
+  layer: Layer;
+}
+
+/**
+ * Twelve garments, not four garments and a ratio.
+ *
+ * The presentations used to differ only in the width of a shoulder against a
+ * hip: neutral and masculine wore exactly the same clothes as each other, and
+ * feminine wore the same clothes with a skirt on three of the four cuts. The
+ * cut chose the trimming and nothing else.
+ *
+ * Each presentation now answers each cut in its own terms. Feminine reads
+ * through the hem, neutral through length and looseness — tunics, wide legs,
+ * nothing marking a waist — and masculine through a shorter top over a
+ * narrower leg.
+ */
+const WARDROBE: Record<Presentation, Record<OutfitCut, Garment>> = {
+  feminine: {
+    // One clean line from shoulder to hem: a shift.
+    simple: { bottom: "skirt", hem: KNEE, top: KNEE, layer: "none" },
+    layered: { bottom: "skirt", hem: KNEE, top: WAIST, layer: "coat" },
+    structured: { bottom: "trousers", hem: ANKLE, top: WAIST, layer: "collar" },
+    flowing: { bottom: "skirt", hem: ANKLE, top: ANKLE, layer: "drape" },
+  },
+  neutral: {
+    simple: { bottom: "trousers", hem: ANKLE, top: HIP, layer: "none" },
+    // A long tunic over a wide leg, with no waist anywhere in it.
+    layered: { bottom: "wide", hem: ANKLE, top: THIGH, layer: "none" },
+    structured: { bottom: "trousers", hem: CALF, top: WAIST, layer: "collar" },
+    flowing: { bottom: "wide", hem: ANKLE, top: THIGH, layer: "robe" },
+  },
+  masculine: {
+    simple: { bottom: "trousers", hem: ANKLE, top: WAIST, layer: "none" },
+    layered: { bottom: "trousers", hem: ANKLE, top: WAIST, layer: "coat" },
+    structured: { bottom: "trousers", hem: CALF, top: WAIST, layer: "collar" },
+    flowing: { bottom: "wide", hem: ANKLE, top: THIGH, layer: "robe" },
+  },
+};
 
 /** How wide the shoulders sit relative to the hips. */
 const SHOULDER_RATIO: Record<Presentation, number> = {
@@ -49,18 +101,54 @@ const HIP_RATIO: Record<Presentation, number> = {
   masculine: 0.82,
 };
 
-/** A skirt, or the flare of a dress. */
-function Skirt({ hip, from, to, fill }: { hip: number; from: number; to: number; fill: string }) {
-  return <path d={`M${50 - hip * 0.72} ${from} L${50 + hip * 0.72} ${from} L${50 + hip} ${to} L${50 - hip} ${to} Z`} fill={fill} />;
+/** What a given presentation wears for a given cut. Exported so it can be
+    checked that no two of the twelve are the same garment. */
+export function garmentFor(presentation: Presentation, cut: OutfitCut): Garment {
+  return WARDROBE[presentation][cut];
 }
 
-/** Two legs of a trouser, with a gap between them. */
-function Trousers({ hip, from, to, fill, line, ink }: { hip: number; from: number; to: number; fill: string; line: string; ink: number }) {
-  const legWidth = hip * 0.78;
+/** A skirt, or the flare of a dress. */
+function Skirt({ hip, from, to, fill }: { hip: number; from: number; to: number; fill: string }) {
+  return (
+    <path
+      d={`M${50 - hip * 0.72} ${from} L${50 + hip * 0.72} ${from} L${50 + hip} ${to} L${50 - hip} ${to} Z`}
+      fill={fill}
+    />
+  );
+}
+
+/**
+ * Two legs, with a gap between them.
+ *
+ * `flare` is what separates a tailored leg from a wide one — the same garment
+ * with its hem opened out, which is how they actually differ.
+ */
+function Legs({
+  hip,
+  from,
+  to,
+  flare,
+  fill,
+  line,
+  ink,
+}: {
+  hip: number;
+  from: number;
+  to: number;
+  flare: number;
+  fill: string;
+  line: string;
+  ink: number;
+}) {
+  const top = hip * 0.78;
+  const bottom = top * flare;
   return (
     <g>
-      <path d={`M${50 - hip * 0.78} ${from} L${50 - 1.5} ${from} L${50 - 1.5} ${to} L${50 - legWidth} ${to} Z`} fill={fill} />
-      <path d={`M${50 + 1.5} ${from} L${50 + hip * 0.78} ${from} L${50 + legWidth} ${to} L${50 + 1.5} ${to} Z`} fill={shade(fill, 0.14)} />
+      <path d={`M${50 - top} ${from} L${50 - 1.5} ${from} L${50 - 1.5} ${to} L${50 - bottom} ${to} Z`} fill={fill} />
+      <path
+        d={`M${50 + 1.5} ${from} L${50 + top} ${from} L${50 + bottom} ${to} L${50 + 1.5} ${to} Z`}
+        fill={shade(fill, 0.14)}
+      />
       <line x1={50} y1={from} x2={50} y2={to} stroke={line} strokeWidth={ink * 0.7} />
     </g>
   );
@@ -70,62 +158,98 @@ export function Outfit({ presentation, cut, torsoHalf, hipHalf, main, accent, li
   const shoulder = torsoHalf * SHOULDER_RATIO[presentation];
   const hip = hipHalf * HIP_RATIO[presentation];
   const dark = shade(main, 0.2);
+  const garment = WARDROBE[presentation][cut];
 
-  // Feminine cuts fall to a hem; the others wear trousers unless the cut is
-  // explicitly a robe. This is the one place presentation changes a garment
-  // rather than only its proportions.
-  const wearsSkirt = presentation === "feminine" && cut !== "structured";
-  const hemFrom = presentation === "feminine" ? WAIST + 4 : WAIST + 2;
-  const hemTo = cut === "flowing" ? ANKLE - 4 : KNEE;
+  // A top that reaches the hem is one garment, so the waist seam is not drawn
+  // and both halves take the same colour.
+  const isDress = garment.top >= garment.hem;
+  const topFill = isDress ? main : accent;
+  const waistTop = isDress ? SHOULDER : WAIST + 2;
 
   return (
     <g stroke={line} strokeWidth={ink} strokeLinejoin="round">
-      {/* Bottom half. */}
-      {wearsSkirt ? (
-        <Skirt hip={hip} from={hemFrom} to={hemTo} fill={main} />
+      {/* Bottom. */}
+      {garment.bottom === "skirt" ? (
+        <Skirt hip={hip} from={WAIST + 2} to={garment.hem} fill={main} />
       ) : (
-        <Trousers hip={hip} from={hemFrom} to={cut === "flowing" ? ANKLE - 6 : ANKLE - 12} fill={main} line={line} ink={ink} />
-      )}
-
-      {/* Top half: a torso block shaped by the cut. */}
-      {cut === "flowing" ? (
-        // Draped: no waist, the whole thing falls from the shoulder.
-        <path
-          d={`M${50 - shoulder} ${SHOULDER} q${shoulder * 0.3} -7 ${shoulder} -7 q${shoulder * 0.7} 0 ${shoulder} 7 L${50 + shoulder * 1.15} ${WAIST + 10} L${50 - shoulder * 1.15} ${WAIST + 10} Z`}
-          fill={accent}
-        />
-      ) : (
-        <path
-          d={`M${50 - shoulder} ${SHOULDER + 2} q${shoulder} -8 ${shoulder * 2} 0 L${50 + torsoHalf} ${WAIST + 4} L${50 - torsoHalf} ${WAIST + 4} Z`}
-          fill={accent}
+        <Legs
+          hip={hip}
+          from={WAIST + 2}
+          to={garment.hem}
+          flare={garment.bottom === "wide" ? 1.32 : 0.86}
+          fill={main}
+          line={line}
+          ink={ink}
         />
       )}
 
-      {cut === "structured" && (
-        // A collar and a belt: the detail air wants.
+      {/* Top. A drape falls from the shoulder with no waist in it; everything
+          else follows the torso down to wherever the garment ends. */}
+      {garment.layer === "drape" ? (
+        <path
+          d={`M${50 - shoulder} ${SHOULDER} q${shoulder * 0.3} -7 ${shoulder} -7 q${shoulder * 0.7} 0 ${shoulder} 7 L${50 + hip * 0.9} ${garment.top} L${50 - hip * 0.9} ${garment.top} Z`}
+          fill={topFill}
+        />
+      ) : (
+        <path
+          d={`M${50 - shoulder} ${SHOULDER + 2} q${shoulder} -8 ${shoulder * 2} 0 L${50 + (isDress ? hip * 0.78 : torsoHalf)} ${garment.top} L${50 - (isDress ? hip * 0.78 : torsoHalf)} ${garment.top} Z`}
+          fill={topFill}
+        />
+      )}
+
+      {garment.layer === "collar" && (
         <g>
-          <path d={`M${50 - shoulder * 0.55} ${SHOULDER + 1} L50 ${SHOULDER + 15} L${50 + shoulder * 0.55} ${SHOULDER + 1}`} fill={dark} />
+          <path
+            d={`M${50 - shoulder * 0.55} ${SHOULDER + 1} L50 ${SHOULDER + 15} L${50 + shoulder * 0.55} ${SHOULDER + 1}`}
+            fill={dark}
+          />
           <rect x={50 - torsoHalf - 1} y={WAIST - 8} width={torsoHalf * 2 + 2} height={9} fill={dark} />
         </g>
       )}
 
-      {cut === "layered" && (
-        // A coat, open, over whatever is underneath.
+      {garment.layer === "coat" && (
+        // Open, over whatever is underneath, hanging past the top's own hem.
         <g>
           <path
-            d={`M${50 - shoulder - 2} ${SHOULDER + 1} q${shoulder * 0.4} -8 ${shoulder * 0.55} -6 L${50 - torsoHalf * 0.4} ${WAIST + 26} L${50 - hip * 0.72} ${WAIST + 26} L${50 - shoulder - 3} ${WAIST + 10} Z`}
+            d={`M${50 - shoulder - 2} ${SHOULDER + 1} q${shoulder * 0.4} -8 ${shoulder * 0.55} -6 L${50 - torsoHalf * 0.4} ${THIGH} L${50 - hip * 0.75} ${THIGH} L${50 - shoulder - 3} ${WAIST + 8} Z`}
             fill={main}
           />
           <path
-            d={`M${50 + shoulder + 2} ${SHOULDER + 1} q${-shoulder * 0.4} -8 ${-shoulder * 0.55} -6 L${50 + torsoHalf * 0.4} ${WAIST + 26} L${50 + hip * 0.72} ${WAIST + 26} L${50 + shoulder + 3} ${WAIST + 10} Z`}
+            d={`M${50 + shoulder + 2} ${SHOULDER + 1} q${-shoulder * 0.4} -8 ${-shoulder * 0.55} -6 L${50 + torsoHalf * 0.4} ${THIGH} L${50 + hip * 0.75} ${THIGH} L${50 + shoulder + 3} ${WAIST + 8} Z`}
             fill={shade(main, 0.12)}
           />
         </g>
       )}
 
-      {cut === "simple" && (
+      {garment.layer === "robe" && (
+        // Longer than a coat and closed at the shoulder: it hangs to the knee.
+        <g>
+          <path
+            d={`M${50 - shoulder - 1} ${SHOULDER + 2} L${50 - torsoHalf * 0.32} ${SHOULDER + 12} L${50 - torsoHalf * 0.32} ${KNEE} L${50 - hip * 0.82} ${KNEE} L${50 - shoulder - 4} ${WAIST} Z`}
+            fill={main}
+          />
+          <path
+            d={`M${50 + shoulder + 1} ${SHOULDER + 2} L${50 + torsoHalf * 0.32} ${SHOULDER + 12} L${50 + torsoHalf * 0.32} ${KNEE} L${50 + hip * 0.82} ${KNEE} L${50 + shoulder + 4} ${WAIST} Z`}
+            fill={shade(main, 0.12)}
+          />
+        </g>
+      )}
+
+      {garment.layer === "none" && (
         // One clean line and nothing else, which is the whole point of it.
-        <line x1={50 - torsoHalf * 0.5} y1={SHOULDER + 16} x2={50 + torsoHalf * 0.5} y2={SHOULDER + 16} stroke={dark} strokeWidth={ink * 1.6} />
+        <line
+          x1={50 - torsoHalf * 0.5}
+          y1={CHEST}
+          x2={50 + torsoHalf * 0.5}
+          y2={CHEST}
+          stroke={dark}
+          strokeWidth={ink * 1.6}
+        />
+      )}
+
+      {/* Where a separate top meets a separate bottom. */}
+      {!isDress && (
+        <line x1={50 - torsoHalf} y1={waistTop} x2={50 + torsoHalf} y2={waistTop} stroke={dark} strokeWidth={ink} />
       )}
     </g>
   );

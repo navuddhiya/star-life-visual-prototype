@@ -430,6 +430,7 @@ export function RoomStage({
           bearing={bearing}
           reacting={care !== null}
           look={look}
+          room={room}
         />
 
         {/* What the action gave, floating off her.
