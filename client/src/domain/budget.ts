@@ -1,38 +1,33 @@
 /**
- * What today's energy will actually buy.
+ * What a station's actions cost against the energy in hand.
  *
- * The bundles offer seventeen things and twenty-two energy buys three or four
- * of them. That was always true and was nowhere on screen: the player saw a
- * list and a number, and nothing connected the two, so the scarcity that is
- * meant to make choosing matter read instead as an arbitrary refusal when the
- * fourth tap did nothing.
+ * This began as help text — a line saying "enough for 3 of 7" on the rail and
+ * in every bubble. The product owner's read was that it was clutter, and she is
+ * right: the answer belongs on the *object*, not in a sentence about the
+ * object. A hotspot you can afford to use should look different from one you
+ * cannot, and then nothing needs explaining.
  *
- * This turns the list into a budget. Nothing here changes what anything costs —
- * it says out loud what the costs already mean.
+ * So all that survives is the question a hotspot asks: is there anything here I
+ * could do right now?
  */
 
-import type { BundleItem, DailyBundle } from "./types";
+import type { BundleItem } from "./types";
 
-export interface Budget {
-  /** Still available today, across everywhere. */
+export interface StationBudget {
+  /** Still available here. */
   offered: number;
-  /** Already done today. */
-  done: number;
-  /**
-   * How many of the offered ones this energy would cover, cheapest first.
-   *
-   * Cheapest first is the honest ceiling: it is the largest number of things
-   * that could still be done, not a recommendation to do the cheap ones.
-   */
+  /** How many of them this energy would cover, cheapest first. */
   affordable: number;
-  /** The cheapest thing still on offer, so "nothing yet" can say how far off. */
+  /** The cheapest still on offer, or null when there is nothing left. */
   cheapest: number | null;
 }
 
-function summarise(items: BundleItem[], energy: number): Budget {
+export function budgetFor(items: BundleItem[], energy: number): StationBudget {
   const open = items.filter((item) => item.completedAt === null);
   const costs = open.map((item) => item.action.energyCost).sort((a, b) => a - b);
 
+  // Cheapest first is the honest ceiling: the largest number of things that
+  // could still be done, rather than a recommendation to do the cheap ones.
   let spend = 0;
   let affordable = 0;
   for (const cost of costs) {
@@ -41,44 +36,20 @@ function summarise(items: BundleItem[], energy: number): Budget {
     affordable += 1;
   }
 
-  return {
-    offered: open.length,
-    done: items.length - open.length,
-    affordable,
-    cheapest: costs[0] ?? null,
-  };
-}
-
-/** The budget for one station's worth of actions. */
-export function budgetFor(items: BundleItem[], energy: number): Budget {
-  return summarise(items, energy);
-}
-
-/** The budget across every room's bundle for today. */
-export function dayBudget(
-  bundles: Partial<Record<string, DailyBundle>>,
-  energy: number,
-  localDate: string,
-): Budget {
-  const items = Object.values(bundles)
-    .filter((bundle): bundle is DailyBundle => Boolean(bundle) && bundle!.localDate === localDate)
-    .flatMap((bundle) => bundle.items);
-  return summarise(items, energy);
+  return { offered: open.length, affordable, cheapest: costs[0] ?? null };
 }
 
 /**
- * The budget in a phrase.
+ * How a station reads at a glance.
  *
- * Deliberately not a bar or a percentage. The question a player is actually
- * asking is "how many more things can I do", and that has a whole-number answer.
+ * Three states, and they are about the object rather than about the player:
+ * everything here is done, there is something here you could do, or there is
+ * something here but not yet.
  */
-export function describeBudget(budget: Budget): string {
-  if (budget.offered === 0) return "Nothing left on offer today.";
-  if (budget.affordable === 0) {
-    return budget.cheapest === null
-      ? "Not enough energy for anything yet."
-      : `Not enough for anything yet — the cheapest is ${budget.cheapest}.`;
-  }
-  if (budget.affordable >= budget.offered) return `Enough for all ${budget.offered}.`;
-  return `Enough for ${budget.affordable} of ${budget.offered}.`;
+export type StationState = "done" | "ready" | "waiting";
+
+export function stationState(items: BundleItem[], energy: number): StationState {
+  const budget = budgetFor(items, energy);
+  if (budget.offered === 0) return "done";
+  return budget.affordable > 0 ? "ready" : "waiting";
 }

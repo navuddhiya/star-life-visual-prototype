@@ -11,9 +11,8 @@
 import { Brain, ChevronLeft, ChevronRight, Dumbbell, Heart, Zap } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { budgetFor, dayBudget, describeBudget } from "../domain/budget";
 import type { NodalAxis } from "../domain/nodes";
-import type { BundleItem, DailyBundle } from "../domain/types";
+import type { BundleItem } from "../domain/types";
 import { ENERGY_CAP, ENERGY_REGEN_INTERVAL_MS, type GameState } from "../domain/types";
 import { describePlacement } from "./placements";
 import { ROOMS, ROOM_LABEL, type Room } from "./useGame";
@@ -68,18 +67,7 @@ function formatCountdown(ms: number): string {
   return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-export function ResourceRail({
-  state,
-  bundles,
-  today,
-  onOpenPanel,
-}: {
-  state: GameState;
-  /** Every room's bundle, so the rail can say what the energy buys. */
-  bundles: Partial<Record<string, DailyBundle>>;
-  today: string;
-  onOpenPanel: () => void;
-}) {
+export function ResourceRail({ state, onOpenPanel }: { state: GameState; onOpenPanel: () => void }) {
   const [now, setNow] = useState(() => Date.now());
 
   // The countdown is the only thing in the shell that needs a tick.
@@ -90,10 +78,6 @@ export function ResourceRail({
 
   const full = state.energy >= ENERGY_CAP;
   const untilNext = state.lastEnergyAt + ENERGY_REGEN_INTERVAL_MS - now;
-  // Across every room, not just this one: the choice being made is which of
-  // today's seventeen things to spend twenty-two energy on, and that choice
-  // spans the whole flat.
-  const budget = dayBudget(bundles, state.energy, today);
 
   return (
     <>
@@ -117,13 +101,7 @@ export function ResourceRail({
             {state.energy}
             <span className="sl-value-cap">/{ENERGY_CAP}</span>
           </span>
-          <span className="sl-countdown">
-            {full ? "full" : formatCountdown(untilNext)}
-            {/* The number on its own never said what it was for. */}
-            {budget.offered > 0 && (
-              <span className="sl-countdown-budget">{describeBudget(budget)}</span>
-            )}
-          </span>
+          <span className="sl-countdown">{full ? "full" : formatCountdown(untilNext)}</span>
         </div>
       </header>
 
@@ -373,7 +351,6 @@ export function ActionBubble({
   }, [onClose, key]);
 
   const remaining = items.filter((i) => i.completedAt === null).length;
-  const budget = budgetFor(items, energy);
 
   return (
     <div
@@ -393,16 +370,6 @@ export function ActionBubble({
         )}
       </div>
 
-      {/* What the energy will actually buy. The scarcity that makes choosing
-          matter was always there and was nowhere on screen — the player saw a
-          list and a number with nothing connecting them, so running out read as
-          an arbitrary refusal rather than as a budget they had spent. */}
-      {budget.offered > 0 && (
-        <p className="sl-budget" data-tight={budget.affordable < budget.offered}>
-          <Zap size={11} strokeWidth={2.5} aria-hidden="true" />
-          {describeBudget(budget)}
-        </p>
-      )}
 
       <ul className="sl-actions">
         {items.map((item) => (

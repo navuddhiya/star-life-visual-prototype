@@ -58,6 +58,29 @@
   --radius: 18px;
   --radius-sm: 13px;
 
+  /*
+   * One ladder for everything that floats.
+   *
+   * Which thing is on top is a decision made once, here, rather than a number
+   * guessed at each rule — and crucially, *everything* positioned gets a rung.
+   * Anything that skips the ladder paints below every element that has one,
+   * because a positive z-index lifts an element above the whole z-auto layer.
+   * That is exactly how the dock and the room chevrons — both positioned, both
+   * with no z-index — ended up underneath hotspots on low or edge furniture.
+   *
+   * The order encodes a rule: you can always get out. Chrome sits above the
+   * scene and above the action panel, so navigation is never covered by the
+   * thing you opened.
+   */
+  --z-scene-target: 10;   /* the picture, the journal, the mirror, the window */
+  --z-hotspot: 20;        /* actions, above the scene targets they overlap */
+  --z-bubble: 30;         /* the action panel */
+  --z-chrome: 40;         /* rail, dock, chevrons — always reachable */
+  --z-note: 50;           /* what chrome opens, above the chrome that opened it */
+  --z-toast: 60;          /* the absence notice */
+  --z-sky: 70;            /* an ingress, which interrupts */
+  --z-sheet: 80;          /* journal, mirror, settings, the day's close */
+
   /* The action panel's share of the stage is set on `.sl-stage` from
      RoomStage.tsx, which also draws the leader line back to the hotspot and
      therefore has to know where this panel's inner edge falls. These are the
@@ -136,8 +159,7 @@
      second colour to it. */
   box-shadow: 0 0 0 1px rgba(28, 24, 18, 0.28), inset 0 0 0 1px rgba(28, 24, 18, 0.28);
   animation: sl-breathe 3.6s ease-in-out infinite;
-  /* Above the scene targets it may be sitting on. */
-  z-index: 18;
+  z-index: var(--z-hotspot);
 }
 
 .sl-hotspot::before {
@@ -149,7 +171,43 @@
   box-shadow: 0 0 0 1px rgba(28, 24, 18, 0.28);
 }
 
-.sl-hotspot[data-done="true"] {
+/*
+ * Three states, and they are about the object rather than about the player.
+ *
+ * This replaces a line of help text under the energy rail that said "enough for
+ * 3 of 7". The product owner's read was that it was clutter, and she is right:
+ * the answer belongs on the thing you would tap, not in a sentence about it.
+ * A station you can afford to use is lit; one you cannot is banked down to a
+ * hairline. Nothing is refused and nothing is explained — you can see it.
+ */
+
+/* Something here is within reach. The default, and the only lit state. */
+.sl-hotspot[data-state="ready"] {
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+/* Something here, but not yet. Not a failure — a "not now", so it keeps its
+   ring and its count and simply stops asking. */
+.sl-hotspot[data-state="waiting"] {
+  border-width: 2px;
+  border-color: var(--ink-faint);
+  box-shadow: none;
+  animation: none;
+  opacity: 0.62;
+}
+
+.sl-hotspot[data-state="waiting"]::before {
+  background: var(--ink-faint);
+  width: 24%;
+  height: 24%;
+}
+
+.sl-hotspot[data-state="waiting"] .sl-hotspot-count {
+  color: var(--ink-faint);
+}
+
+.sl-hotspot[data-state="done"] {
   background: transparent;
   border: 2px solid var(--accent);
   box-shadow: none;
@@ -157,7 +215,7 @@
   opacity: 0.55;
 }
 
-.sl-hotspot[data-done="true"]::before {
+.sl-hotspot[data-state="done"]::before {
   background: var(--accent);
   width: 22%;
   height: 22%;
@@ -188,7 +246,7 @@
   border-radius: 999px;
   box-shadow: 0 var(--lip) 0 rgba(0, 0, 0, 0.34);
   padding: 7px 14px 7px 7px;
-  z-index: 20;
+  z-index: var(--z-chrome);
 }
 
 .sl-capsule-left { left: 11px; }
@@ -246,41 +304,10 @@
 .sl-value-cap { color: var(--ink-faint); font-weight: 400; font-size: 12px; }
 
 .sl-countdown {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
   font-size: 11px;
   color: var(--ink-faint);
   font-variant-numeric: tabular-nums;
 }
-
-/* What the number is for. Twenty-two of something buys three of something else,
-   and until this line existed nothing on screen said so — running out read as
-   an arbitrary refusal rather than as a budget already spent. */
-.sl-countdown-budget {
-  font-size: 10px;
-  font-variant-numeric: normal;
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-
-/* ---------- The day's budget, in the action bubble ---------- */
-
-.sl-budget {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin: 0 0 9px;
-  padding: 6px 9px;
-  border-radius: var(--radius-sm);
-  background: var(--chrome-raised);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-/* Only when it is actually a constraint. Always-on emphasis is decoration. */
-.sl-budget[data-tight="true"] { color: var(--ochre); }
 
 /* ---------- The sky, interrupting ---------- */
 
@@ -289,7 +316,7 @@
   top: 68px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 55;
+  z-index: var(--z-sky);
   display: flex;
   align-items: flex-start;
   gap: 11px;
@@ -488,6 +515,9 @@
   align-items: flex-end;
   gap: 10px;
   pointer-events: none;
+  /* It had no rung on the ladder, so every hotspot on low furniture painted
+     over the room card and the Ketu/Rahu rail. */
+  z-index: var(--z-chrome);
 }
 
 .sl-dock > * { pointer-events: auto; }
@@ -555,7 +585,7 @@
   color: var(--ink);
   font-family: var(--font-display);
   cursor: pointer;
-  z-index: 35;
+  z-index: var(--z-toast);
   animation: sl-return-in 260ms ease-out;
 }
 
@@ -603,7 +633,7 @@
   transform: translate(-50%, -50%);
   width: min(560px, 62%);
   max-height: 82%;
-  z-index: 60;
+  z-index: var(--z-sheet);
   display: flex;
   flex-direction: column;
   background: var(--chrome-bg);
@@ -627,7 +657,7 @@
   cursor: pointer;
   /* Below the hotspots. The mirror is both a place to act and a place to look
      at yourself, and where the two overlap the day's actions win. */
-  z-index: 12;
+  z-index: var(--z-scene-target);
 }
 
 .sl-scene-target:hover { border-color: var(--ochre); background: rgba(217, 165, 78, 0.1); }
@@ -1054,7 +1084,7 @@
   border-radius: var(--radius);
   box-shadow: 0 var(--lip) 0 var(--lip-shade);
   text-align: left;
-  z-index: 40;
+  z-index: var(--z-note);
   animation: sl-return-in 160ms ease-out;
 }
 
@@ -1142,6 +1172,9 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
+  /* Same omission as the dock: a chevron sits at the mid-edge, which is exactly
+     where an edge hotspot lands, and with no rung it lost every time. */
+  z-index: var(--z-chrome);
   width: 52px;
   height: 52px;
   display: grid;
@@ -1190,7 +1223,7 @@
   border-radius: var(--radius);
   box-shadow: 0 var(--lip) 0 rgba(0, 0, 0, 0.34);
   padding: 11px 12px 13px;
-  z-index: 30;
+  z-index: var(--z-bubble);
 }
 
 .sl-bubble[data-side="left"] {
@@ -1719,7 +1752,11 @@
 .sl-hotspot[data-open="true"] {
   animation: none;
   border-color: var(--ink);
+  border-width: 3px;
   box-shadow: 0 0 0 3px var(--ink);
+  /* Full brightness even when nothing here is affordable yet: whatever the
+     station's state, the one you have open has to be unmistakable. */
+  opacity: 1;
 }
 
 .sl-hotspot[data-open="true"]::before {

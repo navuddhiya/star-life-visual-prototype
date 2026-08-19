@@ -178,6 +178,7 @@ export function GameShell() {
           room={room}
           env={env}
           bundle={bundle}
+          energy={record.state.energy}
           isNight={isNight}
           mood={record.state.mood}
           bearing={bearing(record.state, Date.now())}
@@ -198,12 +199,7 @@ export function GameShell() {
           }}
         />
 
-        <ResourceRail
-          state={record.state}
-          bundles={record.bundles}
-          today={game.today}
-          onOpenPanel={() => setPanelOpen(true)}
-        />
+        <ResourceRail state={record.state} onOpenPanel={() => setPanelOpen(true)} />
         <RoomNavigator
           room={room}
           towards={towards}

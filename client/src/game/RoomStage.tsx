@@ -17,7 +17,8 @@
  */
 
 import layoutJson from "../content/generated/layout.json";
-import type { DailyBundle } from "../domain/types";
+import { stationState } from "../domain/budget";
+import type { BundleItem, DailyBundle } from "../domain/types";
 import type { EnvironmentTokens } from "../scene/environments";
 import { useEffect, useRef, useState } from "react";
 
@@ -174,6 +175,8 @@ export interface RoomStageProps {
   room: Room;
   env: EnvironmentTokens;
   bundle: DailyBundle | null;
+  /** Energy in hand, so a hotspot can say whether anything there is reachable. */
+  energy: number;
   isNight: boolean;
   mood: number;
   /** How the character is doing, from `domain/bearing`. */
@@ -202,6 +205,7 @@ export function RoomStage({
   room,
   env,
   bundle,
+  energy,
   isNight,
   mood,
   bearing,
@@ -309,12 +313,11 @@ export function RoomStage({
   // One hotspot per station, never a stack. Several actions can share a station
   // — the Bedroom puts most of them on the bed — so the hotspot carries a count
   // and the bubble lists them all.
-  const byStation = new Map<string, { total: number; done: number }>();
+  const byStation = new Map<string, BundleItem[]>();
   for (const item of bundle?.items ?? []) {
-    const entry = byStation.get(item.action.stationId) ?? { total: 0, done: 0 };
-    entry.total += 1;
-    if (item.completedAt !== null) entry.done += 1;
-    byStation.set(item.action.stationId, entry);
+    const at = byStation.get(item.action.stationId) ?? [];
+    at.push(item);
+    byStation.set(item.action.stationId, at);
   }
 
   // Mood shifts scene warmth only — never geometry (FR-12).
@@ -484,33 +487,41 @@ export function RoomStage({
         <SceneTarget rect={windowBox} label="Change your environment" onClick={onOpenEnvironment} />
       )}
 
-      {[...byStation.entries()].map(([station, entry]) => {
+      {[...byStation.entries()].map(([station, items]) => {
         const flat = stations[station];
         if (!flat) return null;
         // Same projection as the furniture, so a hotspot cannot come adrift
         // from the thing it marks.
         const rect = project(flat, depthOf(stationLabels[station]));
-        const remaining = entry.total - entry.done;
-        const allDone = remaining === 0;
+        const remaining = items.filter((item) => item.completedAt === null).length;
+        // Whether anything here is within reach right now. The energy budget
+        // used to be a line of help text under the rail; it belongs on the
+        // object instead, so a hotspot you can afford to use looks different
+        // from one you cannot and nothing needs explaining.
+        const state = stationState(items, energy);
         const name = station.replace(/_/g, " ");
         return (
           <button
             key={station}
             type="button"
             className="sl-hotspot"
-            data-done={allDone}
+            data-state={state}
             data-open={openStation === station}
             style={centre(rect)}
             onClick={() => onSelectStation(station)}
             aria-label={
-              allDone
+              state === "done"
                 ? `${name}: done for today`
-                : `${name}: ${remaining} action${remaining === 1 ? "" : "s"} to do`
+                : state === "waiting"
+                  ? `${name}: ${remaining} action${remaining === 1 ? "" : "s"}, none affordable yet`
+                  : `${name}: ${remaining} action${remaining === 1 ? "" : "s"} to do`
             }
           >
             {/* The count is the point: three things on the bed should look like
                 three things, not one. */}
-            {!allDone && entry.total > 1 && <span className="sl-hotspot-count">{remaining}</span>}
+            {state !== "done" && items.length > 1 && (
+              <span className="sl-hotspot-count">{remaining}</span>
+            )}
           </button>
         );
       })}
