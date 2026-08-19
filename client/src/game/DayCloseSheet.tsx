@@ -11,16 +11,10 @@
  * over, not that it was marked.
  */
 
-import { Brain, Dumbbell, Heart, Moon } from "lucide-react";
+import { Moon } from "lucide-react";
 
 import type { DayClose } from "../domain/dayclose";
 import { confidence } from "../domain/learning";
-
-const STAT_ICON = {
-  mind: <Brain size={13} aria-hidden="true" />,
-  body: <Dumbbell size={13} aria-hidden="true" />,
-  soul: <Heart size={13} aria-hidden="true" />,
-};
 
 export function DayCloseSheet({ close, onClose }: { close: DayClose; onClose: () => void }) {
   return (
@@ -42,11 +36,12 @@ export function DayCloseSheet({ close, onClose }: { close: DayClose; onClose: ()
           </ul>
         )}
 
-        {/* Where the three ended up. Numbers, not a verdict on them. */}
+        {/* Where the three ended up. Numbers, not a verdict on them.
+            No icon: the word is right underneath it, and two things naming the
+            same stat is one thing too many — see the note on the donuts. */}
         <div className="sl-day-stats">
           {(["mind", "body", "soul"] as const).map((stat) => (
             <div key={stat} className="sl-day-stat" data-strongest={close.strongest === stat}>
-              {STAT_ICON[stat]}
               <span className="sl-day-stat-value">{close[stat]}</span>
               <span className="sl-day-stat-label">{stat}</span>
             </div>

@@ -59,27 +59,61 @@
   --radius-sm: 13px;
 
   /*
-   * One ladder for everything that floats.
+   * Two ladders, because there are two questions.
    *
-   * Which thing is on top is a decision made once, here, rather than a number
-   * guessed at each rule — and crucially, *everything* positioned gets a rung.
-   * Anything that skips the ladder paints below every element that has one,
-   * because a positive z-index lifts an element above the whole z-auto layer.
-   * That is exactly how the dock and the room chevrons — both positioned, both
-   * with no z-index — ended up underneath hotspots on low or edge furniture.
+   * The first version of this was one flat list and it was still wrong, in the
+   * way that matters: a hotspot at 20 and a panel at 80 are competing at all,
+   * and something competing can lose. It did — the settings panel is the one
+   * sheet in the app that is not `.sl-sheet`, it had no rung, and every hotspot
+   * in the room painted straight through it.
    *
-   * The order encodes a rule: you can always get out. Chrome sits above the
-   * scene and above the action panel, so navigation is never covered by the
-   * thing you opened.
+   * So the scene is now a single layer of its own. `.sl-scene` carries a rung
+   * and therefore a stacking context, and everything drawn in the room orders
+   * itself *inside* that context using the first ladder. Nothing in the room
+   * can reach past it. A hotspot cannot cover a panel because a hotspot is not
+   * in the same conversation as a panel.
+   *
+   * The second ladder is what sits over the room, and its order encodes a rule
+   * worth stating: you can always get out. Chrome is above the action panel, so
+   * navigation is never covered by the thing you opened.
+   *
+   * `pnpm audit:layers` fails if a positioned rule has no rung. It exists
+   * because doing this by hand missed exactly the rules that had no z-index —
+   * which were the whole bug.
    */
-  --z-scene-target: 10;   /* the picture, the journal, the mirror, the window */
-  --z-hotspot: 20;        /* actions, above the scene targets they overlap */
-  --z-bubble: 30;         /* the action panel */
-  --z-chrome: 40;         /* rail, dock, chevrons — always reachable */
-  --z-note: 50;           /* what chrome opens, above the chrome that opened it */
-  --z-toast: 60;          /* the absence notice */
-  --z-sky: 70;            /* an ingress, which interrupts */
-  --z-sheet: 80;          /* journal, mirror, settings, the day's close */
+
+  /*
+   * Inside the room. This order is the DOM order these were written in, which
+   * is not a coincidence — before any of them had a rung they were painted by
+   * document order, and that order was right. Giving only some of them a rung
+   * is what breaks it: two of these would have jumped above the night wash and
+   * the room would have stopped going dark.
+   */
+  --z-room: 1;            /* the scene svg: walls, furniture, her */
+  --z-grain: 2;           /* paper over the room */
+  --z-wash: 3;            /* day/night and mood, over everything in the room */
+  --z-scene-target: 4;    /* the picture, the journal, the mirror, the window */
+  --z-hotspot: 5;         /* actions, above the scene targets they overlap */
+
+  /*
+   * Over the room.
+   *
+   * Chrome was above the action panel here, on the reasoning that navigation
+   * should never be covered by the thing you opened. In practice it meant the
+   * room chevron and the room card punched holes through the panel's own text —
+   * "…stle cozy blankets" with a chevron sitting in the middle of it. A control
+   * you can still see through a panel is not reachable, it is just damage.
+   *
+   * The panel is above chrome now and inset clear of it, so the rail, the dock
+   * and the far chevron all stay visible beside it rather than through it.
+   */
+  --z-scene: 10;          /* the room itself, as one layer */
+  --z-chrome: 20;         /* rail, dock, chevrons */
+  --z-bubble: 30;         /* the action panel, over the chrome it is inset from */
+  --z-note: 40;           /* what chrome opens, above the chrome that opened it */
+  --z-toast: 50;          /* the absence notice */
+  --z-sky: 60;            /* an ingress, which interrupts */
+  --z-sheet: 70;          /* journal, mirror, settings, the day's close */
 
   /* The action panel's share of the stage is set on `.sl-stage` from
      RoomStage.tsx, which also draws the leader line back to the hotspot and
@@ -113,9 +147,13 @@
 
 /* ---------- Scene ---------- */
 
+/* One layer, and a stacking context because of it. Everything in the room
+   orders itself inside here and nothing in the room can reach past it — which
+   is what stops a hotspot from ever landing on top of a panel. */
 .sl-scene {
   position: absolute;
   inset: 0;
+  z-index: var(--z-scene);
 }
 
 .sl-scene-layer {
@@ -133,6 +171,7 @@
 .sl-mood-layer {
   position: absolute;
   inset: 0;
+  z-index: var(--z-wash);
   pointer-events: none;
   transition: background-color 1.4s ease;
 }
@@ -1277,6 +1316,7 @@
   /* Same omission as the dock: a chevron sits at the mid-edge, which is exactly
      where an edge hotspot lands, and with no rung it lost every time. */
   z-index: var(--z-chrome);
+  transition: opacity 160ms ease-out;
   width: 52px;
   height: 52px;
   display: grid;
@@ -1312,20 +1352,38 @@
    the panel lands on the half of the room she is not in. */
 .sl-bubble {
   position: absolute;
-  /* Follows the hotspot's height, so the leader between them runs level. */
-  top: var(--panel-y, 50%);
-  transform: translateY(-50%);
+  /* A band, not a floating card centred on its hotspot.
+     Centring it on the hotspot meant its height and its position both moved
+     with the furniture, so high or low stations pushed half the panel behind
+     the rail or the dock — and a long list ran the whole height of the stage.
+     Top and bottom are fixed; the list scrolls inside. Which object these
+     actions belong to is the leader line's job, and the leader still meets the
+     panel at the hotspot's own height. */
+  top: 76px;
+  /* A ceiling, not a floor: three actions should be a panel three actions tall.
+     Pinning `bottom` as well made every station the full height of the stage
+     with most of it empty. */
+  max-height: calc(100% - 168px);
   /* A share of the stage, not a pixel width. Everything else in the scene is
      stage-relative, and the leader line that reaches back to the hotspot has
      to start at this panel's edge — one coordinate space, or the line misses. */
   width: var(--panel-w);
-  max-height: calc(100% - 148px);
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   background: var(--chrome-raised);
   border-radius: var(--radius);
   box-shadow: 0 var(--lip) 0 rgba(0, 0, 0, 0.34);
   padding: 11px 12px 13px;
   z-index: var(--z-bubble);
+}
+
+/* The chevron on the panel's own side is behind it and cannot be reached, so
+   it steps out rather than sitting there looking available. The other one
+   stays: changing room while a panel is open is a reasonable thing to do. */
+.sl-stage[data-panel="left"] .sl-nav-prev,
+.sl-stage[data-panel="right"] .sl-nav-next {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .sl-bubble[data-side="left"] {
@@ -1357,7 +1415,9 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  padding-right: 18px;
+  /* Clear of the close button, which is 28px wide at 8px in. It was 18px, so
+     the count read "3 of 3 le". */
+  padding-right: 42px;
   margin-bottom: 8px;
 }
 
@@ -1371,7 +1431,20 @@
 
 .sl-bubble-count { font-size: 11px; color: var(--ink-faint); margin-left: auto; }
 
-.sl-actions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+/* The list is what scrolls, not the panel, so the station name and the close
+   button stay put while you look down it. */
+.sl-actions {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  margin: 0;
+  padding: 0 2px 2px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
 
 /* Each action is a tile, not a row in a list.
    A separator line between text rows is a document; a raised card with its own
@@ -1379,41 +1452,47 @@
 .sl-action {
   background: var(--chrome-bg);
   border-radius: var(--radius-sm);
-  box-shadow: 0 var(--lip) 0 rgba(0, 0, 0, 0.28);
-  padding: 9px 10px 10px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
+  padding: 8px 9px 9px;
 }
 
 .sl-action[data-done="true"] { opacity: 0.45; box-shadow: none; }
 
+/* Nothing here you can reach yet. Banked down rather than annotated — the same
+   distinction the hotspot makes, said the same way. */
+.sl-action[data-waiting="true"] { opacity: 0.6; box-shadow: none; }
+
+/* Two rows, tight. The title carries the cost beside it and the controls sit
+   under it, so a four-action station is a panel you can read rather than a
+   column of tiles each as tall as a paragraph. */
+/* Title and cost on the top line, the two controls together on the bottom one.
+   The question mark sat at the far left of its row with the button at the far
+   right and a hand's width of nothing between them; they are one pair and they
+   read as one pair. */
 .sl-action-line {
   display: grid;
   grid-template-columns: 1fr auto;
-  grid-template-areas: "title title" "cost do";
+  grid-template-areas: "title cost" "why do";
   align-items: center;
-  gap: 9px 8px;
+  gap: 7px 7px;
 }
 
-/* The title gets the full width and a line to itself. Squeezed between a
-   question mark, a cost and a button it wrapped to two words a line. */
 .sl-action-title {
   grid-area: title;
-  font-size: 15.5px;
+  font-size: 14.5px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
   letter-spacing: -0.01em;
-}
-
-.sl-why {
-  grid-area: cost;
-  justify-self: start;
-  display: inline-flex;
+  text-wrap: balance;
 }
 
 .sl-why-mark {
+  grid-area: why;
+  justify-self: end;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 999px;
   border: 0;
   background: var(--chrome-raised);
@@ -1434,17 +1513,17 @@
    can see at a glance rather than as text beside a title. */
 .sl-bolt {
   grid-area: cost;
-  justify-self: start;
-  margin-left: 38px;
+  justify-self: end;
+  align-self: start;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 5px 9px 5px 7px;
+  gap: 2px;
+  padding: 3px 7px 3px 5px;
   border-radius: 999px;
   background: var(--chrome-raised);
   color: var(--ochre);
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -1485,18 +1564,19 @@
    from across the room and give way under the thumb. */
 .sl-do {
   grid-area: do;
-  min-height: 38px;
-  min-width: 84px;
+  justify-self: end;
+  min-height: 34px;
+  min-width: 76px;
   background: var(--ochre);
   color: #38332c;
   border: 0;
   border-radius: 999px;
   box-shadow: 0 var(--lip) 0 #a2782f;
-  padding: 0 18px;
+  padding: 0 15px;
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
   transition: transform 70ms ease-out, box-shadow 70ms ease-out;
@@ -1681,6 +1761,7 @@
 .sl-grain {
   position: absolute;
   inset: 0;
+  z-index: var(--z-grain);
   pointer-events: none;
   opacity: 0.16;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
@@ -1748,9 +1829,13 @@
 
 /* ---------- Pause panel ---------- */
 
+/* The one sheet in the app that is not `.sl-sheet` — it predates that pattern
+   and dims the whole stage behind itself. It had no rung on the ladder, so
+   every hotspot in the room painted straight through it. */
 .sl-panel-backdrop {
   position: absolute;
   inset: 0;
+  z-index: var(--z-sheet);
   display: grid;
   place-items: center;
   background: rgba(20, 22, 18, 0.72);
@@ -1889,6 +1974,7 @@
 .sl-furniture-layer {
   position: absolute;
   inset: 0;
+  z-index: var(--z-room);
   width: 100%;
   height: 100%;
   pointer-events: none;

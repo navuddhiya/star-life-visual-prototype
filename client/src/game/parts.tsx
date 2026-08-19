@@ -8,8 +8,8 @@
  * are three readings of the same thing.
  */
 
-import { Brain, ChevronLeft, ChevronRight, Dumbbell, Heart, Zap } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight, Zap } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import type { NodalAxis } from "../domain/nodes";
 import type { BundleItem } from "../domain/types";
@@ -17,8 +17,20 @@ import { ENERGY_CAP, ENERGY_REGEN_INTERVAL_MS, type GameState } from "../domain/
 import { describePlacement } from "./placements";
 import { ROOMS, ROOM_LABEL, type Room } from "./useGame";
 
-/** A thin ring with the icon as a faint watermark and the value centred. */
-function WellbeingDonut({ label, value, icon }: { label: string; value: number; icon: ReactNode }) {
+/**
+ * A thin ring with the value in it.
+ *
+ * There used to be an icon behind the number, at a fifth opacity, in a
+ * thirty-four pixel circle. It was never legible as an icon and it put texture
+ * directly behind two digits, which is the worst of both — the product owner's
+ * read was "icons never seen because of numbers, numbers look wonky because of
+ * icons behind them", and that is exactly what it was.
+ *
+ * The word under the ring was always the thing doing the work. It is what keeps
+ * the three donuts from relying on colour to tell them apart, which was the
+ * icon's only real job, and it does it legibly.
+ */
+function WellbeingDonut({ label, value }: { label: string; value: number }) {
   const size = 34;
   const radius = 14;
   const circumference = 2 * Math.PI * radius;
@@ -39,17 +51,17 @@ function WellbeingDonut({ label, value, icon }: { label: string; value: number; 
           strokeDasharray={`${filled} ${circumference}`}
           transform="rotate(-90 17 17)"
         />
-        <g opacity="0.22" transform="translate(11 11)" color="var(--ink)">
-          {icon}
-        </g>
         <text
           x="17"
-          y="17"
+          y="17.5"
           textAnchor="middle"
-          dominantBaseline="central"
+          dominantBaseline="middle"
           fill="var(--ink)"
           fontFamily="var(--font-display)"
-          fontSize="12"
+          fontSize="13"
+          fontWeight={600}
+          // Equal-width digits, so 76 and 81 sit the same in their rings.
+          style={{ fontVariantNumeric: "tabular-nums" }}
         >
           {Math.round(value)}
         </text>
@@ -106,9 +118,9 @@ export function ResourceRail({ state, onOpenPanel }: { state: GameState; onOpenP
       </header>
 
       <div className="sl-capsule sl-capsule-right">
-        <WellbeingDonut label="Mind" value={state.mind} icon={<Brain size={12} />} />
-        <WellbeingDonut label="Body" value={state.body} icon={<Dumbbell size={12} />} />
-        <WellbeingDonut label="Soul" value={state.soul} icon={<Heart size={12} />} />
+        <WellbeingDonut label="Mind" value={state.mind} />
+        <WellbeingDonut label="Body" value={state.body} />
+        <WellbeingDonut label="Soul" value={state.soul} />
       </div>
     </>
   );
@@ -270,25 +282,27 @@ function ActionRow({
   const placement = describePlacement(action.placementCategory, action.placementValue);
 
   return (
-    <li className="sl-action" data-done={done} data-why={whyOpen}>
+    // `short` when there is nothing to say beyond the cost, which is most of
+    // the time. Four rows each ending in "Not enough energy yet." was the same
+    // sentence four times over — the greyed button and the cost already say it,
+    // and so does the hotspot before you ever open the panel.
+    <li className="sl-action" data-done={done} data-why={whyOpen} data-waiting={!done && !affordable}>
       <div className="sl-action-line">
         <span className="sl-action-title">{action.title}</span>
-
-        <span className="sl-why">
-          <button
-            type="button"
-            className="sl-why-mark"
-            aria-expanded={whyOpen}
-            aria-label={`Why this? ${placement.word} ${placement.detail}`}
-            onClick={() => setWhyOpen((open) => !open)}
-          >
-            ?
-          </button>
-        </span>
         <span className="sl-bolt">
-          <Zap size={12} strokeWidth={2.5} aria-hidden="true" />
+          <Zap size={11} strokeWidth={2.5} aria-hidden="true" />
           {action.energyCost}
         </span>
+
+        <button
+          type="button"
+          className="sl-why-mark"
+          aria-expanded={whyOpen}
+          aria-label={`Why this? ${placement.word} ${placement.detail}`}
+          onClick={() => setWhyOpen((open) => !open)}
+        >
+          ?
+        </button>
         <button
           type="button"
           className="sl-do"
@@ -314,8 +328,6 @@ function ActionRow({
           <span className="sl-why-text">{action.why}</span>
         </div>
       )}
-
-      {!done && !affordable && <p className="sl-refusal">Not enough energy yet.</p>}
     </li>
   );
 }

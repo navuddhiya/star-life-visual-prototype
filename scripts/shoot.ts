@@ -1,0 +1,117 @@
+/**
+ * Screenshots of the running app.
+ *
+ * Written after claiming a layering fix twice without looking at it. A stacking
+ * bug is invisible in the source — every rule around the settings panel read
+ * correctly while the panel rendered underneath the hotspots — and the only
+ * honest way to check is to open the thing.
+ *
+ * It seeds a player straight into IndexedDB so the shots are of the game rather
+ * than of the onboarding screen, then opens each room and each panel.
+ *
+ *   pnpm dev            # in one terminal
+ *   pnpm shoot          # in another
+ */
+
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+
+import { chromium } from "playwright";
+
+const URL = process.env.SHOOT_URL ?? "http://localhost:5173";
+const OUT = process.env.SHOOT_OUT ?? "screenshots";
+
+/** A player with a chart, some energy spent, and a day's history behind them. */
+const RECORD = {
+  id: "p-shoot",
+  displayName: "Navu",
+  timeZone: "Asia/Bangkok",
+  chart: {
+    rising: "Sagittarius",
+    moon: "Libra",
+    mercury: "Cancer",
+    venus: "Taurus",
+    mars: "Virgo",
+    jupiter: "Libra",
+    saturn: "Pisces",
+    neptune: "Capricorn",
+    northNode: "Aries",
+  },
+  environment: "caves",
+  state: {
+    mind: 76,
+    body: 81,
+    soul: 81,
+    // Low on purpose: the whole point of the hotspot states is what they look
+    // like when most of the room is out of reach.
+    energy: 5,
+    mood: 12,
+    sleepState: "awake",
+    lastDecayAt: Date.now(),
+    lastEnergyAt: Date.now(),
+    lastInteractionAt: Date.now(),
+    nodal: 4,
+  },
+  bundles: {},
+  appearance: { presentation: "feminine" },
+  createdAt: Date.now(),
+  version: 1,
+};
+
+mkdirSync(OUT, { recursive: true });
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 810 } });
+
+// Seed before the app boots, so it never shows onboarding. Name, version, store
+// and key all have to match `persistence/indexeddb.ts` exactly — the key is
+// "current", and getting it wrong lands silently on the onboarding screen.
+await page.addInitScript((record) => {
+  const open = indexedDB.open("star-life", 1);
+  open.onupgradeneeded = () => {
+    if (!open.result.objectStoreNames.contains("player")) open.result.createObjectStore("player");
+  };
+  open.onsuccess = () => {
+    const tx = open.result.transaction("player", "readwrite");
+    tx.objectStore("player").put(record, "current");
+  };
+}, RECORD);
+
+await page.goto(URL, { waitUntil: "networkidle" });
+await page.waitForSelector(".sl-stage", { timeout: 15_000 });
+await page.waitForTimeout(900);
+
+const shot = async (name: string) => {
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: join(OUT, `${name}.png`) });
+  console.log(`  ${name}.png`);
+};
+
+console.log("wrote:");
+await shot("01-room");
+
+// A station with several actions, which is where the panel was unreadable.
+const hotspot = page.locator(".sl-hotspot").first();
+if (await hotspot.count()) {
+  await hotspot.click();
+  await shot("02-panel");
+  await page.keyboard.press("Escape");
+}
+
+// The settings panel — the one that rendered under the hotspots.
+await page.locator(".sl-mark").click();
+await shot("03-details");
+await page.locator(".sl-close").click();
+
+for (const room of ["kitchen", "bedroom"]) {
+  await page.locator(".sl-nav-next").click();
+  // Long enough for her to pick up whatever that room is for. The idle starts
+  // on the first one-second tick after arriving, so a shot taken immediately
+  // catches her standing with her arms down and proves nothing.
+  await page.waitForSelector(".sl-char[data-doing]", { timeout: 8_000 }).catch(() => {
+    console.log(`  (no idle activity in ${room} within 8s)`);
+  });
+  await shot(`04-${room}`);
+}
+
+await browser.close();

@@ -173,7 +173,9 @@ export function GameShell() {
         <span>The rooms are wider than they are tall.</span>
       </div>
 
-      <div className="sl-stage" style={PANEL_VARS}>
+      {/* Which side a panel is docked on, so the chevron on that side can step
+          aside rather than sit behind it unreachable. */}
+      <div className="sl-stage" style={PANEL_VARS} data-panel={anchor && atStation.length > 0 ? anchor.side : undefined}>
         <RoomStage
           room={room}
           env={env}

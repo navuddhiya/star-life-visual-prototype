@@ -74,8 +74,16 @@ const BOARDS = [0.12, 0.25, 0.38, 0.5, 0.62, 0.75, 0.88];
  * leader line has to start exactly at the panel's inner edge. Two copies of a
  * number that must agree is how the hob ended up floating above the worktop.
  */
-export const PANEL_WIDTH = 33;
-export const PANEL_GAP = 1.6;
+/**
+ * Narrower, and further in from the edge.
+ *
+ * A third of the stage put four actions in a column of very wide tiles, and a
+ * gap of 1.6% put the panel's edge exactly where the room chevron sits. The gap
+ * now clears the chevron, so both are visible at once rather than one printing
+ * through the other.
+ */
+export const PANEL_WIDTH = 28;
+export const PANEL_GAP = 5.6;
 
 /** For the stage element, so the stylesheet and the leader use one source. */
 export const PANEL_VARS = {

@@ -24,7 +24,9 @@
     "content:restore-titles": "tsx scripts/restore-titles.ts",
     "content:audit-why": "tsx scripts/audit-why-fit.ts",
     "content:restore-stations": "tsx scripts/restore-stations.ts",
-    "preview:idle": "tsx scripts/preview-idle.ts"
+    "preview:idle": "tsx scripts/preview-idle.ts",
+    "audit:layers": "tsx scripts/audit-layers.ts",
+    "shoot": "tsx scripts/shoot.ts"
   },
   "dependencies": {
     "astronomy-engine": "^2.1.19",
@@ -37,6 +39,7 @@
     "@types/react": "^19.2.1",
     "@types/react-dom": "^19.2.1",
     "@vitejs/plugin-react": "^5.0.4",
+    "playwright": "^1.62.1",
     "prettier": "^3.6.2",
     "sharp": "^0.35.3",
     "tsx": "^4.19.1",
