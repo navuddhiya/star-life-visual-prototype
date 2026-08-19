@@ -1,51 +1,48 @@
 /**
  * Haircuts.
  *
- * This is the fourth attempt and the first one built the right way round.
+ * This is the fifth attempt. The four before it were all the same mistake in
+ * different clothes, and the mistake was not in the numbers — it was in what
+ * the numbers were measured against.
  *
- * The three before it treated hair as a length and a texture that could be set
- * independently, with the haircut emerging from whatever combination you
- * landed on. That is not how hair works. Nobody has "0.6 length, wavy" — they
- * have a shoulder-length shag, or a curly bob, or a low bun, and the length
- * and the texture are part of what that *is*. Separating them produced
- * combinations nobody would ever ask for and made every real haircut
- * impossible to specify.
+ * Every previous version described hair in the figure's own box: "thirty-one
+ * units wide", "falls to y=196". None of those numbers knew anything about the
+ * head the hair was sitting on, so hair fitted the skull by luck, and when the
+ * face got longer or narrower it stopped fitting. Worse, a box unit is not a
+ * quantity anybody has a feel for, so every value was a guess and every fix was
+ * another guess.
  *
- * So a style is one whole thing. It knows how far it falls, how much volume it
- * carries, what its edge does, where it parts, what it does at the front, and
- * whether any of it is tied up. Nothing else about hair is adjustable, because
- * nothing else about a haircut is.
+ * Everything here is measured in **head units**. `u` is a multiple of the
+ * head's half-width, so u = 1 is exactly the side of the head; `v` is a
+ * multiple of its half-height from the centre of the face, so v = -1 is the top
+ * of the skull and v = 1 is the chin. Below the chin one unit is a fixed
+ * length, because hair falling down a back should not get longer when the face
+ * does.
  *
- * That also fixes two bugs by construction. Locks over the shoulder are a
- * property of the cut, so a bun no longer grows them as the old length slider
- * went up. And a parting is drawn rather than implied by the shape of a
- * fringe, which is why partings never showed.
+ * That makes the whole catalogue readable. "Spread 1.3" is a bob — a fraction
+ * wider than the head. "Spread 1.8" is an afro. "Reach 4.3" is waist-length,
+ * because the waist is at v = 4.5. The old equivalents were 34 and 196, and
+ * neither told you anything at all.
  *
- * ---
+ * Three other things this version fixes, all of them about drawing rather than
+ * about geometry:
  *
- * On which cuts each vibe is offered.
+ *   - Hair is outlined. Every other part of the figure has a line around it and
+ *     hair had none, which is most of why it read as pasted on.
+ *   - Hair has three tones: the mass behind is in shadow, what falls over the
+ *     face is the base colour, and the crown catches a highlight.
+ *   - Long hair stops at the waist. It used to reach the hip, which is why it
+ *     read as a cape.
  *
- * Neutral is the union: every cut in the catalogue. Feminine and masculine
- * each drop only the handful most strongly read as the other's — a blunt lob,
- * a fade — and keep everything else, which is why long hair, an afro and a
- * braid appear on all three. The rule is about what a cut reads as, not about
- * who is allowed to have it, and where those two disagree the cut stays.
+ * The drawings themselves are in `haircuts.ts`.
  */
 
 import type { Presentation } from "../domain/appearance";
 
 export type HairEdge = "smooth" | "wave" | "curl";
-export type Parting = "centre" | "side" | "back" | "none";
-export type TieBack = "none" | "highBun" | "lowBun" | "tail" | "braid" | "halfUp";
-
-/**
- * What it does at the forehead.
- *
- * The single most legible thing about a haircut on a small front-facing
- * figure, and for four attempts the only thing that varied here was the
- * parting — so eleven short cuts came out as the same helmet.
- */
-export type Fringe = "blunt" | "swept" | "parted" | "none";
+/** What the hair does where it meets the face. */
+export type Hairline = "blunt" | "swept" | "parted" | "back";
+export type TieBack = "none" | "highBun" | "lowBun" | "halfUp" | "tail" | "braid";
 
 /** How the list is broken up in the mirror, so twenty cuts stay scannable. */
 export type HairGroup = "Long" | "Mid-length" | "Short" | "Tied up";
@@ -54,8 +51,8 @@ export const HAIR_GROUPS: HairGroup[] = ["Long", "Mid-length", "Short", "Tied up
 /**
  * The ties that gather all of it.
  *
- * A half-up knot is a tie that leaves most of the hair down, so it is the one
- * tied style that still has strands over the shoulder.
+ * A half-up knot is the one tie that leaves most of the hair down, so it is the
+ * one tied style that still has strands over the shoulder.
  */
 export const GATHERS_ALL: Record<TieBack, boolean> = {
   none: false,
@@ -72,27 +69,29 @@ export interface HairStyle {
   group: HairGroup;
   /** Which vibes offer it. Most suit more than one. */
   vibes: Presentation[];
-  /** How far the mass falls, 0 at the jaw to 1 at the waist. */
-  fall: number;
-  /** How much it stands away from the head at the ears. */
-  volume: number;
-  /**
-   * How wide it is where it ends, against how wide it is at the ears.
-   *
-   * The other half of what tells one short cut from another. Under 1 it tapers
-   * in — a fade, a crop, the underside of an afro. At 1 it drops blunt, which
-   * is a bob. Over 1 it opens out, which is what long hair does.
-   */
-  nape: number;
+
+  /** Half-width where it leaves the head, at the ears. 1 is the head itself. */
+  crown: number;
+  /** Half-width at its widest. Under 1.1 is tight to the skull; 1.8 is an afro. */
+  spread: number;
+  /** Where it ends. 1 is the chin, 1.4 the shoulder, 2.5 the chest, 4.5 the waist. */
+  reach: number;
+  /** The top of the mass. Just above the skull for most; well above it for volume. */
+  lift: number;
+
   edge: HairEdge;
-  /** How much skull it covers, and where the hairline sits. */
-  cap: number;
-  hairline: number;
-  fringe: Fringe;
-  parting: Parting;
+  hairline: Hairline;
+  /** How far down the side of the face the front comes. 0.6 covers the cheek. */
+  cheek: number;
+
   tie: TieBack;
-  /** How much comes forward over the shoulders. Zero for anything gathered. */
-  locks: number;
+  /**
+   * How far the piece in front of the shoulder falls, in the same units as
+   * reach. Zero for a cut that keeps nothing in front, and for anything
+   * gathered. It is part of the same shape as the hair on the head rather than
+   * a separate strip, which is what the strips before it looked like.
+   */
+  frame: number;
 }
 
 const ALL: Presentation[] = ["feminine", "neutral", "masculine"];
@@ -100,9 +99,15 @@ const ALL: Presentation[] = ["feminine", "neutral", "masculine"];
 /**
  * The catalogue.
  *
- * Every texture appears at more than one length and on every vibe, because
- * hair type and how you wear it are independent of each other in life and
- * ought to be here.
+ * Every texture appears at more than one length and on every vibe, because hair
+ * type and how you wear it are independent of each other in life and ought to
+ * be here.
+ *
+ * Neutral is the union. Feminine and masculine each drop only the handful most
+ * strongly read as the other's, and keep everything else — which is why long
+ * hair, an afro and a braid are on all three. The rule is about what a cut
+ * reads as, not about who is allowed it, and where those two disagree the cut
+ * stays on the list.
  */
 export const HAIR_STYLES: HairStyle[] = [
   // --- Long -------------------------------------------------------------
@@ -111,64 +116,60 @@ export const HAIR_STYLES: HairStyle[] = [
     label: "Long & sleek",
     group: "Long",
     vibes: ALL,
-    fall: 1,
-    volume: 0.4,
-    nape: 1,
+    crown: 1.16,
+    spread: 1.7,
+    reach: 3.2,
+    lift: -1.16,
     edge: "smooth",
-    cap: 1.06,
-    hairline: 0.3,
-    fringe: "parted",
-    parting: "centre",
+    hairline: "parted",
+    cheek: 0.55,
     tie: "none",
-    locks: 0.75,
+    frame: 2.6,
   },
   {
     id: "longWaves",
     label: "Long waves",
     group: "Long",
     vibes: ALL,
-    fall: 0.94,
-    volume: 0.55,
-    nape: 1.18,
+    crown: 1.22,
+    spread: 1.82,
+    reach: 3.1,
+    lift: -1.2,
     edge: "wave",
-    cap: 1.07,
-    hairline: 0.3,
-    fringe: "parted",
-    parting: "centre",
+    hairline: "parted",
+    cheek: 0.5,
     tie: "none",
-    locks: 0.7,
+    frame: 2.5,
   },
   {
     id: "longCurls",
     label: "Long curls",
     group: "Long",
     vibes: ALL,
-    fall: 0.88,
-    volume: 0.95,
-    nape: 1.06,
+    crown: 1.38,
+    spread: 1.96,
+    reach: 2.9,
+    lift: -1.32,
     edge: "curl",
-    cap: 1.12,
-    hairline: 0.32,
-    fringe: "parted",
-    parting: "none",
+    hairline: "parted",
+    cheek: 0.45,
     tie: "none",
-    locks: 0.5,
+    frame: 2.3,
   },
   {
     id: "halfUp",
     label: "Half up",
     group: "Long",
     vibes: ["feminine", "neutral"],
-    fall: 0.82,
-    volume: 0.45,
-    nape: 1.15,
+    crown: 1.12,
+    spread: 1.7,
+    reach: 3,
+    lift: -1.14,
     edge: "wave",
-    cap: 1.05,
-    hairline: 0.34,
-    fringe: "parted",
-    parting: "centre",
+    hairline: "parted",
+    cheek: 0.4,
     tie: "halfUp",
-    locks: 0.4,
+    frame: 2.4,
   },
 
   // --- Mid --------------------------------------------------------------
@@ -177,48 +178,45 @@ export const HAIR_STYLES: HairStyle[] = [
     label: "Shoulder shag",
     group: "Mid-length",
     vibes: ALL,
-    fall: 0.46,
-    volume: 0.55,
-    nape: 1.15,
+    crown: 1.24,
+    spread: 1.64,
+    reach: 1.9,
+    lift: -1.22,
     edge: "wave",
-    cap: 1.07,
-    hairline: 0.3,
-    fringe: "swept",
-    parting: "side",
+    hairline: "swept",
+    cheek: 0.5,
     tie: "none",
-    locks: 0.5,
+    frame: 1.6,
   },
   {
     id: "curlyShoulder",
     label: "Shoulder curls",
     group: "Mid-length",
     vibes: ALL,
-    fall: 0.44,
-    volume: 0.85,
-    nape: 1.05,
+    crown: 1.36,
+    spread: 1.88,
+    reach: 1.85,
+    lift: -1.3,
     edge: "curl",
-    cap: 1.13,
-    hairline: 0.32,
-    fringe: "parted",
-    parting: "none",
+    hairline: "parted",
+    cheek: 0.45,
     tie: "none",
-    locks: 0.35,
+    frame: 1.5,
   },
   {
     id: "lob",
     label: "Blunt lob",
     group: "Mid-length",
     vibes: ["feminine", "neutral"],
-    fall: 0.38,
-    volume: 0.34,
-    nape: 1.05,
+    crown: 1.18,
+    spread: 1.44,
+    reach: 1.45,
+    lift: -1.16,
     edge: "smooth",
-    cap: 1.05,
-    hairline: 0.28,
-    fringe: "blunt",
-    parting: "centre",
+    hairline: "blunt",
+    cheek: 0.6,
     tie: "none",
-    locks: 0.5,
+    frame: 1.3,
   },
 
   // --- Short ------------------------------------------------------------
@@ -227,144 +225,135 @@ export const HAIR_STYLES: HairStyle[] = [
     label: "Bob",
     group: "Short",
     vibes: ["feminine", "neutral"],
-    fall: 0.2,
-    volume: 0.3,
-    nape: 1,
+    crown: 1.16,
+    spread: 1.3,
+    reach: 1.08,
+    lift: -1.18,
     edge: "smooth",
-    cap: 1.08,
-    hairline: 0.26,
-    fringe: "blunt",
-    parting: "side",
+    hairline: "blunt",
+    cheek: 0.62,
     tie: "none",
-    locks: 0.3,
+    frame: 1,
   },
   {
     id: "curlyBob",
     label: "Curly bob",
     group: "Short",
     vibes: ALL,
-    fall: 0.22,
-    volume: 0.78,
-    nape: 0.95,
+    crown: 1.38,
+    spread: 1.66,
+    reach: 1.12,
+    lift: -1.32,
     edge: "curl",
-    cap: 1.14,
-    hairline: 0.3,
-    fringe: "parted",
-    parting: "none",
+    hairline: "parted",
+    cheek: 0.45,
     tie: "none",
-    locks: 0.2,
+    frame: 1,
   },
   {
     id: "curtains",
     label: "Curtains",
     group: "Short",
     vibes: ["neutral", "masculine"],
-    fall: 0.14,
-    volume: 0.26,
-    nape: 0.9,
+    crown: 1.1,
+    spread: 1.2,
+    reach: 0.95,
+    lift: -1.14,
     edge: "wave",
-    cap: 1.02,
-    hairline: 0.2,
-    fringe: "parted",
-    parting: "centre",
+    hairline: "parted",
+    cheek: 0.35,
     tie: "none",
-    locks: 0,
+    frame: 0.9,
   },
   {
     id: "afro",
     label: "Afro",
     group: "Short",
     vibes: ALL,
-    fall: 0.09,
-    volume: 1,
-    nape: 0.82,
+    crown: 1.64,
+    spread: 1.82,
+    reach: 0.92,
+    lift: -1.82,
     edge: "curl",
-    cap: 1.2,
-    hairline: 0.34,
-    fringe: "none",
-    parting: "none",
+    hairline: "back",
+    cheek: 0.28,
     tie: "none",
-    locks: 0,
+    frame: 0,
   },
   {
     id: "pixie",
     label: "Pixie",
     group: "Short",
     vibes: ALL,
-    fall: 0.1,
-    volume: 0.26,
-    nape: 0.72,
+    crown: 1.08,
+    spread: 1.16,
+    reach: 0.78,
+    lift: -1.2,
     edge: "smooth",
-    cap: 1.06,
-    hairline: 0.34,
-    fringe: "swept",
-    parting: "side",
+    hairline: "swept",
+    cheek: 0.3,
     tie: "none",
-    locks: 0,
+    frame: 0,
   },
   {
     id: "curlyCrop",
     label: "Curly crop",
     group: "Short",
     vibes: ALL,
-    fall: 0.05,
-    volume: 0.5,
-    nape: 0.72,
+    crown: 1.3,
+    spread: 1.42,
+    reach: 0.68,
+    lift: -1.5,
     edge: "curl",
-    cap: 1.16,
-    hairline: 0.38,
-    fringe: "none",
-    parting: "none",
+    hairline: "back",
+    cheek: 0.25,
     tie: "none",
-    locks: 0,
+    frame: 0,
   },
   {
     id: "crop",
     label: "Crop",
     group: "Short",
     vibes: ["neutral", "masculine"],
-    fall: 0.02,
-    volume: 0.1,
-    nape: 0.5,
+    crown: 1.05,
+    spread: 1.11,
+    reach: 0.52,
+    lift: -1.14,
     edge: "smooth",
-    cap: 1.02,
-    hairline: 0.46,
-    fringe: "swept",
-    parting: "side",
+    hairline: "swept",
+    cheek: 0.22,
     tie: "none",
-    locks: 0,
+    frame: 0,
   },
   {
     id: "slickBack",
     label: "Swept back",
     group: "Short",
     vibes: ["neutral", "masculine"],
-    fall: 0.06,
-    volume: 0.22,
-    nape: 0.6,
+    crown: 1.04,
+    spread: 1.1,
+    reach: 0.5,
+    lift: -1.46,
     edge: "smooth",
-    cap: 1.16,
-    hairline: 0.6,
-    fringe: "none",
-    parting: "back",
+    hairline: "back",
+    cheek: 0.2,
     tie: "none",
-    locks: 0,
+    frame: 0,
   },
   {
     id: "fade",
     label: "Fade",
     group: "Short",
     vibes: ["neutral", "masculine"],
-    fall: 0.01,
-    volume: 0.06,
-    nape: 0.45,
+    crown: 1,
+    spread: 1.03,
+    reach: 0.22,
+    lift: -1.02,
     edge: "smooth",
-    cap: 0.98,
-    hairline: 0.5,
-    fringe: "none",
-    parting: "back",
+    hairline: "back",
+    cheek: 0.1,
     tie: "none",
-    locks: 0,
+    frame: 0,
   },
 
   // --- Tied up ----------------------------------------------------------
@@ -373,64 +362,60 @@ export const HAIR_STYLES: HairStyle[] = [
     label: "Ponytail",
     group: "Tied up",
     vibes: ALL,
-    fall: 0.05,
-    volume: 0.14,
-    nape: 0.6,
+    crown: 1.04,
+    spread: 1.09,
+    reach: 0.45,
+    lift: -1.1,
     edge: "smooth",
-    cap: 1.04,
-    hairline: 0.42,
-    fringe: "none",
-    parting: "back",
+    hairline: "back",
+    cheek: 0.2,
     tie: "tail",
-    locks: 0,
+    frame: 0,
   },
   {
     id: "braid",
     label: "Braid",
     group: "Tied up",
     vibes: ALL,
-    fall: 0.06,
-    volume: 0.18,
-    nape: 0.7,
+    crown: 1.06,
+    spread: 1.11,
+    reach: 0.5,
+    lift: -1.1,
     edge: "smooth",
-    cap: 1.04,
-    hairline: 0.34,
-    fringe: "parted",
-    parting: "centre",
+    hairline: "parted",
+    cheek: 0.22,
     tie: "braid",
-    locks: 0,
+    frame: 0,
   },
   {
     id: "lowBun",
     label: "Low bun",
     group: "Tied up",
     vibes: ALL,
-    fall: 0.04,
-    volume: 0.16,
-    nape: 0.75,
+    crown: 1.07,
+    spread: 1.13,
+    reach: 0.5,
+    lift: -1.12,
     edge: "smooth",
-    cap: 1.03,
-    hairline: 0.32,
-    fringe: "parted",
-    parting: "centre",
+    hairline: "parted",
+    cheek: 0.22,
     tie: "lowBun",
-    locks: 0,
+    frame: 0,
   },
   {
     id: "topKnot",
     label: "Top knot",
     group: "Tied up",
     vibes: ALL,
-    fall: 0.03,
-    volume: 0.1,
-    nape: 0.55,
+    crown: 1.03,
+    spread: 1.08,
+    reach: 0.42,
+    lift: -1.08,
     edge: "smooth",
-    cap: 0.99,
-    hairline: 0.46,
-    fringe: "none",
-    parting: "back",
+    hairline: "back",
+    cheek: 0.18,
     tie: "highBun",
-    locks: 0,
+    frame: 0,
   },
 ];
 
@@ -463,16 +448,4 @@ export const OPENING_STYLE: Record<Presentation, string> = {
   feminine: "longWaves",
   neutral: "shag",
   masculine: "crop",
-};
-
-/**
- * The edge of the silhouette, which is the whole of what separates the
- * textures. Straight hair barely wanders; a wave alternates in and out; a curl
- * pushes outward on every short segment, which is what makes the scalloped,
- * cloud-like outline of curly hair.
- */
-export const EDGE: Record<HairEdge, { segments: number; bulge: number; alternate: boolean }> = {
-  smooth: { segments: 3, bulge: 0.05, alternate: false },
-  wave: { segments: 4, bulge: 0.3, alternate: true },
-  curl: { segments: 8, bulge: 0.62, alternate: false },
 };

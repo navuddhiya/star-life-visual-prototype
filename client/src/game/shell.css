@@ -1567,15 +1567,13 @@
   transform-origin: center;
 }
 
+/* The ambient sway moves the whole mass behind her. It used to be carried by
+   two wisps either side of the face; those are gone, because hair is one
+   shape. */
 .sl-char-hair {
   animation: sl-char-hair 5.4s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: center top;
-}
-
-.sl-char-hair-b {
-  animation-duration: 6.6s;
-  animation-direction: reverse;
 }
 
 .sl-char[data-walking="true"] .sl-char-legs {

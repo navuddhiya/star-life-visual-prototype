@@ -19,19 +19,8 @@ import type { Appearance } from "../domain/appearance";
 import type { Bearing } from "../domain/bearing";
 import type { EnvironmentTokens } from "./environments";
 import { eyeAt, hairAt, lift, outfitAt, shade, skinAt } from "./palette";
-import {
-  BOX_HEIGHT,
-  BOX_WIDTH,
-  capPath,
-  figureGeometry,
-  frontPath,
-  hairShape,
-  headSize,
-  locksPath,
-  partingPath,
-  tailPath,
-  tiePath,
-} from "./figure";
+import { BOX_HEIGHT, BOX_WIDTH, figureGeometry, headSize } from "./figure";
+import { hairArt, type HairArt } from "./haircuts";
 import { Outfit } from "./outfit";
 
 /**
@@ -51,42 +40,37 @@ const LINE = "#2A1F19";
 const INK = 1.7;
 
 /**
- * The hair behind the head, at whatever length and texture she has.
+ * The mass behind the head, in the shadow tone.
  *
- * Length runs the mass down her back; texture changes its edge — straight
- * falls, wavy scallops, curly bunches. Drawn as one path per texture rather
- * than one path with parameters, because the three are different shapes and a
- * single interpolated outline reads as none of them.
+ * Outlined like everything else on the figure. Hair used to be the one part
+ * with no line around it, which is most of why it read as pasted on rather
+ * than as part of the drawing.
  */
-function BackHair({ look, colour }: { look: Appearance; colour: string }) {
+function BackHair({ art, colour, line, ink }: { art: HairArt; colour: string; line: string; ink: number }) {
   return (
-    <g fill={colour} stroke="none">
-      {/* A tie-back sits behind the head and is the whole silhouette of the
-          styles that have one. */}
-      <path d={tiePath(look)} />
-      <path d={hairShape(look).d} />
+    <g
+      className="sl-char-hair"
+      fill={colour}
+      stroke={line}
+      strokeWidth={ink}
+      strokeLinejoin="round"
+    >
+      <path d={art.knot} />
+      <path d={art.back} />
     </g>
   );
 }
 
 /**
- * The strands that come over the shoulder.
+ * What comes over the shoulder: strands, or a whole tail or plait.
  *
  * Drawn after the clothes, unlike the mass behind her — hair entirely behind
- * the body reads as a wig on a stand. How much comes forward is a property of
- * the haircut, which is the bug this replaces: these used to read a length
- * slider and never asked what the hair was doing, so a bun grew shoulder locks
- * as the slider went up.
+ * the body reads as a wig on a stand, and a ponytail down her back is drawn
+ * every frame and visible in none of them.
  */
-function FrontLocks({ look, colour, shoulder }: { look: Appearance; colour: string; shoulder: number }) {
-  return (
-    <g fill={colour} stroke="none">
-      <path d={locksPath(look, shoulder)} />
-      {/* A tail or a plait comes over the shoulder for the same reason. Down
-          her back it was drawn every frame and never once visible. */}
-      <path d={tailPath(look, shoulder)} />
-    </g>
-  );
+function FrontHair({ art, colour, line, ink }: { art: HairArt; colour: string; line: string; ink: number }) {
+  if (!art.over) return null;
+  return <path d={art.over} fill={colour} stroke={line} strokeWidth={ink} strokeLinejoin="round" />;
 }
 
 function Figure({
@@ -105,8 +89,11 @@ function Figure({
 
   const SKIN = skinAt(look.skinTone);
   const SKIN_SHADE = shade(SKIN);
+  // Three tones, not one. The mass behind is in shadow, what falls over the
+  // face is the base colour, and the crown catches a highlight — which is the
+  // difference between hair and a silhouette of hair.
   const HAIR = hairAt(look.hairColour);
-  const HAIR_LIFT = lift(HAIR);
+  const HAIR_DARK = shade(HAIR, 0.26);
   const EYE = eyeAt(look.eyeColour);
   // Darker than the outfit rather than a fixed black, so they read as part of
   // what she is wearing at every colour.
@@ -120,11 +107,13 @@ function Figure({
   // worked out by hand, which has now been wrong once.
   const { torsoHalf, hipHalf, limb, legHalf, shoulder, frontHalf } = figureGeometry(look);
 
-  // Measured in `figure.ts` with everything else the hair has to fit around,
-  // so the cap and the mass behind cannot drift out of agreement with the head
-  // they are sitting on.
+  // Measured in `figure.ts` because the hair is measured entirely against it,
+  // and a head defined in two places drifts.
   const { rx: headRx, ry: headRy } = headSize(look);
   const chin = 40 + headRy;
+
+  // Every shape the haircut is made of, in head units. See `haircuts.ts`.
+  const art = hairArt(look, shoulder);
 
   // Sharp features: a steeper brow, a smaller eye, a narrower mouth.
   const eyeRx = 4.1 - look.features * 1;
@@ -166,7 +155,7 @@ function Figure({
       >
         {/* Hair first, so it falls down her back. It was drawn after the body
             and long hair hung over the front of her clothes. */}
-        <BackHair look={look} colour={HAIR} />
+        <BackHair art={art} colour={HAIR_DARK} line={LINE} ink={INK} />
 
         <Outfit
           presentation={look.presentation}
@@ -184,33 +173,23 @@ function Figure({
         <rect x={50 + shoulder - 1} y={80} width={limb} height={56} rx={limb / 2} fill={SKIN} />
 
         {/* Over the shoulders, in front of the clothes. */}
-        <FrontLocks look={look} colour={HAIR} shoulder={shoulder} />
+        <FrontHair art={art} colour={HAIR} line={LINE} ink={INK} />
 
-        {/* Neck and head. */}
-        <rect x={45} y={chin - 18} width={10} height={20} fill={SKIN_SHADE} />
+        {/* Neck. It used to start eighteen units above the chin and stop two
+            below it, so all but a sliver was hidden inside the head and she
+            read as having no neck at all. It runs from just under the jaw down
+            into the collar. */}
+        <rect x={45.5} y={chin - 7} width={9} height={19} rx={2} fill={SKIN_SHADE} />
 
         {/* Face, then the fringe over it. */}
         <ellipse cx={50} cy={40} rx={headRx} ry={headRy} fill={SKIN} />
         <ellipse cx={50} cy={40} rx={headRx} ry={headRy} fill="none" stroke={LINE} strokeWidth={INK} />
 
-        {/* Cap, then front, then the parting over both. The cap covers the
-            skull, which nothing did before — every figure had a band of bare
-            scalp between the top of the head and the top of the fringe. The
-            parting is drawn rather than implied by the shape of the fringe,
-            which is why partings never showed. */}
-        <path d={capPath(look)} fill={HAIR} />
-        <path d={frontPath(look)} fill={HAIR} />
-        <path d={partingPath(look)} fill={HAIR_LIFT} />
-        <path
-          d={`M${50 - headRx - 2} ${40 - headRy * 0.42} q-4 22 -1 34 q4 -16 6 -30 Z`}
-          className="sl-char-hair"
-          fill={HAIR_LIFT}
-        />
-        <path
-          d={`M${50 + headRx + 2} ${40 - headRy * 0.42} q4 22 1 34 q-4 -16 -6 -30 Z`}
-          className="sl-char-hair sl-char-hair-b"
-          fill={HAIR_LIFT}
-        />
+        {/* The haircut itself: one shape over the face whose lower edge is the
+            hairline, then a highlight on the crown. This used to be a plain
+            ellipse scaled off the head with a fringe floating below it, which
+            is why every short cut came out as the same swimming cap. */}
+        <path d={art.front} fill={HAIR} stroke={LINE} strokeWidth={INK} strokeLinejoin="round" />
 
         {/* The eye was one solid dark shape, which is fine until it has a
             colour — an iris with nothing inside it reads as a flat dot and the
