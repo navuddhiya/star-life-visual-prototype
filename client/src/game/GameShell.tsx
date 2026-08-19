@@ -15,12 +15,13 @@ import { localDate } from "../domain/state";
 import { bearing } from "../domain/bearing";
 import { describeAbsence } from "../domain/daylight";
 import { currentNeed, NEED_LABEL } from "../domain/needs";
+import { nodalAxis, nodalBand, NODAL_READING } from "../domain/nodes";
 import { ENVIRONMENTS } from "../scene/environments";
 import { resolveChart } from "../domain/chart";
 import { EnvironmentPicker } from "./EnvironmentPicker";
 import { Journal } from "./Journal";
 import { Mirror } from "./Mirror";
-import { ActionBubble, MoodRail, ResourceRail, RoomNavigator } from "./parts";
+import { ActionBubble, NodalRail, ResourceRail, RoomNavigator } from "./parts";
 import { PANEL_VARS, RoomStage, stationAnchor, stationLabel } from "./RoomStage";
 import { Onboarding } from "./Onboarding";
 import { SettingsPanel } from "./SettingsPanel";
@@ -126,6 +127,9 @@ export function GameShell() {
   // so it comes back null and the derivation reads as undiluted Leo.
   const rising = record.chart.rising;
   const rulerSign = rulerSignOf(record.chart);
+  // Null for a record written before the north node was asked for; the rail
+  // stays put and says how to switch it on.
+  const nodes = record.chart.northNode ? nodalAxis(rising, record.chart.northNode) : null;
   const look = appearanceFor(record.chart, record.appearance as Partial<Appearance> | undefined);
 
   // What is asking, and which way to go for it. Null most of the time — a
@@ -215,7 +219,11 @@ export function GameShell() {
             )}
           </div>
 
-          <MoodRail mood={record.state.mood} />
+          <NodalRail
+            value={record.state.nodal ?? 0}
+            axis={nodes}
+            reading={NODAL_READING[nodalBand(record.state.nodal ?? 0)]}
+          />
 
           {/* Two presses and you are back on the clock: override, then auto. */}
           <button

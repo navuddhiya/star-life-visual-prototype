@@ -34,6 +34,7 @@ const PLACEMENTS: Array<{ key: keyof ChartInput; glyph: string; label: string; h
   { key: "jupiter", glyph: "♃", label: "Jupiter", hint: "where things come easily" },
   { key: "saturn", glyph: "♄", label: "Saturn", hint: "where you hold a line" },
   { key: "neptune", glyph: "♆", label: "Neptune", hint: "where the edges blur" },
+  { key: "northNode", glyph: "☊", label: "North Node", hint: "what you are being pulled towards" },
 ];
 
 const EMPTY_CHART: ChartInput = {
@@ -45,6 +46,7 @@ const EMPTY_CHART: ChartInput = {
   jupiter: "Aries",
   saturn: "Aries",
   neptune: "Aries",
+  northNode: "Aries",
 };
 
 /** Named by silhouette, not by identity — it is a drawing decision. */

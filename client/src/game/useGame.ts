@@ -16,6 +16,7 @@ import { absenceSince, isNightAt, type Absence } from "../domain/daylight";
 import { executeAction, transitionSleepState, type ExecuteResult } from "../domain/execute";
 import type { Appearance, Presentation } from "../domain/appearance";
 import { deriveNeatness } from "../domain/neatness";
+import { nodalAxis } from "../domain/nodes";
 import { applySelfCheck, needsSelfCheck, type SelfCheck } from "../domain/selfcheck";
 import { applyElapsedTime, createInitialState, hasVisibleChange, localDate } from "../domain/state";
 import type { DailyBundle, GameState, Player } from "../domain/types";
@@ -284,7 +285,23 @@ export function useGame(): Game {
             catalog,
             now,
           })
-        : executeAction({ playerId: record.id, state: record.state, bundle, actionId, now });
+        : executeAction({
+            playerId: record.id,
+            state: record.state,
+            bundle,
+            actionId,
+            now,
+            // Only when the chart has a north node in it. Without one there is
+            // no axis, and the rail is honest about sitting still.
+            ...(record.chart.northNode
+              ? {
+                  nodes: {
+                    rising: record.chart.rising,
+                    axis: nodalAxis(record.chart.rising, record.chart.northNode),
+                  },
+                }
+              : {}),
+          });
 
       setLastResult(result);
       if (!result.ok) return;

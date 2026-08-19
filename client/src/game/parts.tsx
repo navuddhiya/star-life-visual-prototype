@@ -11,6 +11,7 @@
 import { Brain, ChevronLeft, ChevronRight, Dumbbell, Heart, Zap } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import type { NodalAxis } from "../domain/nodes";
 import type { BundleItem, DailyBundle } from "../domain/types";
 import { ENERGY_CAP, ENERGY_REGEN_INTERVAL_MS, type GameState } from "../domain/types";
 import { describePlacement } from "./placements";
@@ -114,34 +115,94 @@ export function ResourceRail({ state, onOpenPanel }: { state: GameState; onOpenP
 }
 
 /**
- * Ketu to Rahu. A bipolar scale, so it fills outward from a marked centre
- * rather than left-to-right — a meter would imply Ketu is simply "less".
+ * Ketu to Rahu.
+ *
+ * A bipolar scale, so it fills outward from a marked centre rather than
+ * left-to-right — a meter would imply Ketu is simply "less".
+ *
+ * It reads what you have been *doing* rather than how the stats averaged out,
+ * so it is worth saying so: the band under the track names where you are, and
+ * tapping it says which houses your nodes sit in and what that means. A rail
+ * with two glyphs on it and no explanation teaches nobody, and teaching is
+ * half of what this app is for.
  */
-export function MoodRail({ mood }: { mood: number }) {
-  const magnitude = Math.min(50, (Math.abs(mood) / 100) * 50);
-  const positive = mood >= 0;
+export function NodalRail({
+  value,
+  axis,
+  reading,
+}: {
+  value: number;
+  axis: NodalAxis | null;
+  reading: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const magnitude = Math.min(50, (Math.abs(value) / 100) * 50);
+  const positive = value >= 0;
 
   return (
-    <div className="sl-mood" role="img" aria-label={`${Math.round(mood)} on a scale from Ketu at minus 100 to Rahu at plus 100`}>
-      {/* The glyph never travels alone. A marker that needs prior knowledge
-          teaches nobody, and teaching is half of what this app is for. */}
-      <span className="sl-mood-pole" style={{ color: "var(--ketu)" }}>
-        <span aria-hidden="true">☋</span> Ketu
-      </span>
-      <div className="sl-mood-track">
-        <div
-          className="sl-mood-fill"
-          style={{
-            left: positive ? "50%" : `${50 - magnitude}%`,
-            width: `${magnitude}%`,
-            background: positive ? "var(--rahu)" : "var(--ketu)",
-          }}
-        />
-        <div className="sl-mood-mid" />
-      </div>
-      <span className="sl-mood-pole" style={{ color: "var(--rahu)" }}>
-        Rahu <span aria-hidden="true">☊</span>
-      </span>
+    <div className="sl-mood-wrap">
+      <button
+        type="button"
+        className="sl-mood"
+        onClick={() => setOpen((current) => !current)}
+        aria-expanded={open}
+        aria-label={`${reading}. ${Math.round(value)} on a scale from Ketu at minus 100 to Rahu at plus 100. Tap to explain.`}
+      >
+        <span className="sl-mood-pole" style={{ color: "var(--ketu)" }}>
+          <span aria-hidden="true">☋</span> Ketu
+        </span>
+        <div className="sl-mood-track">
+          <div
+            className="sl-mood-fill"
+            style={{
+              left: positive ? "50%" : `${50 - magnitude}%`,
+              width: `${magnitude}%`,
+              background: positive ? "var(--rahu)" : "var(--ketu)",
+            }}
+          />
+          <div className="sl-mood-mid" />
+          {/* The head of the fill, so a small value still has something to
+              look at and the eye has somewhere to land. */}
+          <div
+            className="sl-mood-head"
+            style={{
+              left: `${50 + (positive ? magnitude : -magnitude)}%`,
+              background: positive ? "var(--rahu)" : "var(--ketu)",
+            }}
+          />
+        </div>
+        <span className="sl-mood-pole" style={{ color: "var(--rahu)" }}>
+          Rahu <span aria-hidden="true">☊</span>
+        </span>
+      </button>
+
+      <span className="sl-mood-reading">{reading}</span>
+
+      {open && (
+        <div className="sl-mood-note" role="note">
+          {axis ? (
+            <>
+              <p>
+                <span aria-hidden="true">☊</span> <strong>Rahu in {axis.rahuSign}</strong> — your{" "}
+                {axis.rahuHouse} house. What you are being pulled towards, and have not done much of.
+              </p>
+              <p>
+                <span aria-hidden="true">☋</span> <strong>Ketu in {axis.ketuSign}</strong> — your{" "}
+                {axis.ketuHouse} house. What you already know how to do.
+              </p>
+              <p className="sl-mood-note-foot">
+                The rail moves with the actions you take, towards whichever node their house sits
+                nearer. Neither end is the good one — it eases back to the middle over a few days.
+              </p>
+            </>
+          ) : (
+            <p>
+              Add your north node in your details and this rail starts tracking which way your days
+              are leaning.
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

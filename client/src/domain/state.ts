@@ -6,6 +6,7 @@
  * time — which is what FR-11 means by "no double decay on reload".
  */
 
+import { settleNodal } from "./nodes";
 import {
   DECAY_RATE_PER_24H,
   ENERGY_CAP,
@@ -124,11 +125,20 @@ export function hasVisibleChange(before: GameState, after: GameState): boolean {
  * anything from the state, and never call it speculatively — it advances
  * timestamps.
  */
+/** Hours since decay was last applied, never negative. */
+function elapsedHoursSinceDecay(state: GameState, now: number): number {
+  return Math.max(0, now - state.lastDecayAt) / HOUR_MS;
+}
+
 export function applyElapsedTime(state: GameState, now: number): GameState {
+  const elapsed = elapsedHoursSinceDecay(state, now);
   const next: GameState = {
     ...state,
     ...regenerateEnergy(state, now),
     ...decayStats(state, now),
+    // The rail eases back to the middle, so it describes the last few days
+    // rather than everything you have ever done.
+    ...(state.nodal === undefined ? {} : { nodal: settleNodal(state.nodal, elapsed) }),
   };
   return { ...next, mood: deriveMood(next, now) };
 }

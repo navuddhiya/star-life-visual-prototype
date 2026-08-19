@@ -7,8 +7,9 @@
  * exceptional one.
  */
 
-import type { ContentAction } from "../content/types";
+import type { ContentAction, ZodiacSign } from "../content/types";
 import { ensureDailyBundle, generateBundle } from "./bundle";
+import { applyNodalPull, nodalPull, type NodalAxis } from "./nodes";
 import { clamp, deriveMood } from "./state";
 import {
   STAT_MAX,
@@ -37,7 +38,12 @@ const fail = (reason: ExecuteFailure, message: string): ExecuteResult => ({
   message,
 });
 
-function applyAction(state: GameState, action: ContentAction, now: number): GameState {
+function applyAction(
+  state: GameState,
+  action: ContentAction,
+  now: number,
+  axis?: { rising: ZodiacSign; axis: NodalAxis },
+): GameState {
   const next: GameState = {
     ...state,
     mind: clamp(state.mind + action.mindDelta, STAT_MIN, STAT_MAX),
@@ -45,6 +51,12 @@ function applyAction(state: GameState, action: ContentAction, now: number): Game
     soul: clamp(state.soul + action.soulDelta, STAT_MIN, STAT_MAX),
     energy: state.energy - action.energyCost,
     lastInteractionAt: now,
+    // The rail moves because of what you did, not because of how the stats
+    // averaged out. Untouched when the chart has no north node in it, so an
+    // older record simply keeps a rail that sits still.
+    ...(axis
+      ? { nodal: applyNodalPull(state.nodal ?? 0, nodalPull(action, axis.rising, axis.axis)) }
+      : {}),
   };
   return { ...next, mood: deriveMood(next, now) };
 }
@@ -64,6 +76,8 @@ export interface ExecuteActionParams {
   bundle: DailyBundle;
   actionId: string;
   now: number;
+  /** Omitted when the chart has no north node; the rail then stays put. */
+  nodes?: { rising: ZodiacSign; axis: NodalAxis };
 }
 
 /**
@@ -87,7 +101,7 @@ export function executeAction(p: ExecuteActionParams): ExecuteResult {
     );
   }
 
-  const after = applyAction(p.state, item.action, p.now);
+  const after = applyAction(p.state, item.action, p.now, p.nodes);
 
   return {
     ok: true,

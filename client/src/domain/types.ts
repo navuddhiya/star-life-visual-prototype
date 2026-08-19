@@ -76,6 +76,13 @@ export interface GameState {
   /** Epoch ms of the last completed action; drives the mood time penalty. */
   lastInteractionAt: number;
   /**
+   * Where the last few days have sat on the Ketu-Rahu axis, -100 to 100.
+   *
+   * Separate from `mood`, which stays what it always was and still warms the
+   * scene. This is not how you feel; it is what you have been doing.
+   */
+  nodal?: number;
+  /**
    * Local date of the last self-check, so it is asked once a day.
    *
    * A date rather than a timestamp: the question is "have you answered today",

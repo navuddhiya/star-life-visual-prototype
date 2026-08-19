@@ -25,6 +25,14 @@ export interface ChartInput {
   jupiter: ZodiacSign;
   saturn: ZodiacSign;
   neptune: ZodiacSign;
+  /**
+   * The north node, Rahu.
+   *
+   * Optional because records written before the nodal rail existed do not have
+   * it, and the rail simply stays quiet rather than guessing. Ketu is always
+   * the opposite sign, so one field gives both.
+   */
+  northNode?: ZodiacSign;
 }
 
 export function signIndex(sign: ZodiacSign): number {
