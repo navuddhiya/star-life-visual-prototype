@@ -19,7 +19,7 @@ import type { Appearance } from "../domain/appearance";
 import type { Bearing } from "../domain/bearing";
 import type { EnvironmentTokens } from "./environments";
 import { eyeAt, hairAt, lift, outfitAt, shade, skinAt } from "./palette";
-import { BOX_HEIGHT, BOX_WIDTH, figureGeometry } from "./figure";
+import { BOX_HEIGHT, BOX_WIDTH, figureGeometry, hairShape } from "./figure";
 import { Outfit } from "./outfit";
 
 /**
@@ -46,75 +46,8 @@ const INK = 1.7;
  * than one path with parameters, because the three are different shapes and a
  * single interpolated outline reads as none of them.
  */
-function BackHair({
-  length,
-  texture,
-  colour,
-  clear,
-}: {
-  length: number;
-  texture: string;
-  colour: string;
-  /**
-   * Half-width of the widest thing drawn in front of it.
-   *
-   * The hair is behind the whole body, so it is not enough to clear the
-   * clothes: the arms hang outside the torso and are drawn after it. On a
-   * solid build with mid-length hair the arms sat exactly on the edge of the
-   * mass and swallowed the only part of it that was visible.
-   */
-  clear: number;
-}) {
-  const drop = 46 + length * 96;
-  // Wide enough to be seen past everything in front of it, whatever the build.
-  const flare = Math.max(3 + length * 13, clear - 27 + 7);
-  const left = 23 - flare;
-  const right = 77 + flare;
-
-  // A solid mass. The first version carved a notch out of the middle for the
-  // face and neck, which is right for hair drawn in front — behind the body
-  // it left two thin strips that the clothes covered completely.
-  const crown = "M23 46 q0 -36 27 -36 q27 0 27 36";
-
-  if (texture === "curly") {
-    const bunches = Math.max(2, Math.round(2 + length * 5));
-    return (
-      <g fill={colour} stroke="none">
-        <path d={`${crown} L${right} ${drop} L${left} ${drop} Z`} />
-        {Array.from({ length: bunches }, (_, index) => {
-          const t = (index + 0.5) / bunches;
-          const y = 52 + (drop - 52) * t;
-          const spread = 27 + flare * t;
-          const r = 11 + t * 4;
-          return (
-            <g key={index}>
-              <circle cx={50 - spread} cy={y} r={r} />
-              <circle cx={50 + spread} cy={y} r={r} />
-            </g>
-          );
-        })}
-        <circle cx={50 - flare * 0.4} cy={drop} r={9 + length * 4} />
-        <circle cx={50 + flare * 0.4} cy={drop} r={9 + length * 4} />
-      </g>
-    );
-  }
-
-  if (texture === "wavy") {
-    // The same mass with a scalloped hem and a waisted edge.
-    const w = 5 + length * 4;
-    return (
-      <path
-        fill={colour}
-        stroke="none"
-        d={`${crown}
-            q${w} ${(drop - 46) * 0.4} ${flare} ${drop - 46}
-            q-9 7 -18 0 q-9 -7 -18 0 q-9 7 -18 0
-            q${-w + flare} ${-(drop - 46)} ${-flare} ${-(drop - 46)} Z`}
-      />
-    );
-  }
-
-  return <path fill={colour} stroke="none" d={`${crown} L${right} ${drop} L${left} ${drop} Z`} />;
+function BackHair({ look, colour }: { look: Appearance; colour: string }) {
+  return <path d={hairShape(look).d} fill={colour} stroke="none" />;
 }
 
 /**
@@ -222,12 +155,7 @@ function Figure({
       >
         {/* Hair first, so it falls down her back. It was drawn after the body
             and long hair hung over the front of her clothes. */}
-        <BackHair
-          length={look.hairLength}
-          texture={look.hairTexture}
-          colour={HAIR}
-          clear={frontHalf}
-        />
+        <BackHair look={look} colour={HAIR} />
 
         <Outfit
           presentation={look.presentation}

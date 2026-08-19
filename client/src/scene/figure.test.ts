@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { OUTFIT_CUTS, PRESENTATIONS, type Appearance } from "../domain/appearance";
-import { figureGeometry, hairVisibility } from "./figure";
+import { figureGeometry, hairShape, hairVisibility } from "./figure";
 
 const look = (over: Partial<Appearance> = {}): Appearance => ({
   height: 0.5,
@@ -69,6 +69,76 @@ describe("the hair can always be seen", () => {
     expect(figureGeometry(look({ presentation: "masculine", build: 1 })).frontHalf).toBeGreaterThan(
       figureGeometry(look({ presentation: "feminine", build: 1 })).shoulder,
     );
+  });
+});
+
+/**
+ * Every x in the path. Only meaningful because the whole shape is written in
+ * absolute commands — the bug this catches was a relative path whose pen
+ * finished somewhere other than where the author believed.
+ */
+function xsIn(d: string): number[] {
+  const numbers = d.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
+  return numbers.filter((_, i) => i % 2 === 0);
+}
+
+describe("the hair is symmetrical", () => {
+  it("reaches equally far both ways, at every texture and length", () => {
+    // The wavy hem was built from relative segments and came up short: three
+    // scallops moved the pen 54 units left when the hem was 54 plus twice the
+    // flare wide, so the mass finished offset to the right and its left edge
+    // sat inside the body. Reading the path back is the only way to notice.
+    for (const hairTexture of ["straight", "wavy", "curly"] as const) {
+      for (const hairLength of [0, 0.25, 0.5, 0.75, 1]) {
+        for (const build of [0, 0.5, 1]) {
+          const shape = hairShape(look({ hairTexture, hairLength, build }));
+          const xs = xsIn(shape.d);
+          const where = `${hairTexture} ${hairLength} build ${build}`;
+
+          // Symmetry about the centre line, not agreement with the declared
+          // bounds: a bulging edge pushes its control points past the anchors
+          // on both sides, which is the point of it. What must never differ is
+          // how far it reaches each way.
+          expect(50 - Math.min(...xs), `${where} balance`).toBeCloseTo(Math.max(...xs) - 50, 6);
+          // The anchors are the bounds, and they are even too.
+          expect(50 - shape.minX, `${where} anchors`).toBeCloseTo(shape.maxX - 50, 6);
+        }
+      }
+    }
+  });
+
+  it("gives a curly texture a bumpier edge than a straight one", () => {
+    // The three textures are one outline walked with three different edges, so
+    // the thing that separates them is how far the edge wanders. If curly ever
+    // stops being the wanderiest, they have collapsed into each other.
+    const wander = (texture: "straight" | "wavy" | "curly") => {
+      const xs = xsIn(hairShape(look({ hairTexture: texture, hairLength: 0.8 })).d);
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    // Every texture reaches the same extremes by construction; what differs is
+    // how many turns it takes to get there.
+    const turns = (texture: "straight" | "wavy" | "curly") =>
+      (hairShape(look({ hairTexture: texture, hairLength: 0.8 })).d.match(/Q/g) ?? []).length;
+
+    expect(turns("curly")).toBeGreaterThan(turns("wavy"));
+    expect(turns("wavy")).toBeGreaterThan(turns("straight"));
+    expect(wander("curly")).toBeGreaterThan(0);
+  });
+
+  it("gives curly hair volume at the head, not only at the hem", () => {
+    // Curly hair is wide where it grows. Without this it is straight hair
+    // pushed outward at the bottom, which is a triangle.
+    const nearCrown = (texture: "straight" | "curly") => {
+      const xs = xsIn(hairShape(look({ hairTexture: texture, hairLength: 0.8 })).d);
+      return Math.max(...xs.slice(0, 4));
+    };
+    expect(nearCrown("curly")).toBeGreaterThan(nearCrown("straight"));
+  });
+
+  it("closes the shape rather than leaving it open", () => {
+    for (const hairTexture of ["straight", "wavy", "curly"] as const) {
+      expect(hairShape(look({ hairTexture })).d.trim().endsWith("Z")).toBe(true);
+    }
   });
 });
 
