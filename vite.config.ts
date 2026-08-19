@@ -1,4 +1,3 @@
-import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 // vitest's defineConfig is a superset of vite's and is what types the `test` key.
@@ -8,7 +7,6 @@ import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig({
   plugins: [
     react(),
-    tailwindcss(),
     /**
      * Installable, and it works with the aeroplane mode on.
      *

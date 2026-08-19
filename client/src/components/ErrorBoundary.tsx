@@ -1,6 +1,18 @@
-import { cn } from "@/lib/utils";
+/**
+ * The last thing standing if the room fails to draw.
+ *
+ * Styled from `index.css` rather than `shell.css`, because the thing that
+ * imports `shell.css` is exactly what may have just crashed. It was the only
+ * live file left using Tailwind, and rewriting it is what let the whole
+ * styling system come out.
+ *
+ * It says what to do — a reload is the honest advice for a local-first app —
+ * and it shows the stack, because the person reading this is the person
+ * building it.
+ */
+
 import { AlertTriangle, RotateCcw } from "lucide-react";
-import { Component, ReactNode } from "react";
+import { Component, type ReactNode } from "react";
 
 interface Props {
   children: ReactNode;
@@ -22,40 +34,25 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   render() {
-    if (this.state.hasError) {
-      return (
-        <div className="flex items-center justify-center min-h-screen p-8 bg-background">
-          <div className="flex flex-col items-center w-full max-w-2xl p-8">
-            <AlertTriangle
-              size={48}
-              className="text-destructive mb-6 flex-shrink-0"
-            />
+    if (!this.state.hasError) return this.props.children;
 
-            <h2 className="text-xl mb-4">An unexpected error occurred.</h2>
-
-            <div className="p-4 w-full rounded bg-muted overflow-auto mb-6">
-              <pre className="text-sm text-muted-foreground whitespace-break-spaces">
-                {this.state.error?.stack}
-              </pre>
-            </div>
-
-            <button
-              onClick={() => window.location.reload()}
-              className={cn(
-                "flex items-center gap-2 px-4 py-2 rounded-lg",
-                "bg-primary text-primary-foreground",
-                "hover:opacity-90 cursor-pointer"
-              )}
-            >
-              <RotateCcw size={16} />
-              Reload Page
-            </button>
-          </div>
+    return (
+      <div className="sl-crash">
+        <div className="sl-crash-inner">
+          <AlertTriangle size={40} color="#d9a54e" aria-hidden="true" />
+          <h2>The room did not open</h2>
+          <p>
+            Nothing you have done is lost — everything is saved on this device, not in the page.
+            Reloading usually fixes it.
+          </p>
+          <pre>{this.state.error?.stack}</pre>
+          <button type="button" onClick={() => window.location.reload()}>
+            <RotateCcw size={15} aria-hidden="true" />
+            Reload
+          </button>
         </div>
-      );
-    }
-
-    return this.props.children;
+      </div>
+    );
   }
 }
 

@@ -416,6 +416,56 @@
 .sl-scene-target:active { background: rgba(217, 165, 78, 0.18); }
 .sl-scene-target:focus-visible { outline: 3px solid var(--ochre); outline-offset: 2px; }
 
+/* ---------- Bits that had no rule at all ---------- */
+
+/* Found by scripts/audit-styles.ts when Tailwind came out, and not caused by
+   it: these are `sl-` classes, which Tailwind was never going to style. The
+   settings panel's close button has been a bare glyph and its placement chips
+   bare spans since they were written. */
+
+.sl-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--chrome-raised);
+  box-shadow: 0 2px 0 var(--lip-shade);
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sl-close:active { transform: translateY(2px); box-shadow: none; }
+.sl-close:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+
+/* One placement. The glyph never travels without its word — BRAND.md, and the
+   reason the app is teaching notation rather than assuming it. */
+.sl-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--chrome-raised);
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.sl-chip > span:first-child { color: var(--ochre); font-size: 13px; }
+
+/* Section wrappers in the journal. They only ever needed to separate
+   themselves from what follows. */
+.sl-transit,
+.sl-selfcheck {
+  display: block;
+  padding-bottom: 4px;
+}
+
 /* ---------- The mirror ---------- */
 
 .sl-mirror-title { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.04em; }
