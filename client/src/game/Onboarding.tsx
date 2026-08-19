@@ -11,8 +11,10 @@
  */
 
 import { useState } from "react";
+import { Sparkles } from "lucide-react";
 
 import { ZODIAC_SIGNS, type ZodiacSign } from "../content/types";
+import { AstrologerForm } from "./AstrologerForm";
 import { PRESENTATIONS, type Presentation } from "../domain/appearance";
 import type { ChartInput } from "../domain/chart";
 import { ENVIRONMENTS, ENVIRONMENT_KEYS, type EnvironmentKey } from "../scene/environments";
@@ -67,9 +69,11 @@ export function Onboarding({ onStart }: { onStart: (player: NewPlayer) => void }
   const [chart, setChart] = useState<ChartInput>(EMPTY_CHART);
   const [environment, setEnvironment] = useState<EnvironmentKey>("caves");
   const [presentation, setPresentation] = useState<Presentation>("neutral");
+  const [askOpen, setAskOpen] = useState(false);
 
   return (
     <div className="sl-root">
+      {askOpen && <AstrologerForm onClose={() => setAskOpen(false)} />}
       <div className="sl-onboarding">
         <h1>Star Life</h1>
         <p>
@@ -109,6 +113,19 @@ export function Onboarding({ onStart }: { onStart: (player: NewPlayer) => void }
         </div>
 
         <p className="sl-section-label">Your placements</p>
+        {/* Nine placements is nine more than most people know, and someone who
+            has only ever been told their sun sign stops here. So the way out is
+            offered at the wall itself rather than buried in a help page. */}
+        <div className="sl-ask-offer">
+          <p className="sl-ask-offer-line">Don&rsquo;t know yours?</p>
+          <p className="sl-ask-offer-sub">
+            Send us your birth date, time and place and we will work them out and email them back,
+            free.
+          </p>
+          <button type="button" className="sl-do sl-do-small" onClick={() => setAskOpen(true)}>
+            <Sparkles size={12} /> Ask an astrologer
+          </button>
+        </div>
         <div className="sl-fields">
           {PLACEMENTS.map(({ key, glyph, label, hint }) => (
             <div className="sl-field" key={key}>
