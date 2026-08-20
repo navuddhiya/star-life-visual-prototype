@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { closeDay, datesIn, doneToday, HISTORY_DAYS, isClosed, recordAction } from "./days";
+import {
+  closeDay,
+  datesIn,
+  doneToday,
+  HISTORY_DAYS,
+  isClosed,
+  markCloseSeen,
+  needsClosing,
+  recordAction,
+} from "./days";
 import { createInitialState } from "./state";
 
 const state = (over: Partial<ReturnType<typeof createInitialState>> = {}) => ({
@@ -71,7 +80,30 @@ describe("the record of days", () => {
     );
   });
 
+  it("shows the closing once, not on every reopen for the rest of the day", () => {
+    // Held in session state this came back every time the app was opened: the
+    // day was still closed and a fresh session had no memory of having shown
+    // it, so there was no way to be rid of it.
+    let days = closeDay(undefined, "2026-08-20", state(), 1000);
+    expect(needsClosing(days, "2026-08-20")).toBe(true);
+
+    days = markCloseSeen(days, "2026-08-20", 2000);
+    expect(needsClosing(days, "2026-08-20")).toBe(false);
+    // Still a closed day; only the reading of it is done.
+    expect(isClosed(days, "2026-08-20")).toBe(true);
+  });
+
+  it("keeps the first reading, and never marks a day that has not ended", () => {
+    const closed = closeDay(undefined, "2026-08-20", state(), 1000);
+    expect(markCloseSeen(markCloseSeen(closed, "2026-08-20", 2000), "2026-08-20", 9000)["2026-08-20"]!.closeSeenAt).toBe(2000);
+    // An open day has no closing to read.
+    const open = recordAction(undefined, "2026-08-21", "eating", state());
+    expect(markCloseSeen(open, "2026-08-21", 2000)).toBe(open);
+    expect(needsClosing(open, "2026-08-21")).toBe(false);
+  });
+
   it("says nothing about a record that has none", () => {
+    expect(needsClosing(undefined, "2026-08-19")).toBe(false);
     expect(isClosed(undefined, "2026-08-19")).toBe(false);
     expect(doneToday(undefined, "2026-08-19")).toBe(0);
     expect(datesIn(undefined)).toEqual([]);

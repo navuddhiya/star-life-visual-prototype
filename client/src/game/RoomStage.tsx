@@ -27,6 +27,7 @@ import type { Bearing } from "../domain/bearing";
 import type { NeatnessBand } from "../domain/neatness";
 import { Character } from "../scene/character";
 import { Clutter } from "../scene/clutter";
+import { Sleeping, SleepMarks } from "../scene/sleeping";
 import { artFrame, WallArt } from "../scene/wallart";
 import { DESK_JOURNAL, DESK_PC, FURNITURE } from "../scene/furniture";
 import {
@@ -185,6 +186,13 @@ export interface RoomStageProps {
   bundle: DailyBundle | null;
   /** Energy in hand, so a hotspot can say whether anything there is reachable. */
   energy: number;
+  /**
+   * She is in bed.
+   *
+   * The Bedroom draws her there; the other two rooms draw nobody, and offer
+   * nothing. Sleeping is not a badge worn while cooking.
+   */
+  asleep: boolean;
   isNight: boolean;
   mood: number;
   /** How the character is doing, from `domain/bearing`. */
@@ -216,6 +224,7 @@ export function RoomStage({
   env,
   bundle,
   energy,
+  asleep,
   isNight,
   mood,
   bearing,
@@ -299,6 +308,11 @@ export function RoomStage({
   };
   const journalBox = onDesk(DESK_JOURNAL);
   const pcBox = onDesk(DESK_PC);
+
+  // Where she is when she is asleep. Only the Bedroom has one, which is the
+  // point: the other rooms have nobody in them.
+  const bedPiece = scenery.find((piece) => piece.label === "Bed");
+  const bedBox = asleep && bedPiece ? project(bedPiece.rect, depthOf(bedPiece.label)) : null;
 
   // She walks to whatever you open, and stands in the middle of the room when
   // nothing is open. Kept inside the walls at her own depth, so she never steps
@@ -440,7 +454,18 @@ export function RoomStage({
           </g>
         )}
 
+        {/* Asleep, she is in one place — in bed — rather than standing up in
+            whichever room you happen to be looking at. The other two rooms are
+            simply empty, which is the plainest way to say where she is. */}
+        {asleep && bedBox && (
+          <>
+            <Sleeping rect={bedBox} env={env} look={look} />
+            <SleepMarks rect={bedBox} />
+          </>
+        )}
+
         {/* Last, because she stands in front of the furniture. */}
+        {!asleep && (
         <Character
           x={standX}
           floorY={here.floorY}
@@ -453,6 +478,7 @@ export function RoomStage({
           look={look}
           room={room}
         />
+        )}
 
         {/* What the action gave, floating off her.
             Only the stats that actually moved, and only for a moment — a
@@ -506,7 +532,11 @@ export function RoomStage({
         <SceneTarget rect={windowBox} label="Change your environment" onClick={onOpenEnvironment} />
       )}
 
-      {[...byStation.entries()].map(([station, items]) => {
+      {/* Nothing to tap in a room she is not in. The Bedroom keeps its
+          hotspots, because the only one that matters there is the one that
+          wakes her. */}
+      {(!asleep || room === "bedroom") &&
+        [...byStation.entries()].map(([station, items]) => {
         const flat = stations[station];
         if (!flat) return null;
         // Same projection as the furniture, so a hotspot cannot come adrift

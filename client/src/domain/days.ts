@@ -27,6 +27,16 @@ export interface DayLog {
   soul: number;
   /** Set when the day was closed, so it closes once. */
   closedAt?: number;
+  /**
+   * Set when the closing has been read.
+   *
+   * Separate from `closedAt`, and persisted rather than held in the session,
+   * because "has this day ended" and "have you seen it end" are different
+   * questions. Kept in session state, the closing reappeared every single time
+   * the app was opened for the rest of that day — the day was still closed, and
+   * a fresh session had no memory of having shown it.
+   */
+  closeSeenAt?: number;
 }
 
 export type DayHistory = Record<string, DayLog>;
@@ -91,6 +101,26 @@ export function closeDay(
 
 export function isClosed(history: DayHistory | undefined, localDate: string): boolean {
   return Boolean(history?.[localDate]?.closedAt);
+}
+
+/** Note that the day's closing has been read, so it is shown once and no more. */
+export function markCloseSeen(
+  history: DayHistory | undefined,
+  localDate: string,
+  now: number,
+): DayHistory {
+  const days = history ?? {};
+  const today = days[localDate];
+  // A day that has not ended has no closing to read, and marking one would
+  // swallow the closing when it does arrive.
+  if (!today?.closedAt || today.closeSeenAt) return days;
+  return { ...days, [localDate]: { ...today, closeSeenAt: now } };
+}
+
+/** A day that has ended and has not been looked at yet. */
+export function needsClosing(history: DayHistory | undefined, localDate: string): boolean {
+  const today = history?.[localDate];
+  return Boolean(today?.closedAt && !today.closeSeenAt);
 }
 
 /** Everything done today, in one number. */

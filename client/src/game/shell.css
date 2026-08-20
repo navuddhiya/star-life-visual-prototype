@@ -348,6 +348,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Twice as fast in bed, and the one place a number can say so without a
+   sentence next to it. */
+.sl-countdown[data-resting="true"] { color: var(--ochre); }
+
 /* ---------- Why the journal is worth keeping ---------- */
 
 /* The journal's whole argument is the table of past occurrences under each
@@ -399,6 +403,171 @@
   border-top: 1px solid var(--chrome-line);
   color: var(--ink-faint) !important;
 }
+
+/* ---------- Asleep ---------- */
+
+/* Three letters rising off the bed, offset from each other so they read as a
+   breath rather than a blink. */
+@keyframes sl-zzz {
+  0%, 100% { opacity: 0; transform: translateY(4px); }
+  22% { opacity: 0.9; transform: translateY(0); }
+  55% { opacity: 0.6; transform: translateY(-6px); }
+  80% { opacity: 0; transform: translateY(-11px); }
+}
+
+.sl-zzz text {
+  animation: sl-zzz 3.3s ease-in-out infinite;
+  opacity: 0;
+}
+
+/* ---------- The computer ---------- */
+
+/* Dressed as an old desktop because it makes the boundary obvious: you are
+   inside a program on a machine in a room, not in another part of Star Life.
+   The period comes from shape, not from beige — square corners, a bevel, a
+   chunky bar, monospace — because BRAND.md caps the palette at three colours
+   and none of those cost one. */
+.sl-desktop {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: grid;
+  place-items: center;
+  background: rgba(20, 22, 18, 0.72);
+  padding: 20px;
+}
+
+.sl-win {
+  width: min(520px, 100%);
+  max-height: 88%;
+  overflow-y: auto;
+  background: var(--chrome-raised);
+  /* The whole point: a light edge on top and left, a dark one below and right,
+     and not one rounded corner anywhere. */
+  border-radius: 0;
+  border-top: 2px solid #6d7263;
+  border-left: 2px solid #6d7263;
+  border-right: 2px solid #191b16;
+  border-bottom: 2px solid #191b16;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, monospace;
+}
+
+.sl-win-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 5px 5px 9px;
+  background: var(--ochre);
+  color: #2f2a20;
+}
+
+.sl-win-title {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/* Two dead boxes and one that works. The dead ones are the period detail. */
+.sl-win-boxes { display: flex; gap: 3px; }
+
+.sl-win-boxes i {
+  width: 15px;
+  height: 15px;
+  background: var(--chrome-raised);
+  border-top: 1px solid #6d7263;
+  border-left: 1px solid #6d7263;
+  border-right: 1px solid #191b16;
+  border-bottom: 1px solid #191b16;
+}
+
+.sl-win-close {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border-top: 1px solid #6d7263;
+  border-left: 1px solid #6d7263;
+  border-right: 1px solid #191b16;
+  border-bottom: 1px solid #191b16;
+  border-radius: 0;
+  background: var(--chrome-raised);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.sl-win-close:active { border-color: #191b16 #6d7263 #6d7263 #191b16; }
+.sl-win-close:focus-visible { outline: 2px solid var(--chrome-bg); outline-offset: 1px; }
+
+.sl-win-body { display: flex; gap: 14px; padding: 16px 16px 4px; }
+
+.sl-win-icon { flex: none; width: 48px; height: 48px; }
+
+.sl-win-text { flex: 1; min-width: 0; }
+
+.sl-win-head {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.sl-win-text p {
+  margin: 0 0 9px;
+  max-width: 58ch;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+/* What this game is and is not, said before you start rather than in a
+   footnote afterwards. */
+.sl-win-aside {
+  padding: 8px 10px;
+  background: var(--chrome-bg);
+  border-left: 2px solid var(--ochre);
+  color: var(--ink-faint) !important;
+}
+
+.sl-win-prompt {
+  margin-top: 12px !important;
+  color: var(--ink) !important;
+  font-size: 13px !important;
+  font-weight: 700;
+}
+
+.sl-win-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 10px 16px 16px;
+}
+
+.sl-win-button {
+  min-width: 108px;
+  padding: 8px 14px;
+  border-radius: 0;
+  border-top: 2px solid #6d7263;
+  border-left: 2px solid #6d7263;
+  border-right: 2px solid #191b16;
+  border-bottom: 2px solid #191b16;
+  background: var(--chrome-raised);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+/* The default action, marked the way that era marked it: a heavier outline
+   around the button rather than a different colour. */
+.sl-win-button[data-default="true"] { box-shadow: 0 0 0 2px var(--ochre); }
+.sl-win-button:active { border-color: #191b16 #6d7263 #6d7263 #191b16; }
+.sl-win-button:focus-visible { outline: 2px solid var(--ochre); outline-offset: 3px; }
 
 /* ---------- Star Check, on the computer ---------- */
 
@@ -1700,6 +1869,28 @@
    distinction the hotspot makes, said the same way. */
 .sl-action[data-waiting="true"] { opacity: 0.6; box-shadow: none; }
 
+/* The one that ends the day, or begins it. Five actions that look identical
+   and one of which puts her to bed is a guess, not a choice. */
+.sl-action[data-transition] {
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28), inset 0 0 0 1px var(--ochre);
+}
+
+.sl-ends {
+  grid-area: cost;
+  justify-self: end;
+  align-self: start;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--ochre);
+  color: #38332c;
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 /* Two rows, tight. The title carries the cost beside it and the controls sit
    under it, so a four-action station is a panel you can read rather than a
    column of tiles each as tall as a paragraph. */
@@ -2391,6 +2582,7 @@
   .sl-char-torso,
   .sl-char-eyes,
   .sl-char-hair,
+  .sl-zzz text,
   .sl-act-stir,
   .sl-act-sketch,
   .sl-act-read,

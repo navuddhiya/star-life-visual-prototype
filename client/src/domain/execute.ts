@@ -150,17 +150,41 @@ export function transitionSleepState(p: TransitionSleepParams): ExecuteResult {
     );
   }
 
+  /**
+   * Going to bed is free, and so is getting up.
+   *
+   * The transition actions carry an energy cost like everything else, which
+   * deadlocks the game at both ends: at zero energy you cannot go to sleep,
+   * which is when a person most needs to, and you cannot wake up either — and
+   * waking is the only thing that starts energy flowing again in the state
+   * where it flows fastest.
+   *
+   * The cost is waived rather than the content edited, because the catalog is
+   * generated from the locked CSVs and a rule about state transitions belongs
+   * in the rules.
+   */
+  const free = { ...item.action, energyCost: 0 };
   const executed = executeAction({
     playerId: p.player.id,
     state: p.state,
-    bundle: p.bundle,
+    bundle: {
+      ...p.bundle,
+      items: p.bundle.items.map((i) => (i.action.id === p.actionId ? { ...i, action: free } : i)),
+    },
     actionId: p.actionId,
     now: p.now,
   });
   if (!executed.ok) return executed;
 
   const sleepState: SleepState = p.state.sleepState === "awake" ? "asleep" : "awake";
-  const state: GameState = { ...executed.state, sleepState };
+  /**
+   * Settle the energy clock on the old rate before the new one starts.
+   *
+   * Energy regenerates faster asleep, so the interval either side of this
+   * moment is different. Advancing the timestamp here means neither rate is
+   * ever applied to time that belonged to the other.
+   */
+  const state: GameState = { ...executed.state, sleepState, lastEnergyAt: p.now };
 
   return {
     ok: true,

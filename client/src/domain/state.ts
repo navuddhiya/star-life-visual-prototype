@@ -10,7 +10,7 @@ import { settleNodal } from "./nodes";
 import {
   DECAY_RATE_PER_24H,
   ENERGY_CAP,
-  ENERGY_REGEN_INTERVAL_MS,
+  energyIntervalFor,
   HOUR_MS,
   MOOD_MAX,
   MOOD_MIN,
@@ -68,23 +68,31 @@ export function moodBand(mood: number): MoodBand {
   return "ketu";
 }
 
-/** Whole regeneration intervals earned, and the timestamp they consume. */
+/**
+ * Whole regeneration intervals earned, and the timestamp they consume.
+ *
+ * The interval depends on whether she is asleep, which is safe to apply across
+ * the whole elapsed window for a reason worth writing down: `sleepState` only
+ * changes through a Bedroom transition, a transition only happens while the app
+ * is open, and that transition settles this clock as it flips. So no window
+ * this function ever integrates over contains a change of rate.
+ */
 function regenerateEnergy(state: GameState, now: number): Pick<GameState, "energy" | "lastEnergyAt"> {
   if (state.energy >= ENERGY_CAP) {
     // Already full: banking further time would grant a burst on the next spend.
     return { energy: ENERGY_CAP, lastEnergyAt: now };
   }
 
+  const interval = energyIntervalFor(state.sleepState);
   // A backwards clock yields zero intervals rather than draining the timestamp.
-  const intervals = Math.floor(Math.max(0, now - state.lastEnergyAt) / ENERGY_REGEN_INTERVAL_MS);
+  const intervals = Math.floor(Math.max(0, now - state.lastEnergyAt) / interval);
   if (intervals === 0) return { energy: state.energy, lastEnergyAt: state.lastEnergyAt };
 
   const energy = Math.min(ENERGY_CAP, state.energy + intervals);
   return {
     energy,
     // Keep the sub-interval remainder unless the cap absorbed the surplus.
-    lastEnergyAt:
-      energy >= ENERGY_CAP ? now : state.lastEnergyAt + intervals * ENERGY_REGEN_INTERVAL_MS,
+    lastEnergyAt: energy >= ENERGY_CAP ? now : state.lastEnergyAt + intervals * interval,
   };
 }
 

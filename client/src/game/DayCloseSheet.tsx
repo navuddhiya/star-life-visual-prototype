@@ -11,18 +11,32 @@
  * over, not that it was marked.
  */
 
-import { Moon } from "lucide-react";
+import { useEffect } from "react";
+import { Moon, X } from "lucide-react";
 
 import type { DayClose } from "../domain/dayclose";
 import { confidence } from "../domain/learning";
 
 export function DayCloseSheet({ close, onClose }: { close: DayClose; onClose: () => void }) {
+  // Escape closes it, like every other sheet. It had one button and no other
+  // way out, which is a trap however short the panel is.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
     <div className="sl-sheet sl-sheet-narrow" role="dialog" aria-modal="true" aria-label="The end of the day">
       <div className="sl-sheet-head">
         <h2 className="sl-mirror-title">
           <Moon size={15} aria-hidden="true" /> Goodnight
         </h2>
+        <button type="button" className="sl-bubble-close" onClick={onClose} aria-label="Close">
+          <X size={14} />
+        </button>
       </div>
 
       <div className="sl-sheet-body">

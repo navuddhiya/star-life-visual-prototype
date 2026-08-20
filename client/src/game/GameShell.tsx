@@ -21,6 +21,7 @@ import { nodalAxis, nodalBand, NODAL_READING } from "../domain/nodes";
 import { ENVIRONMENTS } from "../scene/environments";
 import { resolveChart } from "../domain/chart";
 import { DayCloseSheet } from "./DayCloseSheet";
+import { Desktop } from "./Desktop";
 import { EnvironmentPicker } from "./EnvironmentPicker";
 import { Journal } from "./Journal";
 import { Mirror } from "./Mirror";
@@ -80,14 +81,12 @@ export function GameShell() {
   const [openStation, setOpenStation] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
-  const [starCheckOpen, setStarCheckOpen] = useState(false);
+  // Sitting down at the machine and playing what is on it are two steps: the
+  // desktop says what the program is before it starts.
+  const [pc, setPc] = useState<"shut" | "desktop" | "playing">("shut");
   const [mirrorOpen, setMirrorOpen] = useState(false);
   const [envOpen, setEnvOpen] = useState(false);
   const [artError, setArtError] = useState<string | null>(null);
-  // Which day's closing has been dismissed. A date rather than a flag: a
-  // session left open across midnight would otherwise carry yesterday's
-  // dismissal into tomorrow and swallow the next closing.
-  const [closeSeen, setCloseSeen] = useState<string | null>(null);
   const artInput = useRef<HTMLInputElement>(null);
   const care = useCareMoment(game.lastResult);
 
@@ -151,13 +150,16 @@ export function GameShell() {
    */
   const todayLog = record.days?.[game.today];
   const dayClose =
-    game.dayClosed && closeSeen !== game.today && todayLog
+    game.dayNeedsClosing && todayLog
       ? closeOf(game.today, todayLog, game.sky, observe(record.days))
       : null;
 
+  const asleep = record.state.sleepState === "asleep";
+
   // What is asking, and which way to go for it. Null most of the time — a
-  // marker that is always on is not a signal, it is decoration.
-  const need = currentNeed(record.state, catalog);
+  // marker that is always on is not a signal, it is decoration. Silent while
+  // she sleeps: "Body is low, try the Kitchen" is not advice you can act on.
+  const need = asleep ? null : currentNeed(record.state, catalog);
   const wantedRoom = need ? FAMILY_ROOM[need.family] : null;
   const towards =
     wantedRoom && wantedRoom !== room
@@ -183,6 +185,7 @@ export function GameShell() {
           env={env}
           bundle={bundle}
           energy={record.state.energy}
+          asleep={asleep}
           isNight={isNight}
           mood={record.state.mood}
           bearing={bearing(record.state, Date.now())}
@@ -191,7 +194,7 @@ export function GameShell() {
           wallArt={record.wallArt?.[room]}
           onPickArt={() => artInput.current?.click()}
           onOpenJournal={() => setJournalOpen(true)}
-          onOpenStarCheck={() => setStarCheckOpen(true)}
+          onOpenStarCheck={() => setPc("desktop")}
           onOpenMirror={() => setMirrorOpen(true)}
           onOpenEnvironment={() => setEnvOpen(true)}
           look={look}
@@ -231,6 +234,17 @@ export function GameShell() {
           </button>
         )}
 
+        {/* An empty room is the plainest way to say where she is, but it is not
+            an explanation. This is the explanation, and the way back. */}
+        {asleep && room !== "bedroom" && (
+          <button type="button" className="sl-return" onClick={() => game.setRoom("bedroom")}>
+            <span className="sl-return-line">She's asleep</span>
+            <span className="sl-return-sub">
+              Resting twice as fast as she would awake. Tap to go and wake her.
+            </span>
+          </button>
+        )}
+
         {/* The one thing that arrives because the sky moved rather than because
             you tapped something. Held back while the day's closing is up, so
             two panels never fight over the same moment. */}
@@ -241,9 +255,10 @@ export function GameShell() {
         <footer className="sl-dock">
           <div className="sl-room-card">
             <div className="sl-room-name">{ROOM_LABEL[room]}</div>
+            {/* Said in every room, not only the Bedroom: whether she is asleep
+                is a fact about her, not about where you are standing. */}
             <div className="sl-room-count">
-              {outstanding === 0 ? "all done today" : `${outstanding} to do`}
-              {room === "bedroom" && ` · ${record.state.sleepState}`}
+              {asleep ? "asleep" : outstanding === 0 ? "all done today" : `${outstanding} to do`}
             </div>
             {need && wantedRoom && (
               <div className="sl-room-need">
@@ -346,9 +361,10 @@ export function GameShell() {
           />
         )}
 
-        {starCheckOpen && <StarCheck onClose={() => setStarCheckOpen(false)} />}
+        {pc === "desktop" && <Desktop onPlay={() => setPc("playing")} onClose={() => setPc("shut")} />}
+        {pc === "playing" && <StarCheck onClose={() => setPc("shut")} />}
 
-        {dayClose && <DayCloseSheet close={dayClose} onClose={() => setCloseSeen(game.today)} />}
+        {dayClose && <DayCloseSheet close={dayClose} onClose={game.dismissDayClose} />}
 
         {mirrorOpen && (
           <Mirror
@@ -381,6 +397,7 @@ export function GameShell() {
             items={atStation}
             stationName={stationLabel(openStation!)}
             energy={record.state.energy}
+            sleepState={record.state.sleepState}
             refusal={refusal}
             anchor={anchor}
             onPerform={(actionId) => void game.perform(actionId)}

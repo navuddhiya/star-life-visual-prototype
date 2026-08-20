@@ -13,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { NodalAxis } from "../domain/nodes";
 import type { BundleItem } from "../domain/types";
-import { ENERGY_CAP, ENERGY_REGEN_INTERVAL_MS, type GameState } from "../domain/types";
+import { ENERGY_CAP, energyIntervalFor, type GameState, type SleepState } from "../domain/types";
 import { describePlacement } from "./placements";
 import { ROOMS, ROOM_LABEL, type Room } from "./useGame";
 
@@ -89,7 +89,10 @@ export function ResourceRail({ state, onOpenPanel }: { state: GameState; onOpenP
   }, []);
 
   const full = state.energy >= ENERGY_CAP;
-  const untilNext = state.lastEnergyAt + ENERGY_REGEN_INTERVAL_MS - now;
+  // The interval halves while she sleeps, so a countdown built on the waking
+  // one is simply wrong — it read two hours while the point was under an hour
+  // away, which is the rail contradicting the mechanic it exists to show.
+  const untilNext = state.lastEnergyAt + energyIntervalFor(state.sleepState) - now;
 
   return (
     <>
@@ -113,7 +116,9 @@ export function ResourceRail({ state, onOpenPanel }: { state: GameState; onOpenP
             {state.energy}
             <span className="sl-value-cap">/{ENERGY_CAP}</span>
           </span>
-          <span className="sl-countdown">{full ? "full" : formatCountdown(untilNext)}</span>
+          <span className="sl-countdown" data-resting={state.sleepState === "asleep"}>
+            {full ? "full" : formatCountdown(untilNext)}
+          </span>
         </div>
       </header>
 
@@ -260,25 +265,44 @@ export interface ActionCardProps {
   items: BundleItem[];
   stationName: string;
   energy: number;
+  /** So the one action that ends or begins the day can say that it does. */
+  sleepState: SleepState;
   refusal: string | null;
   onPerform: (actionId: string) => void;
   onClose: () => void;
+}
+
+/**
+ * Whether this action is the one that changes the day.
+ *
+ * The Bedroom bundle is five things you can do in the state you are in, plus
+ * exactly one that leaves it. Nothing said which, so going to bed was a matter
+ * of reading six titles and guessing which one sounded most like sleep.
+ */
+function transitionKind(item: BundleItem, sleepState: SleepState): "sleep" | "wake" | null {
+  const wanted = sleepState === "awake" ? "sleep" : "wake";
+  return item.action.activityType === wanted ? wanted : null;
 }
 
 /** One action inside the bubble: its name, its reading, its cost, its button. */
 function ActionRow({
   item,
   energy,
+  transition,
   onPerform,
 }: {
   item: BundleItem;
   energy: number;
+  /** Set when this is the one that ends or begins the day. */
+  transition: "sleep" | "wake" | null;
   onPerform: (actionId: string) => void;
 }) {
   const [whyOpen, setWhyOpen] = useState(false);
   const { action } = item;
   const done = item.completedAt !== null;
-  const affordable = energy >= action.energyCost;
+  // A transition costs nothing and can never be refused — see the note in
+  // `execute.ts` about being too tired to go to bed.
+  const affordable = transition !== null || energy >= action.energyCost;
   const placement = describePlacement(action.placementCategory, action.placementValue);
 
   return (
@@ -286,13 +310,26 @@ function ActionRow({
     // the time. Four rows each ending in "Not enough energy yet." was the same
     // sentence four times over — the greyed button and the cost already say it,
     // and so does the hotspot before you ever open the panel.
-    <li className="sl-action" data-done={done} data-why={whyOpen} data-waiting={!done && !affordable}>
+    <li
+      className="sl-action"
+      data-done={done}
+      data-why={whyOpen}
+      data-waiting={!done && !affordable}
+      data-transition={transition ?? undefined}
+    >
       <div className="sl-action-line">
         <span className="sl-action-title">{action.title}</span>
-        <span className="sl-bolt">
-          <Zap size={11} strokeWidth={2.5} aria-hidden="true" />
-          {action.energyCost}
-        </span>
+        {/* A transition is free, so there is no cost to show. It carries what it
+            does instead — five actions that look identical and one of which
+            ends your day is a guess, not a choice. */}
+        {transition ? (
+          <span className="sl-ends">{transition === "sleep" ? "ends the day" : "up you get"}</span>
+        ) : (
+          <span className="sl-bolt">
+            <Zap size={11} strokeWidth={2.5} aria-hidden="true" />
+            {action.energyCost}
+          </span>
+        )}
 
         <button
           type="button"
@@ -306,10 +343,11 @@ function ActionRow({
         <button
           type="button"
           className="sl-do"
+          data-transition={transition ?? undefined}
           onClick={() => onPerform(action.id)}
           disabled={done || !affordable}
         >
-          {done ? "Done" : "Do it"}
+          {done ? "Done" : transition === "sleep" ? "Sleep" : transition === "wake" ? "Wake up" : "Do it"}
         </button>
       </div>
 
@@ -345,6 +383,7 @@ export function ActionBubble({
   items,
   stationName,
   energy,
+  sleepState,
   refusal,
   anchor,
   onPerform,
@@ -385,7 +424,13 @@ export function ActionBubble({
 
       <ul className="sl-actions">
         {items.map((item) => (
-          <ActionRow key={item.action.id} item={item} energy={energy} onPerform={onPerform} />
+          <ActionRow
+            key={item.action.id}
+            item={item}
+            energy={energy}
+            transition={transitionKind(item, sleepState)}
+            onPerform={onPerform}
+          />
         ))}
       </ul>
 

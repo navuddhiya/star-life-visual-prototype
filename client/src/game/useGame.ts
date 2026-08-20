@@ -13,7 +13,7 @@ import type { ContentAction, ContentFamily } from "../content/types";
 import { ensureDailyBundle } from "../domain/bundle";
 import { resolveChart, type ChartInput } from "../domain/chart";
 import { absenceSince, isNightAt, type Absence } from "../domain/daylight";
-import { closeDay, isClosed, recordAction } from "../domain/days";
+import { closeDay, markCloseSeen, needsClosing, recordAction } from "../domain/days";
 import { skyInterrupt, type SkyEvent } from "../domain/sky";
 import { executeAction, transitionSleepState, type ExecuteResult } from "../domain/execute";
 import type { Appearance, Presentation } from "../domain/appearance";
@@ -72,13 +72,15 @@ export interface Game {
   /** Stop showing this one. */
   dismissSky: (id: string) => void;
   /**
-   * Whether today has already been closed.
+   * Today has ended and its closing has not been read.
    *
-   * There is no separate way to close it. Going to bed is what ends a day, and
+   * There is no separate way to close a day. Going to bed is what ends one, and
    * `perform` does it in the same write as the sleep action — a second path
    * would be a second place for "is today over" to be decided.
    */
-  dayClosed: boolean;
+  dayNeedsClosing: boolean;
+  /** Mark the closing read, so it is shown once rather than every reopen. */
+  dismissDayClose: () => void;
   /** How long they were away, if it was long enough to be worth saying. */
   away: Absence | null;
   /** Stop mentioning the absence — they are plainly back. */
@@ -135,6 +137,10 @@ export function useGame(): Game {
       const next: PlayerRecord = { ...loaded, state: applyElapsedTime(loaded.state, Date.now()) };
       setRecord(next);
       persist(next);
+      // Open where she is. Coming back to find the Hobby room empty, with no
+      // indication of why, is a puzzle rather than a game — and waking her is
+      // the only thing there is to do until it is done.
+      if (next.state.sleepState === "asleep") setRoom("bedroom");
       setStatus("ready");
     });
     return () => {
@@ -357,6 +363,25 @@ export function useGame(): Game {
     [record, player, bundle, room, persist],
   );
 
+  /**
+   * The day's closing has been read.
+   *
+   * Written to the record rather than kept in the session: a fresh session has
+   * no memory of having shown it, so held in state it came back every time the
+   * app was opened for the rest of that day, with no way to be rid of it.
+   */
+  const dismissDayClose = useCallback(() => {
+    setRecord((current) => {
+      if (!current) return current;
+      const now = Date.now();
+      const days = markCloseSeen(current.days, localDate(now, current.timeZone), now);
+      if (days === current.days) return current;
+      const updated = { ...current, days };
+      persist(updated);
+      return updated;
+    });
+  }, [persist]);
+
   /** An ingress interrupts once, so what has been shown is remembered. */
   const dismissSky = useCallback(
     (id: string) => {
@@ -573,7 +598,8 @@ export function useGame(): Game {
     today: localToday,
     sky,
     dismissSky,
-    dayClosed: isClosed(record?.days, localToday),
+    dayNeedsClosing: needsClosing(record?.days, localToday),
+    dismissDayClose,
     away,
     dismissAway: () => setAway(null),
     writeEntry,

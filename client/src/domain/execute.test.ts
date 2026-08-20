@@ -168,11 +168,15 @@ describe("transitionSleepState", () => {
     expect(types.filter((t) => t === "wake")).toHaveLength(1);
   });
 
-  it("still spends energy and applies the action's effects", () => {
+  it("applies the action's effects but does not charge for it", () => {
+    // The transition used to cost energy like anything else, which deadlocks
+    // the game at both ends — see the note in `execute.ts`. It still counts as
+    // a wind-down ritual; it just is not billed for.
     const result = transition();
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.state.energy).toBe(11 - trigger.action.energyCost);
+    expect(result.state.energy).toBe(11);
+    expect(result.state.soul).toBeGreaterThan(state().soul);
   });
 
   it("rejects an ordinary action as a transition", () => {
@@ -201,10 +205,11 @@ describe("transitionSleepState", () => {
     expect(result.reason).toBe("wrong_room");
   });
 
-  it("refuses when energy is short and leaves the sleep state alone", () => {
+  it("goes through on an empty tank, because that is when you need bed most", () => {
     const result = transition({ state: state({ energy: 0 }) });
-    expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.reason).toBe("insufficient_energy");
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.sleepState).toBe("asleep");
+    expect(result.state.energy).toBe(0);
   });
 });

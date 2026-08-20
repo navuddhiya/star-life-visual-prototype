@@ -18,6 +18,27 @@ export const ENERGY_CAP = 22;
 /** One energy point returns per this interval (D-05). */
 export const ENERGY_REGEN_INTERVAL_MS = 2 * 60 * 60 * 1000;
 
+/**
+ * How much faster energy returns while asleep.
+ *
+ * Sleep was a label. You could be "asleep" and still cook, the figure stood up
+ * in whatever room you were looking at, and going to bed changed nothing you
+ * could measure — which made the one decision the Bedroom exists for
+ * meaningless.
+ *
+ * Rest is the thing sleep is for, so rest is what it does: a point an hour
+ * instead of a point every two. That is not a reward for playing — nothing is
+ * earned, no stat moves, and the day has already been closed. It is the
+ * opposite of a grind: the way to get energy back fastest is to stop.
+ */
+export const ENERGY_REGEN_ASLEEP_MULTIPLIER = 2;
+
+export function energyIntervalFor(sleepState: SleepState): number {
+  return sleepState === "asleep"
+    ? ENERGY_REGEN_INTERVAL_MS / ENERGY_REGEN_ASLEEP_MULTIPLIER
+    : ENERGY_REGEN_INTERVAL_MS;
+}
+
 /** Stats lose this proportion of their *current* value per 24 elapsed hours. */
 export const DECAY_RATE_PER_24H = 0.25;
 
