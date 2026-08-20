@@ -361,8 +361,20 @@ export function GameShell() {
           />
         )}
 
-        {pc === "desktop" && <Desktop onPlay={() => setPc("playing")} onClose={() => setPc("shut")} />}
-        {pc === "playing" && <StarCheck onClose={() => setPc("shut")} />}
+        {pc === "desktop" && (
+          <Desktop
+            earnedToday={game.earnedToday}
+            onPlay={() => setPc("playing")}
+            onClose={() => setPc("shut")}
+          />
+        )}
+        {pc === "playing" && (
+          <StarCheck
+            earnedToday={game.earnedToday}
+            onEarn={game.earnEnergy}
+            onClose={() => setPc("shut")}
+          />
+        )}
 
         {dayClose && <DayCloseSheet close={dayClose} onClose={game.dismissDayClose} />}
 

@@ -18,7 +18,19 @@
 
 import { X } from "lucide-react";
 
-export function Desktop({ onPlay, onClose }: { onPlay: () => void; onClose: () => void }) {
+import { allowanceLeft, DAILY_EARN_CAP, POINTS_PER_ENERGY } from "../domain/earned";
+
+export function Desktop({
+  earnedToday,
+  onPlay,
+  onClose,
+}: {
+  earnedToday: number;
+  onPlay: () => void;
+  onClose: () => void;
+}) {
+  const left = allowanceLeft(earnedToday);
+
   return (
     <div className="sl-desktop" role="dialog" aria-modal="true" aria-label="The computer">
       <div className="sl-win">
@@ -68,9 +80,15 @@ export function Desktop({ onPlay, onClose }: { onPlay: () => void; onClose: () =
               answer shows you which line was the Sun, which was the Moon and which was the Rising,
               which is the part that teaches.
             </p>
+            {/* What it does and does not do to the rest of the app, said before
+                you start rather than discovered afterwards. */}
             <p className="sl-win-aside">
-              It is a game about reading a chart, so nothing you do in here touches Mind, Body or Soul,
-              and it costs no energy. The score lasts as long as the window is open.
+              Every {POINTS_PER_ENERGY} points is a point of energy, up to {DAILY_EARN_CAP} a day —
+              about one extra thing you can do. Nothing in here touches Mind, Body or Soul, and the
+              score itself is not kept.
+              {left === 0
+                ? " You have had today's; it will still play, it just stops paying."
+                : ` ${left} left today.`}
             </p>
 
             <p className="sl-win-prompt">Would you like to play?</p>

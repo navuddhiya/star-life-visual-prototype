@@ -576,7 +576,6 @@
   align-items: baseline;
   gap: 8px;
   margin-left: auto;
-  margin-right: 30px;
   font-family: var(--font-display);
   font-size: 15px;
   font-weight: 600;
@@ -586,6 +585,30 @@
 .sl-sc-lives { color: var(--rose); letter-spacing: 0.1em; font-size: 12px; }
 .sl-sc-lives-gone { color: var(--ink-faint); }
 .sl-sc-streak { color: var(--ochre); font-size: 12px; }
+
+/* The exchange, legible while you play rather than a surprise at the end. */
+.sl-sc-rate {
+  flex: 1;
+  margin-right: 30px;
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Stated, not celebrated. The app that will not congratulate you for going
+   for a walk is not going to throw confetti for a quiz. */
+.sl-sc-earned {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ochre);
+}
 
 .sl-sc-who {
   margin: 0 0 8px;

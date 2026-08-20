@@ -25,6 +25,14 @@ export interface DayLog {
   mind: number;
   body: number;
   soul: number;
+  /**
+   * Energy earned at the computer today.
+   *
+   * Here rather than in `GameState` because the cap is a *daily* one, and this
+   * is the thing that already knows what a day is. It is also what makes the
+   * cap survive a reload and a second run of the game.
+   */
+  earned?: number;
   /** Set when the day was closed, so it closes once. */
   closedAt?: number;
   /**
@@ -101,6 +109,22 @@ export function closeDay(
 
 export function isClosed(history: DayHistory | undefined, localDate: string): boolean {
   return Boolean(history?.[localDate]?.closedAt);
+}
+
+/** Add to what the computer has paid out today. */
+export function recordEarned(
+  history: DayHistory | undefined,
+  localDate: string,
+  energy: number,
+  state: GameState,
+): DayHistory {
+  const days = history ?? {};
+  const today = days[localDate] ?? emptyDay(state);
+  return trim({ ...days, [localDate]: { ...today, earned: (today.earned ?? 0) + energy } });
+}
+
+export function earnedToday(history: DayHistory | undefined, localDate: string): number {
+  return history?.[localDate]?.earned ?? 0;
 }
 
 /** Note that the day's closing has been read, so it is shown once and no more. */

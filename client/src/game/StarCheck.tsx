@@ -31,8 +31,9 @@
  */
 
 import { useState } from "react";
-import { RotateCcw, X } from "lucide-react";
+import { RotateCcw, X, Zap } from "lucide-react";
 
+import { describeEarning, POINTS_PER_ENERGY, type Grant } from "../domain/earned";
 import {
   advance,
   answer,
@@ -80,9 +81,39 @@ function ChartOption({
   );
 }
 
-export function StarCheck({ onClose }: { onClose: () => void }) {
+export function StarCheck({
+  earnedToday,
+  onEarn,
+  onClose,
+}: {
+  /** Energy the computer has already paid out today. */
+  earnedToday: number;
+  onEarn: (unpaidPoints: number) => Grant;
+  onClose: () => void;
+}) {
   const [game, setGame] = useState<GameState>(newGame);
+  /**
+   * Points already exchanged for energy in this run.
+   *
+   * Paying as the run goes rather than all at the end: quitting halfway should
+   * not forfeit the people you read correctly. Only what was actually paid for
+   * is marked spent, so points the daily cap refused stay owed rather than
+   * quietly vanishing.
+   */
+  const [paid, setPaid] = useState(0);
+  const [justEarned, setJustEarned] = useState(0);
   const { persona, feedback } = game;
+
+  const play = (next: GameState) => {
+    setGame(next);
+    const grant = onEarn(next.score - paid);
+    if (grant.granted > 0) {
+      setPaid((current) => current + grant.spent);
+      setJustEarned(grant.granted);
+    } else {
+      setJustEarned(0);
+    }
+  };
 
   if (game.phase === "over") {
     return (
@@ -99,6 +130,11 @@ export function StarCheck({ onClose }: { onClose: () => void }) {
           <p className="sl-transit-note">
             {game.log.filter(Boolean).length} of {game.log.length} people read correctly, best streak{" "}
             {game.best}.
+          </p>
+          <p className="sl-transit-note">
+            {paid > 0
+              ? `${paid / POINTS_PER_ENERGY} energy earned. ${describeEarning(earnedToday, 0)}`
+              : describeEarning(earnedToday, game.score)}
           </p>
 
           {/* What you actually came away with. Which of the three you read
@@ -118,7 +154,17 @@ export function StarCheck({ onClose }: { onClose: () => void }) {
             <button type="button" className="sl-do sl-do-small" onClick={onClose}>
               Back to the room
             </button>
-            <button type="button" className="sl-do" onClick={() => setGame(newGame())}>
+            {/* A new run keeps `paid` at zero because the score resets with it;
+                the day's allowance is what stops a second run paying twice. */}
+            <button
+              type="button"
+              className="sl-do"
+              onClick={() => {
+                setGame(newGame());
+                setPaid(0);
+                setJustEarned(0);
+              }}
+            >
               <RotateCcw size={12} /> Again
             </button>
           </div>
@@ -140,6 +186,11 @@ export function StarCheck({ onClose }: { onClose: () => void }) {
           </span>
           {game.score}
           {game.streak > 1 && <span className="sl-sc-streak">×{game.streak}</span>}
+        </span>
+        {/* How far the next point is and how much is left today, so the
+            exchange is legible while you play rather than a surprise. */}
+        <span className="sl-sc-rate" title={`${POINTS_PER_ENERGY} points to a point of energy`}>
+          {describeEarning(earnedToday, game.score - paid)}
         </span>
         <button type="button" className="sl-bubble-close" onClick={onClose} aria-label="Close">
           <X size={14} />
@@ -185,7 +236,7 @@ export function StarCheck({ onClose }: { onClose: () => void }) {
                 state={
                   !revealed ? "open" : isCorrect ? "right" : isChosen ? "wrong" : "dim"
                 }
-                onPick={() => setGame((current) => answer(current, combo))}
+                onPick={() => play(answer(game, combo))}
               />
             );
           })}
@@ -196,6 +247,16 @@ export function StarCheck({ onClose }: { onClose: () => void }) {
             <p className="sl-sc-verdict">
               {feedback.right ? `Right — ${feedback.points} points` : "Not that one"}
             </p>
+
+            {/* A point of energy is a point of energy. The app that will not
+                congratulate you for going for a walk is not going to throw
+                confetti for a quiz. */}
+            {justEarned > 0 && (
+              <p className="sl-sc-earned">
+                <Zap size={12} strokeWidth={2.5} aria-hidden="true" />
+                {justEarned === 1 ? "That's a point of energy" : `That's ${justEarned} energy`}
+              </p>
+            )}
             {/* Which of the three you got, whether or not the whole answer was
                 right. Getting two of three is real progress and a bare "wrong"
                 hides it. */}
@@ -221,7 +282,14 @@ export function StarCheck({ onClose }: { onClose: () => void }) {
             </ul>
 
             <div className="sl-transit-actions">
-              <button type="button" className="sl-do" onClick={() => setGame(advance(game))}>
+              <button
+                type="button"
+                className="sl-do"
+                onClick={() => {
+                  setGame(advance(game));
+                  setJustEarned(0);
+                }}
+              >
                 {game.lives <= 0 ? "See how you did" : "Next person"}
               </button>
             </div>

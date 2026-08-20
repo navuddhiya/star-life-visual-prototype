@@ -132,9 +132,53 @@ if (await pc.count()) {
   await shot("06-desktop");
   await page.getByRole("button", { name: /yes, play/i }).click();
   await shot("07-starcheck");
-  // And the reveal, which is the half that teaches.
-  await page.locator(".sl-sc-option").first().click();
-  await shot("08-starcheck-reveal");
+
+  /**
+   * Play until it pays.
+   *
+   * Guessing gets a quarter of them and three wrong ends the run, so a hundred
+   * points is not something a random hand reaches often — which is the reward
+   * being earned rather than handed out, and exactly why this loop restarts
+   * instead of giving up. The day's allowance persists across runs, so the
+   * first payout anywhere in the loop is the thing being checked.
+   */
+  let shotReveal = false;
+  let earnedShot = false;
+  for (let click = 0; click < 90 && !earnedShot; click += 1) {
+    const options = page.locator(".sl-sc-option");
+    if (await options.count()) {
+      await options.nth(click % 4).click();
+      if (!shotReveal) {
+        await shot("08-starcheck-reveal");
+        shotReveal = true;
+      }
+      if (await page.locator(".sl-sc-earned").count()) {
+        await shot("08b-starcheck-earned");
+        earnedShot = true;
+        break;
+      }
+    }
+
+    const next = page.getByRole("button", { name: /next person|see how you did/i });
+    if (await next.count()) {
+      await next.click();
+      continue;
+    }
+    // The run is over. Start another; the allowance is what limits this, not
+    // the number of attempts.
+    const again = page.getByRole("button", { name: /^again$/i });
+    if (await again.count()) {
+      if (!earnedShot && click > 40) await shot("08c-starcheck-over");
+      await again.click();
+      continue;
+    }
+    break;
+  }
+
+  const energyShown = await page.locator(".sl-value").first().innerText();
+  console.log(
+    `  ${earnedShot ? "paid out" : "no payout in 90 clicks"} — energy now ${energyShown.replace(/\s+/g, "")}`,
+  );
   await page.locator('.sl-sheet [aria-label="Close"]').click();
 } else {
   console.log("  (no Star Check target found on the desk)");

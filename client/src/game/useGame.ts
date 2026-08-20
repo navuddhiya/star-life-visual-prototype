@@ -13,7 +13,15 @@ import type { ContentAction, ContentFamily } from "../content/types";
 import { ensureDailyBundle } from "../domain/bundle";
 import { resolveChart, type ChartInput } from "../domain/chart";
 import { absenceSince, isNightAt, type Absence } from "../domain/daylight";
-import { closeDay, markCloseSeen, needsClosing, recordAction } from "../domain/days";
+import {
+  closeDay,
+  earnedToday as earnedIn,
+  markCloseSeen,
+  needsClosing,
+  recordAction,
+  recordEarned,
+} from "../domain/days";
+import { grantFor, type Grant } from "../domain/earned";
 import { skyInterrupt, type SkyEvent } from "../domain/sky";
 import { executeAction, transitionSleepState, type ExecuteResult } from "../domain/execute";
 import type { Appearance, Presentation } from "../domain/appearance";
@@ -21,7 +29,7 @@ import { deriveNeatness } from "../domain/neatness";
 import { nodalAxis } from "../domain/nodes";
 import { applySelfCheck, needsSelfCheck, type SelfCheck } from "../domain/selfcheck";
 import { applyElapsedTime, createInitialState, hasVisibleChange, localDate } from "../domain/state";
-import type { DailyBundle, GameState, Player } from "../domain/types";
+import { ENERGY_CAP, type DailyBundle, type GameState, type Player } from "../domain/types";
 import { createIndexedDbRepository } from "../persistence/indexeddb";
 import { makeEntry, type Transit } from "../domain/transits";
 import { RECORD_VERSION, type PlayerRecord } from "../persistence/repository";
@@ -81,6 +89,13 @@ export interface Game {
   dayNeedsClosing: boolean;
   /** Mark the closing read, so it is shown once rather than every reopen. */
   dismissDayClose: () => void;
+  /** How much energy the computer has paid out today, against its daily cap. */
+  earnedToday: number;
+  /**
+   * Exchange Star Check points for energy. Returns what was actually paid, so
+   * the game can mark exactly that much as spent and no more.
+   */
+  earnEnergy: (unpaidPoints: number) => Grant;
   /** How long they were away, if it was long enough to be worth saying. */
   away: Absence | null;
   /** Stop mentioning the absence — they are plainly back. */
@@ -382,6 +397,38 @@ export function useGame(): Game {
     });
   }, [persist]);
 
+  /**
+   * Pay out for a Star Check run.
+   *
+   * Reads the record synchronously rather than through `setRecord`, because the
+   * caller needs to know what it got — a payout the game cannot see is one it
+   * cannot mark as spent, and it would offer the same points again.
+   */
+  const earnEnergy = useCallback(
+    (unpaidPoints: number): Grant => {
+      if (!record) return { granted: 0, spent: 0, reason: "not_enough_points" };
+      const now = Date.now();
+      const date = localDate(now, record.timeZone);
+      const grant = grantFor(unpaidPoints, earnedIn(record.days, date), record.state.energy);
+      if (grant.granted === 0) return grant;
+
+      const state: GameState = {
+        ...record.state,
+        energy: Math.min(ENERGY_CAP, record.state.energy + grant.granted),
+        lastInteractionAt: now,
+      };
+      const updated: PlayerRecord = {
+        ...record,
+        state,
+        days: recordEarned(record.days, date, grant.granted, state),
+      };
+      setRecord(updated);
+      persist(updated);
+      return grant;
+    },
+    [record, persist],
+  );
+
   /** An ingress interrupts once, so what has been shown is remembered. */
   const dismissSky = useCallback(
     (id: string) => {
@@ -600,6 +647,8 @@ export function useGame(): Game {
     dismissSky,
     dayNeedsClosing: needsClosing(record?.days, localToday),
     dismissDayClose,
+    earnedToday: earnedIn(record?.days, localToday),
+    earnEnergy,
     away,
     dismissAway: () => setAway(null),
     writeEntry,
