@@ -130,7 +130,29 @@ const pc = page.locator('[aria-label="Play Star Check"]');
 if (await pc.count()) {
   await pc.click();
   await shot("06-desktop");
-  await page.getByRole("button", { name: /yes, play/i }).click();
+  // The goal tracker, which is the other program on the machine.
+  await page.getByRole("button", { name: /GOALS\.EXE/ }).click();
+  await shot("06b-goals-empty");
+  await page.getByRole("button", { name: /add a goal/i }).click();
+  await shot("06c-goals-offer");
+  const offer = page.locator(".sl-offer button");
+  if (await offer.count()) {
+    await offer.first().click();
+    // Done, and then the note — which only exists once it is done.
+    await page.locator(".sl-goal-tick").first().click();
+    await shot("06d-goals-set");
+  }
+  // Set one at each horizon, so the astrology of the horizons is visible.
+  for (const horizon of [/this month/i, /this year/i]) {
+    await page.getByRole("button", { name: horizon }).click();
+    await page.getByRole("button", { name: /add a goal/i }).click();
+    const next = page.locator(".sl-offer button");
+    if (await next.count()) await next.first().click();
+  }
+  await shot("06e-goals-year");
+  await page.locator('.sl-sheet [aria-label="Close"]').click();
+
+  await page.getByRole("button", { name: /STARCHECK\.EXE/ }).click();
   await shot("07-starcheck");
 
   /**
@@ -180,6 +202,7 @@ if (await pc.count()) {
     `  ${earnedShot ? "paid out" : "no payout in 90 clicks"} — energy now ${energyShown.replace(/\s+/g, "")}`,
   );
   await page.locator('.sl-sheet [aria-label="Close"]').click();
+  await page.locator('.sl-desktop [aria-label="Close"]').click();
 } else {
   console.log("  (no Star Check target found on the desk)");
 }

@@ -17,11 +17,13 @@ import { closeOf } from "../domain/dayclose";
 import { describeAbsence } from "../domain/daylight";
 import { observe } from "../domain/learning";
 import { currentNeed, NEED_LABEL } from "../domain/needs";
+import { currentTransits } from "../domain/transits";
 import { nodalAxis, nodalBand, NODAL_READING } from "../domain/nodes";
 import { ENVIRONMENTS } from "../scene/environments";
 import { resolveChart } from "../domain/chart";
 import { DayCloseSheet } from "./DayCloseSheet";
-import { Desktop } from "./Desktop";
+import { Desktop, type Program } from "./Desktop";
+import { Goals } from "./Goals";
 import { EnvironmentPicker } from "./EnvironmentPicker";
 import { Journal } from "./Journal";
 import { Mirror } from "./Mirror";
@@ -81,9 +83,9 @@ export function GameShell() {
   const [openStation, setOpenStation] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
-  // Sitting down at the machine and playing what is on it are two steps: the
-  // desktop says what the program is before it starts.
-  const [pc, setPc] = useState<"shut" | "desktop" | "playing">("shut");
+  // Sitting down at the machine and running something on it are two steps: the
+  // desktop is a launcher, and it says what each program is before it starts.
+  const [pc, setPc] = useState<"shut" | "desktop" | Program>("shut");
   const [mirrorOpen, setMirrorOpen] = useState(false);
   const [envOpen, setEnvOpen] = useState(false);
   const [artError, setArtError] = useState<string | null>(null);
@@ -155,6 +157,12 @@ export function GameShell() {
       : null;
 
   const asleep = record.state.sleepState === "asleep";
+  const anythingOpen = journalOpen || mirrorOpen || envOpen || panelOpen || pc !== "shut";
+
+  // What is overhead right now. The goal tracker only offers what the sky is
+  // actually asking of this chart, so it needs the same reading the journal
+  // does — and both are cheap enough to compute per render.
+  const transits = currentTransits(resolveChart(record.chart), new Date());
 
   // What is asking, and which way to go for it. Null most of the time — a
   // marker that is always on is not a signal, it is decoration. Silent while
@@ -246,9 +254,11 @@ export function GameShell() {
         )}
 
         {/* The one thing that arrives because the sky moved rather than because
-            you tapped something. Held back while the day's closing is up, so
-            two panels never fight over the same moment. */}
-        {game.sky && !dayClose && (
+            you tapped something — which is exactly why it waits for a moment
+            when you have not just opened something else. An interruption that
+            lands on top of the thing you deliberately went to is not an
+            interruption, it is a collision. */}
+        {game.sky && !dayClose && !anythingOpen && (
           <SkyCard event={game.sky} onDismiss={() => game.dismissSky(game.sky!.id)} />
         )}
 
@@ -364,15 +374,26 @@ export function GameShell() {
         {pc === "desktop" && (
           <Desktop
             earnedToday={game.earnedToday}
-            onPlay={() => setPc("playing")}
+            onOpen={(program) => setPc(program)}
             onClose={() => setPc("shut")}
           />
         )}
-        {pc === "playing" && (
+        {pc === "starcheck" && (
           <StarCheck
             earnedToday={game.earnedToday}
             onEarn={game.earnEnergy}
-            onClose={() => setPc("shut")}
+            onClose={() => setPc("desktop")}
+          />
+        )}
+        {pc === "goals" && (
+          <Goals
+            goals={record.goals ?? []}
+            transits={transits}
+            today={game.today}
+            onAdd={game.addGoal}
+            onComplete={game.completeGoal}
+            onNote={game.noteGoal}
+            onClose={() => setPc("desktop")}
           />
         )}
 

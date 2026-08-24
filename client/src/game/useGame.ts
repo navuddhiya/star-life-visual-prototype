@@ -22,6 +22,7 @@ import {
   recordEarned,
 } from "../domain/days";
 import { grantFor, type Grant } from "../domain/earned";
+import { makeGoal, type Horizon, type Suggestion } from "../domain/goals";
 import { skyInterrupt, type SkyEvent } from "../domain/sky";
 import { executeAction, transitionSleepState, type ExecuteResult } from "../domain/execute";
 import type { Appearance, Presentation } from "../domain/appearance";
@@ -89,6 +90,12 @@ export interface Game {
   dayNeedsClosing: boolean;
   /** Mark the closing read, so it is shown once rather than every reopen. */
   dismissDayClose: () => void;
+  /** Choose one of the things today's sky is asking for. */
+  addGoal: (suggestion: Suggestion, horizon: Horizon) => void;
+  /** Mark it done. Notes come afterwards, never before. */
+  completeGoal: (goalId: string) => void;
+  /** Write, or rewrite, what happened — and whether anyone else may see it. */
+  noteGoal: (goalId: string, note: string, isPrivate: boolean) => void;
   /** How much energy the computer has paid out today, against its daily cap. */
   earnedToday: number;
   /**
@@ -429,6 +436,63 @@ export function useGame(): Game {
     [record, persist],
   );
 
+  /**
+   * Goals.
+   *
+   * Three small writers over one list. Adding takes a suggestion rather than a
+   * string, because a goal you typed yourself is not a goal the sky asked for —
+   * which is the whole constraint the feature is built on.
+   */
+  const addGoal = useCallback(
+    (suggestion: Suggestion, horizon: Horizon) => {
+      setRecord((current) => {
+        if (!current) return current;
+        const now = Date.now();
+        const goal = makeGoal(suggestion, horizon, localDate(now, current.timeZone), now);
+        const updated = { ...current, goals: [...(current.goals ?? []), goal] };
+        persist(updated);
+        return updated;
+      });
+    },
+    [persist],
+  );
+
+  const completeGoal = useCallback(
+    (goalId: string) => {
+      setRecord((current) => {
+        if (!current) return current;
+        const now = Date.now();
+        const goals = (current.goals ?? []).map((goal) =>
+          // Completing an already-done goal keeps the first time, so a stray
+          // tap does not rewrite when it happened.
+          goal.id === goalId && goal.completedAt === undefined ? { ...goal, completedAt: now } : goal,
+        );
+        const updated = { ...current, goals };
+        persist(updated);
+        return updated;
+      });
+    },
+    [persist],
+  );
+
+  const noteGoal = useCallback(
+    (goalId: string, note: string, isPrivate: boolean) => {
+      setRecord((current) => {
+        if (!current) return current;
+        const text = note.trim();
+        const goals = (current.goals ?? []).map((goal) =>
+          goal.id === goalId
+            ? { ...goal, note: text || undefined, notePrivate: isPrivate || undefined }
+            : goal,
+        );
+        const updated = { ...current, goals };
+        persist(updated);
+        return updated;
+      });
+    },
+    [persist],
+  );
+
   /** An ingress interrupts once, so what has been shown is remembered. */
   const dismissSky = useCallback(
     (id: string) => {
@@ -647,6 +711,9 @@ export function useGame(): Game {
     dismissSky,
     dayNeedsClosing: needsClosing(record?.days, localToday),
     dismissDayClose,
+    addGoal,
+    completeGoal,
+    noteGoal,
     earnedToday: earnedIn(record?.days, localToday),
     earnEnergy,
     away,

@@ -1,14 +1,14 @@
 /**
  * The computer, when you sit down at it.
  *
- * Clicking the machine used to drop you straight into Star Check, which asked
- * you to start playing something before telling you what it was. This is the
- * screen in between: what the program is, and whether you want it.
+ * A launcher rather than a single program, because there is now more than one
+ * thing on the machine: Star Check, the goal tracker, and — visibly present and
+ * visibly not working yet — the socials.
  *
  * It is dressed as an old desktop because the joke is worth the pixels and
- * because it makes the boundary obvious — you are inside a program on a
- * computer in a room, not in another part of Star Life. That framing is what
- * lets a scoring game sit inside an app that has none.
+ * because it makes the boundary obvious: you are inside a program on a computer
+ * in a room, not in another part of Star Life. That framing is what lets a
+ * scoring game sit inside an app that has none.
  *
  * BRAND.md caps the palette at three colours and rules out gradients, so the
  * period is carried by *shape* rather than by beige: square corners, a bevel
@@ -20,13 +20,114 @@ import { X } from "lucide-react";
 
 import { allowanceLeft, DAILY_EARN_CAP, POINTS_PER_ENERGY } from "../domain/earned";
 
+export type Program = "starcheck" | "goals" | "socials";
+
+/** The chart wheel, which is also on the monitor in the room. */
+function Wheel({ spokes = 6 }: { spokes?: number }) {
+  return (
+    <>
+      <circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="24" cy="24" r="6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      {Array.from({ length: spokes }, (_, i) => (i * 180) / spokes).map((angle) => {
+        const rad = (angle * Math.PI) / 180;
+        return (
+          <line
+            key={angle}
+            x1={24 - Math.cos(rad) * 15}
+            y1={24 - Math.sin(rad) * 15}
+            x2={24 + Math.cos(rad) * 15}
+            y2={24 + Math.sin(rad) * 15}
+            stroke="currentColor"
+            strokeWidth="1"
+            opacity="0.75"
+          />
+        );
+      })}
+    </>
+  );
+}
+
+/** A ticked list, for the goal tracker. */
+function Checklist() {
+  return (
+    <g stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round">
+      {[14, 24, 34].map((y, index) => (
+        <g key={y}>
+          <rect x="10" y={y - 4} width="8" height="8" />
+          {index < 2 && <path d={`M11.5 ${y} l2 2 l3.5 -4.5`} strokeWidth="1.8" />}
+          <line x1="23" y1={y} x2="38" y2={y} opacity="0.75" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** Two figures, for the socials. */
+function People() {
+  return (
+    <g stroke="currentColor" strokeWidth="1.6" fill="none">
+      <circle cx="18" cy="18" r="5" />
+      <path d="M9 34c0-5 4-8 9-8s9 3 9 8" />
+      <circle cx="32" cy="21" r="4" />
+      <path d="M25 34c0-4 3-6 7-6s7 2 7 6" opacity="0.7" />
+    </g>
+  );
+}
+
+const ICON: Record<Program, () => React.ReactElement> = {
+  starcheck: () => <Wheel />,
+  goals: Checklist,
+  socials: People,
+};
+
+const NAME: Record<Program, string> = {
+  starcheck: "STARCHECK.EXE",
+  goals: "GOALS.EXE",
+  socials: "SOCIALS.EXE",
+};
+
+const BLURB: Record<Program, string> = {
+  starcheck: "Read a person, pick their chart.",
+  goals: "Set something the sky is asking for.",
+  socials: "See what your friends have finished.",
+};
+
+function Icon({
+  program,
+  disabled,
+  onOpen,
+}: {
+  program: Program;
+  disabled?: boolean;
+  onOpen: () => void;
+}) {
+  const Glyph = ICON[program];
+  return (
+    <button
+      type="button"
+      className="sl-win-app"
+      disabled={disabled}
+      onClick={onOpen}
+      aria-label={disabled ? `${NAME[program]} — not installed yet` : NAME[program]}
+    >
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="1" y="1" width="46" height="46" fill="var(--chrome-bg)" stroke="currentColor" strokeWidth="2" />
+        <Glyph />
+      </svg>
+      <span className="sl-win-app-name">{NAME[program]}</span>
+      <span className="sl-win-app-blurb">{BLURB[program]}</span>
+      {disabled && <span className="sl-win-app-soon">Coming soon</span>}
+    </button>
+  );
+}
+
 export function Desktop({
   earnedToday,
-  onPlay,
+  onOpen,
   onClose,
 }: {
   earnedToday: number;
-  onPlay: () => void;
+  onOpen: (program: Program) => void;
   onClose: () => void;
 }) {
   const left = allowanceLeft(earnedToday);
@@ -35,7 +136,7 @@ export function Desktop({
     <div className="sl-desktop" role="dialog" aria-modal="true" aria-label="The computer">
       <div className="sl-win">
         <div className="sl-win-bar">
-          <span className="sl-win-title">STARCHECK.EXE</span>
+          <span className="sl-win-title">C:\STARLIFE</span>
           <span className="sl-win-boxes" aria-hidden="true">
             <i />
             <i />
@@ -45,63 +146,24 @@ export function Desktop({
           </button>
         </div>
 
-        <div className="sl-win-body">
-          {/* The same wheel that is on the monitor in the room, so the thing on
-              screen and the thing you clicked are plainly the same thing. */}
-          <svg className="sl-win-icon" viewBox="0 0 48 48" aria-hidden="true">
-            <rect x="1" y="1" width="46" height="46" fill="var(--chrome-bg)" stroke="var(--ochre)" strokeWidth="2" />
-            <circle cx="24" cy="24" r="15" fill="none" stroke="var(--ochre)" strokeWidth="1.6" />
-            <circle cx="24" cy="24" r="6" fill="none" stroke="var(--ochre)" strokeWidth="1.6" />
-            {[0, 30, 60, 90, 120, 150].map((angle) => {
-              const rad = (angle * Math.PI) / 180;
-              return (
-                <line
-                  key={angle}
-                  x1={24 - Math.cos(rad) * 15}
-                  y1={24 - Math.sin(rad) * 15}
-                  x2={24 + Math.cos(rad) * 15}
-                  y2={24 + Math.sin(rad) * 15}
-                  stroke="var(--ochre)"
-                  strokeWidth="1"
-                  opacity="0.75"
-                />
-              );
-            })}
-          </svg>
-
-          <div className="sl-win-text">
-            <h2 className="sl-win-head">Star Check</h2>
-            <p>
-              You are shown a person — five things about how they are, in no particular order — and
-              four charts. One of the charts is theirs. Pick it.
-            </p>
-            <p>
-              Three lives, and the wrong charts get closer to the right one the longer you last. Every
-              answer shows you which line was the Sun, which was the Moon and which was the Rising,
-              which is the part that teaches.
-            </p>
-            {/* What it does and does not do to the rest of the app, said before
-                you start rather than discovered afterwards. */}
-            <p className="sl-win-aside">
-              Every {POINTS_PER_ENERGY} points is a point of energy, up to {DAILY_EARN_CAP} a day —
-              about one extra thing you can do. Nothing in here touches Mind, Body or Soul, and the
-              score itself is not kept.
-              {left === 0
-                ? " You have had today's; it will still play, it just stops paying."
-                : ` ${left} left today.`}
-            </p>
-
-            <p className="sl-win-prompt">Would you like to play?</p>
-          </div>
+        <div className="sl-win-apps">
+          <Icon program="starcheck" onOpen={() => onOpen("starcheck")} />
+          <Icon program="goals" onOpen={() => onOpen("goals")} />
+          {/* Present and plainly not working. Hiding it would mean nobody knows
+              it is coming; a live-looking button that does nothing is worse. */}
+          <Icon program="socials" disabled onOpen={() => undefined} />
         </div>
 
-        <div className="sl-win-actions">
-          <button type="button" className="sl-win-button" onClick={onClose}>
-            Not now
-          </button>
-          <button type="button" className="sl-win-button" data-default="true" onClick={onPlay}>
-            Yes, play
-          </button>
+        <div className="sl-win-status">
+          <p>
+            Star Check pays {POINTS_PER_ENERGY} points a point of energy, up to {DAILY_EARN_CAP} a day.
+            {left === 0 ? " You have had today's." : ` ${left} left today.`}
+          </p>
+          <p>
+            Socials will show you when a friend finishes a goal, and whatever they wrote about it —
+            unless they marked it private. You can mark yours private now; the switch is on every
+            note.
+          </p>
         </div>
       </div>
     </div>

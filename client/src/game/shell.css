@@ -501,73 +501,251 @@
 .sl-win-close:active { border-color: #191b16 #6d7263 #6d7263 #191b16; }
 .sl-win-close:focus-visible { outline: 2px solid var(--chrome-bg); outline-offset: 1px; }
 
-.sl-win-body { display: flex; gap: 14px; padding: 16px 16px 4px; }
-
-.sl-win-icon { flex: none; width: 48px; height: 48px; }
-
-.sl-win-text { flex: 1; min-width: 0; }
-
-.sl-win-head {
-  margin: 0 0 8px;
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+/* The programs on the machine, as icons you double-take at rather than a menu
+   you read. Three across on a desktop, one column on a narrow stage. */
+.sl-win-apps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  padding: 16px;
 }
 
-.sl-win-text p {
-  margin: 0 0 9px;
-  max-width: 58ch;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--ink-muted);
-}
-
-/* What this game is and is not, said before you start rather than in a
-   footnote afterwards. */
-.sl-win-aside {
-  padding: 8px 10px;
-  background: var(--chrome-bg);
-  border-left: 2px solid var(--ochre);
-  color: var(--ink-faint) !important;
-}
-
-.sl-win-prompt {
-  margin-top: 12px !important;
-  color: var(--ink) !important;
-  font-size: 13px !important;
-  font-weight: 700;
-}
-
-.sl-win-actions {
+.sl-win-app {
   display: flex;
-  justify-content: flex-end;
-  gap: 9px;
-  padding: 10px 16px 16px;
-}
-
-.sl-win-button {
-  min-width: 108px;
-  padding: 8px 14px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 10px 12px;
   border-radius: 0;
   border-top: 2px solid #6d7263;
   border-left: 2px solid #6d7263;
   border-right: 2px solid #191b16;
   border-bottom: 2px solid #191b16;
   background: var(--chrome-raised);
-  color: var(--ink);
+  color: var(--ochre);
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  text-align: center;
   cursor: pointer;
 }
 
-/* The default action, marked the way that era marked it: a heavier outline
-   around the button rather than a different colour. */
-.sl-win-button[data-default="true"] { box-shadow: 0 0 0 2px var(--ochre); }
-.sl-win-button:active { border-color: #191b16 #6d7263 #6d7263 #191b16; }
-.sl-win-button:focus-visible { outline: 2px solid var(--ochre); outline-offset: 3px; }
+.sl-win-app svg { width: 48px; height: 48px; }
+.sl-win-app:active:not(:disabled) { border-color: #191b16 #6d7263 #6d7263 #191b16; }
+.sl-win-app:focus-visible { outline: 2px solid var(--ochre); outline-offset: 3px; }
+
+/* Present and plainly not working. Hiding it would mean nobody knows it is
+   coming; a live-looking button that does nothing is worse than both. */
+.sl-win-app:disabled { color: var(--ink-faint); cursor: not-allowed; opacity: 0.72; }
+
+.sl-win-app-name {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.sl-win-app-blurb {
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  font-family: var(--font-display);
+}
+
+.sl-win-app-soon {
+  margin-top: 2px;
+  padding: 2px 7px;
+  background: var(--chrome-bg);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.sl-win-status {
+  padding: 0 16px 16px;
+  border-top: 2px solid #191b16;
+  padding-top: 12px;
+  margin: 0 16px 4px;
+}
+
+.sl-win-status p {
+  margin: 0 0 8px;
+  max-width: 60ch;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+
+.sl-win-status p:last-child { margin-bottom: 0; }
+
+/* ---------- Goals ---------- */
+
+.sl-goal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0 10px;
+}
+
+.sl-goal-count { font-size: 12.5px; color: var(--ink-muted); }
+
+/* What the sky is offering. Each one is a whole sentence, so these are stacked
+   rather than gridded — a column of two-line buttons is readable, a grid of
+   them is a wall. */
+.sl-offer {
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sl-offer button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--chrome-raised);
+  box-shadow: 0 3px 0 var(--lip-shade);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sl-offer button:hover { box-shadow: 0 3px 0 var(--lip-shade), inset 0 0 0 1px var(--ochre); }
+.sl-offer button:active { transform: translateY(3px); box-shadow: none; }
+.sl-offer button:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+
+.sl-offer-text {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* Which transit asked for it. Always shown, never hidden behind a tap: the
+   provenance is the reason to trust the suggestion. */
+.sl-offer-from {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--ochre);
+}
+
+.sl-goals {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sl-goal {
+  padding: 10px 11px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--chrome-raised);
+}
+
+.sl-goal[data-done="true"] { opacity: 0.86; }
+/* Past its date and never done. Not a failure — just no longer this month's. */
+.sl-goal[data-lapsed="true"] { opacity: 0.5; }
+
+.sl-goal-head { display: flex; align-items: flex-start; gap: 10px; }
+
+.sl-goal-tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border: 2px solid var(--ink-faint);
+  border-radius: 7px;
+  background: none;
+  color: #24291f;
+  cursor: pointer;
+}
+
+.sl-goal-tick[data-on="true"] {
+  background: var(--sage);
+  border-color: var(--sage);
+  cursor: default;
+}
+
+.sl-goal-tick:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+
+.sl-goal-text { flex: 1; min-width: 0; }
+
+.sl-goal-text p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.sl-goal[data-done="true"] .sl-goal-text p { text-decoration: line-through; color: var(--ink-muted); }
+
+.sl-goal-from {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--ink-faint);
+}
+
+/* The note comes after the doing, never before it. */
+.sl-goal-note { margin: 9px 0 0 34px; }
+
+.sl-goal-note textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius-sm);
+  background: var(--chrome-bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.sl-goal-note textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.sl-goal-note-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  margin-top: 6px;
+}
+
+/* The switch exists from the first note rather than being retrofitted after
+   the feed arrives — one added later is not a privacy switch, it is an
+   apology. */
+.sl-goal-private {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--chrome-bg);
+  color: var(--ink-faint);
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.sl-goal-private[data-on="true"] { color: var(--ochre); }
+.sl-goal-private:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
 
 /* ---------- Star Check, on the computer ---------- */
 
@@ -2017,6 +2195,13 @@
 .sl-do {
   grid-area: do;
   justify-self: end;
+  /* A row, so a leading icon sits beside the label instead of wrapping above
+     it — which is what "＋ / ADD A GOAL" was doing on two lines. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
   min-height: 34px;
   min-width: 76px;
   background: var(--ochre);

@@ -16,6 +16,7 @@ import type { ContentFamily } from "../content/types";
 import type { EnvironmentKey } from "../scene/environments";
 import type { ChartInput } from "../domain/chart";
 import type { DayHistory } from "../domain/days";
+import type { Goal } from "../domain/goals";
 import type { DailyBundle, GameState } from "../domain/types";
 
 /**
@@ -96,6 +97,14 @@ export interface PlayerRecord {
    * A few dozen bytes a day; see `domain/days.ts`.
    */
   days?: DayHistory;
+  /**
+   * Goals, chosen from what the transits were asking at the time.
+   *
+   * Kept whole rather than pruned: a goal set under a Saturn transit is worth
+   * having in five years when Saturn comes back round, which is the same
+   * argument the journal makes for its entries.
+   */
+  goals?: Goal[];
   /**
    * Sky events already shown, by id.
    *
