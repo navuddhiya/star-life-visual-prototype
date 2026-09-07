@@ -37,6 +37,38 @@ export interface PieceProps {
 const STROKE = 4;
 
 /**
+ * A round-topped opening: straight sides, a semicircle on top.
+ *
+ * The arch is doing most of the work in the whimsy pass. A square hole in a
+ * wall is a building; a round-topped one is a cottage, and the difference costs
+ * one path. Falls back to a plain rectangle when the opening is wider than it
+ * is tall — a squashed arch reads as a mistake, and the Kitchen's window is
+ * short because the worktop cuts it off.
+ */
+export function archPath(x: number, y: number, w: number, h: number): string {
+  const r = w / 2;
+  if (h <= r * 1.15) return `M${x} ${y} h${w} v${h} h${-w} Z`;
+  return `M${x} ${y + h} V${y + r} A${r} ${r} 0 0 1 ${x + w} ${y + r} V${y + h} Z`;
+}
+
+/**
+ * A leg that tapers, which is the difference between furniture and a diagram.
+ *
+ * Straight rectangles read as construction. Everything in a picture book stands
+ * on something that narrows towards the floor and turns a corner rather than
+ * meeting one.
+ */
+export function legPath(x: number, y: number, w: number, h: number, taper = 0.42): string {
+  const inset = (w * (1 - taper)) / 2;
+  return (
+    `M${x} ${y} h${w} ` +
+    `C${x + w} ${y + h * 0.55} ${x + w - inset} ${y + h * 0.7} ${x + w - inset} ${y + h} ` +
+    `h${-(w - inset * 2)} ` +
+    `C${x + inset} ${y + h * 0.7} ${x} ${y + h * 0.55} ${x} ${y} Z`
+  );
+}
+
+/**
  * Where the journal lies on the desk, as fractions of the desk's rectangle.
  *
  * Stated here because the scene needs to put a tap target over it: the journal
@@ -300,9 +332,12 @@ export function Window({ rect, env, isNight, room }: PieceProps) {
       <rect x={ix} y={iy} width={iw} height={ih} fill={env.skyDay} />
       <rect x={ix} y={horizon} width={iw} height={iy + ih - horizon} fill={env.landDay} />
 
-      {/* Clipped to the aperture so nothing spills onto the wall. */}
+      {/* Clipped to the aperture so nothing spills onto the wall. Arched, which
+          is the single strongest storybook signal available for the price of a
+          clip path — a square hole in a wall is a building, a round-topped one
+          is a cottage. */}
       <clipPath id={clip}>
-        <rect x={ix} y={iy} width={iw} height={ih} />
+        <path d={archPath(ix, iy, iw, ih)} />
       </clipPath>
       <g clipPath={`url(#${clip})`}>
         {/* Drawn in world coordinates and moved into the room by one
@@ -330,11 +365,19 @@ export function Window({ rect, env, isNight, room }: PieceProps) {
         )}
       </g>
 
-      {/* Frame and mullions. */}
-      <rect x={ix} y={iy} width={iw} height={ih} fill="none" stroke={env.wood} strokeWidth={inset} />
-      <rect x={ix} y={iy} width={iw} height={ih} fill="none" stroke={env.line} strokeWidth={STROKE} />
+      {/* Frame and mullions, following the arch. The cross-bar sits below the
+          spring of the curve so it never cuts the round part in half. */}
+      <path d={archPath(ix, iy, iw, ih)} fill="none" stroke={env.wood} strokeWidth={inset} />
+      <path d={archPath(ix, iy, iw, ih)} fill="none" stroke={env.line} strokeWidth={STROKE} strokeLinejoin="round" />
       <line x1={ix + iw / 2} y1={iy} x2={ix + iw / 2} y2={iy + ih} stroke={env.line} strokeWidth={STROKE * 0.75} />
-      <line x1={ix} y1={iy + ih * 0.45} x2={ix + iw} y2={iy + ih * 0.45} stroke={env.line} strokeWidth={STROKE * 0.75} />
+      <line
+        x1={ix}
+        y1={iy + ih * 0.62}
+        x2={ix + iw}
+        y2={iy + ih * 0.62}
+        stroke={env.line}
+        strokeWidth={STROKE * 0.75}
+      />
 
       {/* Curtain — the one thing in the room that always moves a little. */}
       <path

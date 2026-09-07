@@ -1,3 +1,5 @@
+import { lift, mix, shade } from "./palette";
+
 /**
  * The six Human Design environments as material definitions.
  *
@@ -78,26 +80,36 @@ export interface EnvironmentTokens {
   nightLight: string;
   /** Interior glow behind glass: the oven door, and nothing else. */
   lampGlow: string;
+
+  /**
+   * The wall's own quiet pattern, and the specks of light in the air.
+   *
+   * Derived rather than authored — see the note at the foot of this file. A
+   * storybook room is never a plain box, but a second authored colour per
+   * environment is a second thing to keep in step with the first.
+   */
+  motif: string;
+  mote: string;
 }
 
-export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
+const BASE: Record<EnvironmentKey, Omit<EnvironmentTokens, "motif" | "mote">> = {
   // Jewel tones, warm metals, 2700K amber. Forest at twilight, firelight.
   caves: {
     id: "caves",
     label: "Caves",
     blurb: "Safe, protected, intimate. Jewel tones and warm metal.",
-    wall: "#3E3129",
-    wallLower: "#33271F",
-    skirting: "#2A1F19",
-    floor: "#2E231C",
-    floorNear: "#261C16",
-    wood: "#6B4C34",
-    woodShade: "#4E3625",
-    line: "#241811",
-    fabric: "#1F5E52",
-    fabricShade: "#164439",
-    metal: "#C9A227",
-    pop: "#7A3350",
+    wall: "#4A3340",
+    wallLower: "#3D2A35",
+    skirting: "#2E1F28",
+    floor: "#5A4032",
+    floorNear: "#4A3428",
+    wood: "#9A6A42",
+    woodShade: "#754C2C",
+    line: "#241722",
+    fabric: "#1F6E5E",
+    fabricShade: "#17544A",
+    metal: "#E0B75A",
+    pop: "#D9736B",
     skyDay: "#5B6B52",
     landDay: "#3C4A38",
     detailDay: "#8C9A6E",
@@ -116,17 +128,17 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
     id: "markets",
     label: "Markets",
     blurb: "Stimulating and alive. Bright neutrals with vivid accents.",
-    wall: "#F0E8DA",
-    wallLower: "#E2D7C4",
-    skirting: "#CFC0A9",
-    floor: "#D6C4A8",
-    floorNear: "#C6B192",
-    wood: "#C09B72",
-    woodShade: "#A07D57",
-    line: "#5A4632",
+    wall: "#F3E2CC",
+    wallLower: "#E8D2B6",
+    skirting: "#D4B896",
+    floor: "#D9A87E",
+    floorNear: "#C89268",
+    wood: "#C88A55",
+    woodShade: "#A66C3C",
+    line: "#5A3A32",
     fabric: "#1F9E9E",
-    fabricShade: "#167A7A",
-    metal: "#B9BDC2",
+    fabricShade: "#15797A",
+    metal: "#C6BCA8",
     pop: "#E36B5C",
     skyDay: "#BFD6E2",
     landDay: "#9BAEB8",
@@ -144,18 +156,18 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
     id: "kitchens",
     label: "Kitchens",
     blurb: "Productive and transformative. Earth tones and growing things.",
-    wall: "#E3D2B8",
-    wallLower: "#D2BD9D",
-    skirting: "#B8A083",
-    floor: "#B08D66",
-    floorNear: "#9C7A55",
-    wood: "#8E6A47",
-    woodShade: "#6F5134",
-    line: "#3F2E1E",
-    fabric: "#7E8F63",
-    fabricShade: "#5F6E49",
-    metal: "#A8A093",
-    pop: "#C2683F",
+    wall: "#F2E4C4",
+    wallLower: "#E6D2A9",
+    skirting: "#CDB489",
+    floor: "#C69A6A",
+    floorNear: "#B08556",
+    wood: "#B87F4E",
+    woodShade: "#92602F",
+    line: "#4A3520",
+    fabric: "#7E9B5E",
+    fabricShade: "#5E7942",
+    metal: "#B7AE9A",
+    pop: "#D4713F",
     skyDay: "#C8DCC0",
     landDay: "#7E9B63",
     detailDay: "#E0A63C",
@@ -172,17 +184,17 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
     id: "mountains",
     label: "Mountains",
     blurb: "Spacious and clear. Cool neutrals and open air.",
-    wall: "#EEF2F5",
-    wallLower: "#DDE4EA",
-    skirting: "#C6D0D8",
-    floor: "#C9D2D9",
-    floorNear: "#B6C1CA",
-    wood: "#B3BCC5",
-    woodShade: "#95A1AC",
-    line: "#4E5A66",
-    fabric: "#7FA0BC",
-    fabricShade: "#5F7F9A",
-    metal: "#C4CCD3",
+    wall: "#E8EFF3",
+    wallLower: "#D3DEE6",
+    skirting: "#B4C4D0",
+    floor: "#B9C7D2",
+    floorNear: "#A3B4C2",
+    wood: "#A9B6C0",
+    woodShade: "#8695A2",
+    line: "#33465A",
+    fabric: "#2E6A72",
+    fabricShade: "#1F4E56",
+    metal: "#CBD4DA",
     pop: "#4E7FA8",
     skyDay: "#CFE4F2",
     landDay: "#A7BCCE",
@@ -200,18 +212,18 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
     id: "valleys",
     label: "Valleys",
     blurb: "Connected and grounded. Soft neutrals and warm gold.",
-    wall: "#E9DDC6",
-    wallLower: "#D9C9AC",
-    skirting: "#C0AC8C",
-    floor: "#BCA079",
-    floorNear: "#A88C67",
-    wood: "#9E8259",
-    woodShade: "#7E6543",
-    line: "#3D3222",
-    fabric: "#B08F5E",
-    fabricShade: "#8D7047",
-    metal: "#C7B48C",
-    pop: "#C29A3F",
+    wall: "#EFE3C2",
+    wallLower: "#E0D0A6",
+    skirting: "#C5B183",
+    floor: "#C2A972",
+    floorNear: "#AC9159",
+    wood: "#A8834D",
+    woodShade: "#83632F",
+    line: "#3F3A1E",
+    fabric: "#6E9B6A",
+    fabricShade: "#4F7A4C",
+    metal: "#CFC098",
+    pop: "#D9A54E",
     skyDay: "#D6E2C4",
     landDay: "#93A86B",
     detailDay: "#7FA3C4",
@@ -228,18 +240,18 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
     id: "shores",
     label: "Shores",
     blurb: "Balanced and transitional. Cool grey, ocean, rose gold.",
-    wall: "#E5E9EB",
-    wallLower: "#D3DADD",
-    skirting: "#BAC4C9",
-    floor: "#B7C1C6",
-    floorNear: "#A5B0B6",
-    wood: "#9DA9B0",
-    woodShade: "#828F96",
-    line: "#42505A",
-    fabric: "#2E6E8E",
-    fabricShade: "#22536B",
-    metal: "#C98F7A",
-    pop: "#C98F7A",
+    wall: "#E6EFEF",
+    wallLower: "#D0E0E1",
+    skirting: "#B0C8CA",
+    floor: "#D8CDB4",
+    floorNear: "#C6B99C",
+    wood: "#B6A98C",
+    woodShade: "#948868",
+    line: "#2F5560",
+    fabric: "#2E85A0",
+    fabricShade: "#1F6479",
+    metal: "#C4D2D4",
+    pop: "#E08A6E",
     skyDay: "#BFD8E6",
     landDay: "#7FA4B8",
     detailDay: "#E4E9EC",
@@ -251,3 +263,46 @@ export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = {
     lampGlow: "rgba(255, 220, 198, 0.24)",
   },
 };
+
+/**
+ * The line, tinted with the room's own colour.
+ *
+ * This is the single largest change in the whimsy pass and it costs nothing to
+ * keep. Every room was outlined in near-black, and a near-black line is what
+ * separates a technical drawing from an illustration: it belongs to no palette
+ * and reads as absence rather than as a colour anybody chose. Pulling each
+ * room's line towards its own accent makes the outline part of the picture —
+ * a plum ink in Caves, a slate-blue one in Shores — which is how storybook
+ * flat art has always done it.
+ *
+ * BRAND.md caps the palette at three colours *beyond the neutrals* and
+ * requires flat fills and pastel, dyed-cloth tones. A tinted ink is a neutral
+ * that has been chosen rather than defaulted, which the same document asks for
+ * by name. Nothing here adds a hue: it borrows the one the room already has.
+ */
+const inkFor = (line: string, pop: string) => shade(mix(line, pop, 0.42), 0.12);
+
+/**
+ * The wall's pattern and the motes in the air.
+ *
+ * Both sit a long way towards the wall so they read as texture rather than as
+ * a second object — BRAND.md's "texture over gradient", which is exactly the
+ * licence a plain painted box needed.
+ */
+const motifFor = (pop: string, wall: string) => mix(pop, wall, 0.62);
+const moteFor = (pop: string, wall: string) => lift(mix(pop, wall, 0.3), 0.24);
+
+export const ENVIRONMENTS: Record<EnvironmentKey, EnvironmentTokens> = Object.fromEntries(
+  ENVIRONMENT_KEYS.map((key) => {
+    const base = BASE[key];
+    return [
+      key,
+      {
+        ...base,
+        line: inkFor(base.line, base.pop),
+        motif: motifFor(base.pop, base.wall),
+        mote: moteFor(base.pop, base.wall),
+      },
+    ];
+  }),
+) as Record<EnvironmentKey, EnvironmentTokens>;

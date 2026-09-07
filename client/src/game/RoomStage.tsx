@@ -25,6 +25,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Appearance } from "../domain/appearance";
 import type { Bearing } from "../domain/bearing";
 import type { NeatnessBand } from "../domain/neatness";
+import { Motes, WallPattern } from "../scene/atmosphere";
 import { Character } from "../scene/character";
 import { Clutter } from "../scene/clutter";
 import { Sleeping, SleepMarks } from "../scene/sleeping";
@@ -372,6 +373,10 @@ export function RoomStage({
         <path d={room3d.leftWall} fill={env.wallLower} />
         <path d={room3d.rightWall} fill={env.wallLower} />
         <path d={room3d.backWall} fill={env.wall} />
+        {/* The wall's own quiet pattern. A plain painted box is geometrically
+            correct and completely uninhabited; this is the cheapest thing that
+            fixes it, and BRAND.md asks for texture over gradient by name. */}
+        <WallPattern x0={back.x0} x1={back.x1} top={back.ceilY} bottom={back.floorY} env={env} />
         <path d={room3d.floor} fill={env.floor} />
 
         {/* Boards running away from you. Nothing states the depth of a room
@@ -509,6 +514,17 @@ export function RoomStage({
               ))}
           </g>
         )}
+      </svg>
+
+      <svg
+        className="sl-air"
+        viewBox={`0 0 ${DESIGN_WIDTH} ${DESIGN_HEIGHT}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        {/* Air. A room where nothing at all moves reads as a screenshot of a
+            room, and she cannot be the only thing alive in it. */}
+        <Motes width={DESIGN_WIDTH} height={DESIGN_HEIGHT} env={env} />
       </svg>
 
       <div className="sl-grain" />

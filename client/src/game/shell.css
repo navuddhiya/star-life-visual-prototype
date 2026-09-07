@@ -2791,6 +2791,7 @@
   .sl-char-eyes,
   .sl-char-hair,
   .sl-zzz text,
+  .sl-motes circle,
   .sl-act-stir,
   .sl-act-sketch,
   .sl-act-read,
@@ -2829,4 +2830,30 @@
 @media (prefers-reduced-motion: reduce) {
   .sl-curtain, .sl-sway, .sl-steam path, .sl-lamp-glow { animation: none; }
   .sl-steam path { opacity: 0.4; }
+}
+
+/* ---------- Air ---------- */
+
+/* Specks of light, drifting. A room where nothing at all moves reads as a
+   screenshot of a room, and she should not be the only thing alive in it.
+   Above the room and below anything you can touch. */
+.sl-air {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-grain);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@keyframes sl-mote {
+  0%, 100% { transform: translate(0, 0); opacity: 0.18; }
+  30% { opacity: 0.5; }
+  50% { transform: translate(9px, -22px); opacity: 0.42; }
+  75% { transform: translate(-5px, -34px); opacity: 0.22; }
+}
+
+.sl-motes circle {
+  animation: sl-mote 14s ease-in-out infinite;
+  transform-box: fill-box;
 }
